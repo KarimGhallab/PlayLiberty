@@ -23,7 +23,7 @@ name: A track link opens the playlist at its track and copies it
 - assertVisible:
     id: account-door
 # The app is warm before the scheme is opened, so the link resolves to it.
-- openLink: dev.playliberty.app://playlists/${PLAYLIST_ID}?track=${TRACK_ID}
+- openLink: dev.playliberty.app://playlists/f0000000-0000-4000-8000-000000000101?track=f0000000-0000-4000-8000-000000000202
 - extendedWaitUntil:
     visible:
       id: playlist-screen
@@ -31,21 +31,21 @@ name: A track link opens the playlist at its track and copies it
 - extendedWaitUntil:
     visible:
       id: player-title
-      text: ${TRACK_TITLE}
+      text: Kind Of Blue
     timeout: 20000
 # The link's track row can be the list's last, which no scroll can centre, so the
 # lane only has to clear the floating action before its control is tapped.
 - scrollUntilVisible:
     element:
       id: track-actions
-      text: .*${TRACK_TITLE}.*
+      text: .*Kind Of Blue.*
       above:
         id: detail-fab
     direction: DOWN
     timeout: 30000
 - tapOn:
     id: track-actions
-    text: .*${TRACK_TITLE}.*
+    text: .*Kind Of Blue.*
     point: '50%,5%'
 - extendedWaitUntil:
     visible:
@@ -60,7 +60,8 @@ name: A track link opens the playlist at its track and copies it
       id: notice
     timeout: 15000
 # Leave the playlist for the library.
-- back
+- tapOn:
+    id: detail-back
 - extendedWaitUntil:
     visible:
       id: account-door

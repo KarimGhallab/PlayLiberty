@@ -94,7 +94,7 @@ Pangolin authenticates the browser with a session and the mobile app with a per-
 - `apps/web/deploy/nginx.conf.template` - the static serving and `/api` proxy configuration, rendered by the nginx entrypoint at container start.
 - `apps/mobile/src/` and `apps/mobile/app/` - the Expo app, routes and feature modules.
 - `e2e/web/` - the Playwright journeys: specs, support, per-worker server and web stacks, and the parallel runner.
-- `e2e/mobile/` - the Maestro flows, the device-only flow, the harness shell, the seed and the Maestro runner.
+- `e2e/mobile/` - the Maestro flows, the device-only flow, the harness shell, the committed fixture loader and the Maestro runner.
 - `e2e/shared/` - the scenario contract and the playlist and video URL builders both suites use.
 - `packages/contracts/src/` - the API Zod schemas and inferred types.
 - `packages/youtube/src/` - the yt-dlp adapter.
@@ -161,6 +161,8 @@ React Native warns when a `FlatList` sits inside a plain `ScrollView` with the s
 ### Mobile provisioning
 
 The mobile client authenticates with a per-user Pangolin resource access token, obtained through the browser flow in [Mobile access, end to end](#mobile-access-end-to-end): PKCE, a single-use 60-second code, and the two edge-exempt endpoints in [the Pangolin edge runbook](../deploy/pangolin/README.md#the-bypass-rules). The exchange answers a short access token and a rotating refresh token; the access token is renewed silently at refresh, and the server stores only the refresh token's hash. The refresh token never travels in a URL; the redirect carries a single-use code bound by PKCE to the app instance. Sign-out and reuse revoke the family and every unexpired access token at the edge. On iOS `ASWebAuthenticationSession` guarantees the callback reaches only the calling app; on Android in Expo SDK 57 there is no equivalent guarantee, so the safety rests on the code plus PKCE, trying a verified HTTPS App Link first and falling back to a reverse-DNS custom scheme.
+
+In development, an unconfigured Pangolin client is replaced by a process-local issuer and the redirect allowlist defaults to the app's two schemes. Production and test selection are unchanged: only `NODE_ENV=development` takes the local path, and a configured Pangolin client always wins.
 
 ### Mutating requests carry a client header and pass origin checks
 

@@ -1,6 +1,6 @@
 appId: dev.playliberty.app
 name: The egress console switches a standby
-# It needs a real egress agent and a standby pool exit, which CI has neither of.
+# The fake agent carries this standby, so the journey runs with the harness.
 tags:
   - egress
 ---
@@ -38,20 +38,21 @@ tags:
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: egress-action-${EGRESS_STANDBY}
+      id: egress-action-02-CH-264
     direction: DOWN
     timeout: 30000
 # The named exit must start as a standby; the switch moves the active mark.
 - assertNotVisible:
-    id: egress-active-${EGRESS_STANDBY}
+    id: egress-active-02-CH-264
 - tapOn:
-    id: egress-action-${EGRESS_STANDBY}
+    id: egress-action-02-CH-264
 - extendedWaitUntil:
     visible:
-      id: egress-active-${EGRESS_STANDBY}
+      id: egress-active-02-CH-264
     timeout: 30000
 # Leave the console for the library.
-- back
+- tapOn:
+    id: screen-back
 - extendedWaitUntil:
     visible:
       id: account-door

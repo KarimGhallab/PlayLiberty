@@ -12,6 +12,7 @@ server_port=8095
 web_port=5295
 metro_port=8096
 work="$root/e2e/mobile/.mobile"
+scenario="$work/scenario.json"
 archive="$root/e2e/mobile/.mobile-runs"
 runs_kept=3
 harness_env="$root/apps/mobile/.env.development.local"
@@ -74,6 +75,11 @@ rotate_work
 
 # A stale harness answers with an old adapter; the compile is a few seconds.
 pnpm --filter @playliberty/server run build:e2e > "$work/build.log" 2>&1
+
+# The committed fixture and its derived scenario are the only instance the
+# journeys run against.
+node apps/server/dist-e2e/app/testing/e2eFixture/loadCleanInstance/loadCleanInstance.js \
+  --database "$work/playliberty.db" --media "$work/media"
 
 # A failed or interrupted run still gives the device its settings back.
 restore_animation() {
@@ -154,7 +160,8 @@ env \
   LOG_LEVEL=warn \
   MEDIA_ROOT="$work/media" \
   DATABASE_PATH="$work/playliberty.db" \
-  E2E_FAKE_SCRIPT="$work/scenario.json" \
+  E2E_FAKE_SCRIPT="$scenario" \
+  ADMIN_PANGOLIN_USER_IDS=dev-user \
   MOBILE_REDIRECT_URIS='dev.playliberty.app://provision,exp+playliberty://provision' \
   PRUNE_CRON='0 0 1 1 *' \
   DOWNLOAD_SLEEP_REQUESTS=0 \
@@ -236,11 +243,6 @@ if [ "${MOBILE_INSTALL_APP:-0}" = 1 ]; then
   pnpm --filter @playliberty/mobile exec expo run:android --no-bundler
 fi
 
-E2E_API="http://127.0.0.1:$server_port" E2E_FAKE_SCRIPT="$work/scenario.json" \
-  node e2e/mobile/scripts/seed-mobile.mjs
-# shellcheck disable=SC1091
-. "$work/env.sh"
-
 # A fresh install state, as CI's fresh emulator has: no session from another
 # instance, no language choice, and a cold start that honours the deep link.
 adb shell pm clear dev.playliberty.app > /dev/null || true
@@ -258,21 +260,37 @@ adb shell "run-as dev.playliberty.app sh -c 'mkdir -p shared_prefs && cat > shar
 </map>
 XML
 
-# A cleared launcher sometimes takes the intent before it is ready and sits on
-# its server list; the screen says so, and a second delivery loads the bundle.
-for attempt in 1 2 3; do
+# A cleared dev client opens on its server list; the deep link loads the
+# bundle. Metro's first bundle can outlast a short retry, so wait for the app's
+# own screen instead of force-stopping it mid-bundle.
+app_loaded=0
+
+for _ in 1 2; do
   adb shell am force-stop dev.playliberty.app
   adb shell am start -W -a android.intent.action.VIEW \
     -d "exp+playliberty://expo-development-client/?url=http%3A%2F%2Flocalhost%3A$metro_port" \
     > /dev/null 2>&1 || true
-  sleep 12
 
-  if ! adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'DEVELOPMENT SERVERS'; then
-    break
-  fi
+  for _ in $(seq 1 30); do
+    sleep 2
+
+    if adb exec-out uiautomator dump /dev/tty 2>/dev/null |
+      grep -qE 'account-door|sign-in'; then
+      app_loaded=1
+      break
+    fi
+  done
+
+  [ "$app_loaded" = 1 ] && break
 done
 
+if [ "$app_loaded" = 0 ]; then
+  echo 'The dev client never reached the app after two 60-second waits.' >&2
+  exit 1
+fi
+
 # Extra arguments name flows, so a single journey runs against the same stack.
+# The egress journeys run with the fake agent; export MAESTRO_EXCLUDE_TAGS=egress
+# to skip them by hand.
 E2E_RUN_DIR="$work" \
-MAESTRO_EXCLUDE_TAGS=egress \
   pnpm --filter @playliberty/e2e-mobile exec node scripts/run-maestro.mjs "$@"

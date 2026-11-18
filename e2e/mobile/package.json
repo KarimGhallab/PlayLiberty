@@ -5,13 +5,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bash scripts/mobile-journeys.sh",
-    "test:live": "node scripts/run-maestro.mjs"
+    "test": "bash scripts/mobile-journeys.sh"
   },
   "keywords": [],
   "license": "ISC",
   "packageManager": "pnpm@12.15.0",
   "dependencies": {
     "@playliberty/e2e-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "maestro-runner": "^1.1.31"
   }
 }

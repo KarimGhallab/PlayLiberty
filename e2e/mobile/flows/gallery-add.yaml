@@ -1,5 +1,5 @@
 appId: dev.playliberty.app
-name: A playlist is added from the floating action
+name: A known source is added again and re-syncs instead of duplicating
 ---
 - stopApp
 - launchApp
@@ -36,14 +36,17 @@ name: A playlist is added from the floating action
     timeout: 15000
 - tapOn:
     id: add-url
-- inputText: ${SOURCE_URL}
+# The fixture already owns CImobAdd01, so the add re-syncs the existing playlist
+# rather than creating a duplicate card.
+- inputText: https://www.youtube.com/playlist?list=CImobAdd01
 # The field's return action is the sheet's submit, so no keyboard dance is owed.
 - pressKey: Enter
 - extendedWaitUntil:
     notVisible:
       id: add-sheet
     timeout: 60000
-# The server started the new playlist's first sync.
+# The server started the existing playlist's re-sync; the heading only shows
+# while a sync is running.
 - extendedWaitUntil:
     visible:
       id: gallery-heading-syncing

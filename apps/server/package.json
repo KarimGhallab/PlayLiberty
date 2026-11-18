@@ -12,6 +12,7 @@
     "dev": "tsc-watch --noClear -p tsconfig.build.json --onSuccess \"node --env-file=.env.local dist/main.js\"",
     "watch": "tsc-watch --noClear -p tsconfig.build.json",
     "clean": "rm -rf dist dist-e2e",
+    "fixtures:check": "node dist-e2e/app/testing/e2eFixture/checkFixture/checkFixture.js",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate"
   },

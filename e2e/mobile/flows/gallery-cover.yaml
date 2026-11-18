@@ -29,11 +29,11 @@ name: A cover is framed, saved, seen again and removed
 # The name keeps the flow independent of gallery order and of a shared first card.
 - scrollUntilVisible:
     element:
-      text: ${OWNED_PLAYLIST}
+      text: CI Jazz
     direction: DOWN
     timeout: 30000
 - tapOn:
-    text: ${OWNED_PLAYLIST}
+    text: CI Jazz
 - extendedWaitUntil:
     visible:
       id: playlist-screen
@@ -53,9 +53,9 @@ name: A cover is framed, saved, seen again and removed
 - tapOn:
     id: cover-choose
 # The system photo picker is the one surface outside the app. The harness keeps
-# the fixture as its only image, so the first tile is the only choice.
+# the fixture as its only image, so its only thumbnail is the choice.
 - tapOn:
-    point: '17%, 58%'
+    id: 'com.google.android.providers.media.module:id/icon_thumbnail'
 - extendedWaitUntil:
     visible:
       id: cover-zoom
@@ -75,18 +75,19 @@ name: A cover is framed, saved, seen again and removed
       id: cover-sheet
     timeout: 30000
 # Leave the playlist for the gallery, then come back to it.
-- back
+- tapOn:
+    id: detail-back
 - extendedWaitUntil:
     visible:
       id: account-door
     timeout: 15000
 - scrollUntilVisible:
     element:
-      text: ${OWNED_PLAYLIST}
+      text: CI Jazz
     direction: DOWN
     timeout: 30000
 - tapOn:
-    text: ${OWNED_PLAYLIST}
+    text: CI Jazz
 - extendedWaitUntil:
     visible:
       id: playlist-cover-image
@@ -123,7 +124,8 @@ name: A cover is framed, saved, seen again and removed
       id: cover-sheet
     timeout: 15000
 # Leave the device in the gallery, with the playlist back on its fallback cover.
-- back
+- tapOn:
+    id: detail-back
 - extendedWaitUntil:
     visible:
       id: account-door

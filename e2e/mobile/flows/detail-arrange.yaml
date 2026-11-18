@@ -29,11 +29,11 @@ name: The detail arranges the list and returns to the whole of it
 # The name keeps the flow independent of gallery order and of a shared first card.
 - scrollUntilVisible:
     element:
-      text: ${OWNED_PLAYLIST}
+      text: CI Jazz
     direction: DOWN
     timeout: 30000
 - tapOn:
-    text: ${OWNED_PLAYLIST}
+    text: CI Jazz
 - extendedWaitUntil:
     visible:
       id: playlist-screen
@@ -128,7 +128,8 @@ name: The detail arranges the list and returns to the whole of it
       id: track-row
     timeout: 15000
 # Leave the device in the library.
-- back
+- tapOn:
+    id: detail-back
 - extendedWaitUntil:
     visible:
       id: account-door

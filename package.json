@@ -19,7 +19,6 @@
     "mobile:typecheck": "pnpm --filter @playliberty/mobile run typecheck",
     "mobile:test": "pnpm --filter @playliberty/mobile run test",
     "mobile:e2e": "bash e2e/mobile/scripts/mobile-journeys.sh",
-    "mobile:e2e:live": "pnpm --filter @playliberty/e2e-mobile run test:live",
     "tokens:build": "pnpm --filter @playliberty/tokens run build",
     "tokens:watch": "pnpm --filter @playliberty/tokens run watch",
     "ui-foundation:build": "pnpm --filter @playliberty/ui-foundation run build",

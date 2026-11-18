@@ -23,7 +23,7 @@ import {
   refreshFamilies,
   refreshTokens
 } from '../../../../platform/database/schema.js';
-import { PangolinError } from '../../pangolin/PangolinClient.js';
+import { PangolinError } from '../../pangolin/PangolinClient/PangolinClient.js';
 import { challengeFor } from '../../services/ProvisioningService.js';
 import { revokePending } from '../../services/revokePending.js';
 

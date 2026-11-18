@@ -1,8 +1,9 @@
-import type { IYoutubeClient } from '@playliberty/youtube';
+import type { IEgressAgentClient, IYoutubeClient } from '@playliberty/youtube';
 
 import type { IPangolinClient } from './shared/pangolin.js';
 
 import { buildApp } from './app/buildApp.js';
+import { createE2eEgressAgent } from './app/testing/e2eEgressAgent/e2eEgressAgent.js';
 
 import { loadConfig } from './platform/config/loadConfig/loadConfig.js';
 import type { Runtime } from './platform/config/types.js';
@@ -54,6 +55,19 @@ async function createPangolinOverride(
   return createE2ePangolin();
 }
 
+/* The host's agent socket is the third seam: a harness run has no host agent,
+ * and the operator's console must still be exercisable offline. */
+function createEgressAgentOverride(
+  runtime: Runtime,
+  harness: boolean
+): IEgressAgentClient | undefined {
+  if (runtime !== 'test' || !harness) {
+    return undefined;
+  }
+
+  return createE2eEgressAgent();
+}
+
 async function main(): Promise<void> {
   const config = loadConfig();
 
@@ -72,13 +86,18 @@ async function main(): Promise<void> {
     config.runtime,
     config.e2eHarness
   );
+  const egressAgent = createEgressAgentOverride(
+    config.runtime,
+    config.e2eHarness
+  );
 
   const app = await buildApp({
     config,
     database,
     mediaPaths,
     youtube,
-    pangolin
+    pangolin,
+    egressAgent
   });
 
   const shutdown = async (signal: string): Promise<void> => {

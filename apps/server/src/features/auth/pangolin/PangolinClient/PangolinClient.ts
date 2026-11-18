@@ -4,9 +4,9 @@ import type {
   IPangolinClient,
   MintResourceAccessTokenInput,
   MintedResourceAccessToken
-} from '../../../shared/pangolin.js';
+} from '../../../../shared/pangolin.js';
 
-import type { PangolinConfig } from '../../../platform/config/types.js';
+import type { PangolinConfig } from '../../../../platform/config/types.js';
 
 /* Server calls to Pangolin: mint a per-user access token for the app's resource
  * and delete it when a family ends; the API key stays server-side. */

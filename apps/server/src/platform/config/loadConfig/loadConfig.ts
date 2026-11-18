@@ -22,6 +22,13 @@ export const DEFAULT_FAMILY_LIFETIME_SECONDS = 365 * 24 * 60 * 60;
 
 const LOOPBACK_HOSTS = new Set(['localhost', '::1', '0:0:0:0:0:0:0:1']);
 
+/* The dev client returns the app scheme or the Expo dev-client scheme. With no
+ * explicit allowlist, development accepts both; production never defaults. */
+const DEVELOPMENT_MOBILE_REDIRECT_URIS = [
+  'dev.playliberty.app://provision',
+  'exp+playliberty://provision'
+] as const;
+
 function isLoopbackHost(host: string): boolean {
   return (
     LOOPBACK_HOSTS.has(host) || (isIP(host) === 4 && host.startsWith('127.'))
@@ -127,6 +134,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const value = parsed.data;
   const runtime = classifyRuntime(value.NODE_ENV);
   const edgeAssertion = value.EDGE_ASSERTION ?? null;
+  const configuredRedirectUris = value.MOBILE_REDIRECT_URIS.split(',')
+    .map(entry => entry.trim())
+    .filter(entry => entry.length > 0);
+  const mobileRedirectUris =
+    runtime === 'development' && configuredRedirectUris.length === 0
+      ? [...DEVELOPMENT_MOBILE_REDIRECT_URIS]
+      : configuredRedirectUris;
 
   /* Without the assertion a directly reachable origin trusts whatever
    * `Remote-*` a caller sent; running open is a boot failure, not a choice. */
@@ -197,9 +211,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
             apiKey: value.PANGOLIN_INTEGRATION_API_KEY
           }
         : null,
-    mobileRedirectUris: value.MOBILE_REDIRECT_URIS.split(',')
-      .map(entry => entry.trim())
-      .filter(entry => entry.length > 0),
+    mobileRedirectUris,
     mobileAccessTokenLifetimeSeconds:
       value.MOBILE_ACCESS_TOKEN_LIFETIME_SECONDS,
     mobileRefreshTokenLifetimeSeconds:

@@ -1,16 +1,9 @@
-import { randomUUID } from 'node:crypto';
-
 import type { IPangolinClient } from '../../../shared/pangolin.js';
 
-/* The edge's integration API, faked: the browser provisions without Pangolin,
- * and the minted token is a process-local uuid. */
+import { LocalPangolinClient } from '../../../features/auth/pangolin/LocalPangolinClient.js';
+
+/* The edge's integration API, faked: the harness provisions without Pangolin,
+ * through the same local issuer a development process uses. */
 export function createE2ePangolin(): IPangolinClient {
-  return {
-    async mintResourceAccessToken() {
-      return { id: randomUUID(), secret: randomUUID() };
-    },
-    async deleteResourceAccessToken() {
-      return Promise.resolve();
-    }
-  };
+  return new LocalPangolinClient();
 }

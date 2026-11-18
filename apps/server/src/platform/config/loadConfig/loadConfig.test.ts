@@ -45,6 +45,38 @@ describe('loadConfig', () => {
     expect(config.publicOrigin).toBeNull();
   });
 
+  it('defaults the mobile redirect allowlist in development only', () => {
+    const development = loadConfig({
+      NODE_ENV: 'development',
+      ...required,
+      EDGE_ASSERTION: 'dev-edge'
+    });
+
+    expect(development.mobileRedirectUris).toEqual([
+      'dev.playliberty.app://provision',
+      'exp+playliberty://provision'
+    ]);
+
+    const production = loadConfig({
+      NODE_ENV: 'production',
+      ...required,
+      EDGE_ASSERTION: 'the-edge-secret'
+    });
+
+    expect(production.mobileRedirectUris).toEqual([]);
+
+    const explicit = loadConfig({
+      NODE_ENV: 'development',
+      ...required,
+      EDGE_ASSERTION: 'dev-edge',
+      MOBILE_REDIRECT_URIS: 'https://playliberty.example/auth/callback'
+    });
+
+    expect(explicit.mobileRedirectUris).toEqual([
+      'https://playliberty.example/auth/callback'
+    ]);
+  });
+
   it('fails when a required variable is missing', () => {
     expect(() => loadConfig({})).toThrow(/Invalid environment configuration/);
   });

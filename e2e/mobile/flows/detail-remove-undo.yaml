@@ -29,11 +29,11 @@ name: A track is removed and restored with Undo
 # The name keeps the flow independent of gallery order and of a shared first card.
 - scrollUntilVisible:
     element:
-      text: ${OWNED_PLAYLIST}
+      text: CI Jazz
     direction: DOWN
     timeout: 30000
 - tapOn:
-    text: ${OWNED_PLAYLIST}
+    text: CI Jazz
 - extendedWaitUntil:
     visible:
       id: playlist-screen
@@ -42,13 +42,16 @@ name: A track is removed and restored with Undo
     visible:
       id: track-row
     timeout: 30000
-# The row removed is the row asserted after Undo.
-- copyTextFrom:
-    id: track-title
-    index: 0
+# The fixture names the row, so the assertion after Undo is its own literal.
+- scrollUntilVisible:
+    element:
+      text: So What
+    direction: DOWN
+    timeout: 30000
 - tapOn:
     id: track-actions
-    index: 0
+    rightOf:
+      text: So What
 - extendedWaitUntil:
     visible:
       id: track-actions-sheet
@@ -69,9 +72,10 @@ name: A track is removed and restored with Undo
     notVisible:
       id: undo-snackbar
     timeout: 15000
-- assertVisible: ${maestro.copiedText}
+- assertVisible: So What
 # Leave the device in the library.
-- back
+- tapOn:
+    id: detail-back
 - extendedWaitUntil:
     visible:
       id: account-door

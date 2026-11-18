@@ -34,7 +34,8 @@ name: The gallery reaches a playlist
       id: playlist-screen
     timeout: 15000
 # Leave the device in the library.
-- back
+- tapOn:
+    id: detail-back
 - extendedWaitUntil:
     visible:
       id: account-door

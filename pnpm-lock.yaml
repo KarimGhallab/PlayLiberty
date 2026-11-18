@@ -531,6 +531,10 @@ importers:
       '@playliberty/e2e-shared':
         specifier: workspace:*
         version: link:../shared
+    devDependencies:
+      maestro-runner:
+        specifier: ^1.1.31
+        version: 1.1.31
 
   e2e/shared: {}
 
@@ -1398,6 +1402,26 @@ packages:
   '@csstools/css-tokenizer@4.0.2':
     resolution: {integrity: sha512-OoKoR0f76dCY666JlcbhmVTs2drYj1GUXZTYTcbUgJjh9Nv41aFfZ21bPQTERm5+L5cBDo466NltB2lplS5GBw==}
     engines: {node: '>=20.19.0'}
+
+  '@devicelab/maestro-runner-darwin-arm64@1.1.31':
+    resolution: {integrity: sha512-aSvRxawsLGJI2NqdNWGgJMQnOrIGy4g1ag88bnSyj6Hkc8vrUXl5fE6l+qlkO/0qd0jJQGP0R79U9l7So69ulg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@devicelab/maestro-runner-darwin-x64@1.1.31':
+    resolution: {integrity: sha512-pnO1bKQlrLU3UrlTp85ttPFANp51JI8OM9Nxd1GwCOD23X9Ekou5wBw09g++bmpdetXOqOE0kgcQlpBGwr9BdA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@devicelab/maestro-runner-linux-arm64@1.1.31':
+    resolution: {integrity: sha512-jWNTUorM5Yy189Q/cE0QdqWLalCHTi+WygkwNzojlGc20IIqbSo6FqzRZ4X2DOS/glO6IMKXtz6zKbGYx+Azgw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@devicelab/maestro-runner-linux-x64@1.1.31':
+    resolution: {integrity: sha512-OFa7pi2jk2kv8sWqQbKrdPTsSujjndtVeiu17AsrCgA5hl72uMlqYCy5CPsI1PO9yW8uLs2b/ntircmyMVesiw==}
+    cpu: [x64]
+    os: [linux]
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
@@ -5627,6 +5651,11 @@ packages:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
 
+  maestro-runner@1.1.31:
+    resolution: {integrity: sha512-gJYhPgu0AY4NaZy9QkURdOMPfH4k4N6gdRd7Qtesf5lk/CAiG54pASclDCRiezTMekegi5VTU5r9Xf+ba4sPNA==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
@@ -8052,6 +8081,18 @@ snapshots:
   '@csstools/css-tokenizer@3.0.4': {}
 
   '@csstools/css-tokenizer@4.0.2': {}
+
+  '@devicelab/maestro-runner-darwin-arm64@1.1.31':
+    optional: true
+
+  '@devicelab/maestro-runner-darwin-x64@1.1.31':
+    optional: true
+
+  '@devicelab/maestro-runner-linux-arm64@1.1.31':
+    optional: true
+
+  '@devicelab/maestro-runner-linux-x64@1.1.31':
+    optional: true
 
   '@drizzle-team/brocli@0.10.2': {}
 
@@ -12503,6 +12544,13 @@ snapshots:
       yallist: 3.1.1
 
   lz-string@1.5.0: {}
+
+  maestro-runner@1.1.31:
+    optionalDependencies:
+      '@devicelab/maestro-runner-darwin-arm64': 1.1.31
+      '@devicelab/maestro-runner-darwin-x64': 1.1.31
+      '@devicelab/maestro-runner-linux-arm64': 1.1.31
+      '@devicelab/maestro-runner-linux-x64': 1.1.31
 
   magic-string@0.30.21:
     dependencies:

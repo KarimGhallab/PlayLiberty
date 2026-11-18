@@ -22,7 +22,7 @@ import { EventBus } from '../shared/events/eventBus/EventBus.js';
 import { sendProblem } from '../shared/problem.js';
 
 import { registerAccountRoutes } from '../features/accounts/routes/accountRoutes.js';
-import { PangolinClient } from '../features/auth/pangolin/PangolinClient.js';
+import { createPangolinClient } from '../features/auth/pangolin/createPangolinClient/createPangolinClient.js';
 import { registerAuthRoutes } from '../features/auth/routes/authRoutes/authRoutes.js';
 import { registerSessionRoutes } from '../features/auth/routes/sessionRoutes/sessionRoutes.js';
 import { ProvisioningService } from '../features/auth/services/ProvisioningService.js';
@@ -170,11 +170,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     egressAgent,
     kickDownloads: options.kickDownloads ?? (() => undefined),
     events: options.events ?? new EventBus<LiveEvent>(),
-    pangolin:
-      options.pangolin ??
-      (options.config.pangolin === null
-        ? null
-        : new PangolinClient(options.config.pangolin)),
+    pangolin: options.pangolin ?? createPangolinClient(options.config),
     provisioning: new ProvisioningService(options.now),
     now: options.now ?? Date.now
   };

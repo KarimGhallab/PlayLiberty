@@ -63,6 +63,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
     server: {
       open: process.env.VITE_NO_OPEN !== '1',
+      host: '127.0.0.1',
       port: 5173,
       proxy: {
         '/api': edgeProxy,

@@ -29,11 +29,11 @@ name: The player crosses a queue and a navigation
 # The name keeps the flow independent of gallery order and of a shared first card.
 - scrollUntilVisible:
     element:
-      text: ${OWNED_PLAYLIST}
+      text: CI Jazz
     direction: DOWN
     timeout: 30000
 - tapOn:
-    text: ${OWNED_PLAYLIST}
+    text: CI Jazz
 - extendedWaitUntil:
     visible:
       id: playlist-screen
@@ -61,23 +61,24 @@ name: The player crosses a queue and a navigation
 - scrollUntilVisible:
     element:
       id: track-play
-      text: .*${TRACK_TITLE}.*
+      text: .*Kind Of Blue.*
       above:
         id: detail-fab
     direction: DOWN
     timeout: 30000
 - tapOn:
     id: track-play
-    text: .*${TRACK_TITLE}.*
+    text: .*Kind Of Blue.*
     point: '50%,5%'
     waitToSettleTimeoutMs: 0
 - extendedWaitUntil:
     visible:
       id: player-title
-      text: ${TRACK_TITLE}
+      text: Kind Of Blue
     timeout: 15000
 # Leave the detail; the bar stays over the gallery.
-- back
+- tapOn:
+    id: detail-back
 - extendedWaitUntil:
     visible:
       id: account-door

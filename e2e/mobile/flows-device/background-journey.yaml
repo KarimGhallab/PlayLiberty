@@ -26,11 +26,11 @@ name: A track change crosses the screen-off boundary
     timeout: 30000
 - scrollUntilVisible:
     element:
-      text: ${OWNED_PLAYLIST}
+      text: CI Jazz
     direction: DOWN
     timeout: 30000
 - tapOn:
-    text: ${OWNED_PLAYLIST}
+    text: CI Jazz
 - extendedWaitUntil:
     visible:
       id: playlist-screen
@@ -39,7 +39,7 @@ name: A track change crosses the screen-off boundary
     visible:
       id: track-play
     timeout: 30000
-# The fourth playable row is the short track in Paradis, so the wait crosses it.
+# The fourth playable row is All Blues, so the wait crosses it.
 - tapOn:
     id: track-play
     index: 3
