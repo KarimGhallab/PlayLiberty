@@ -118,6 +118,8 @@ Feature-scoped ticket sets live in a folder named for their spec or their audit:
   4 tickets, from the review of 8 November 2026.
 - [`security-review-2026-11-09/TICKETS.md`](security-review-2026-11-09/TICKETS.md): the security review's 3 tickets,
   from 9 November 2026.
+- [`mobile-e2e-clean-env/TICKETS.md`](mobile-e2e-clean-env/TICKETS.md): the committed mobile e2e environment's 7
+  tickets, from the clean-env design of 16 November 2026.
 
 ## Conventions
 

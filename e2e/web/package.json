@@ -5,8 +5,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test",
-    "test:parallel": "node scripts/run-parallel.mjs",
+    "test:ci": "playwright test",
+    "test:podman": "./scripts/podman.sh",
+    "test:podman:parallel": "./scripts/podman.sh --parallel",
     "typecheck": "tsc -p tsconfig.json"
   },
   "keywords": [],

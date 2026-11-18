@@ -39,6 +39,6 @@ jobs:
         run: pnpm --filter @playliberty/e2e-web exec playwright install --with-deps ${{ matrix.browser }}
 
       - name: Run the e2e tests
-        run: pnpm run test:e2e:web
+        run: pnpm run test:e2e:web:ci
         env:
           E2E_BROWSER: ${{ matrix.browser }}
