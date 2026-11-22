@@ -15,4 +15,4 @@ The cover and delete mutations stay in the Playlist client because they act on a
 
 `shared/api/queries/queries.ts` is deleted with its directory. Its tests moved with their clients: mutation invalidation, retry-failed, Sync all, the owner-name helper and the cover crop. The endpoint table and the mock harness are untouched.
 
-See [ARCHITECTURE.md](../../ARCHITECTURE.md#the-web-stack).
+See [the web stack ADR](../../adr/0007-the-web-stack.md).

@@ -44,7 +44,7 @@ or checks an exit by hand.
 ## Implementation Decisions
 
 The host-side arrangement is owned by
-[the architecture record](../../ARCHITECTURE.md#the-youtube-egress-runs-in-a-host-network-namespace)
+[the architecture record](../../adr/0002-the-youtube-egress-runs-in-a-host-network-namespace.md)
 and not restated here. The decisions below are the boundary, the policy and the
 interface.
 
@@ -137,7 +137,7 @@ interface.
 - **The Proton config is root-owned, not a Podman secret.** _Decided here,_
   because the tunnel is root-owned and the existing secrets belong to the
   rootless pod. The path, mode and the build command's read-only check are in
-  [the architecture record](../../ARCHITECTURE.md#the-youtube-egress-runs-in-a-host-network-namespace).
+  [the architecture record](../../adr/0002-the-youtube-egress-runs-in-a-host-network-namespace.md).
 - **The inherited constraints are owned by the architecture and not restated
   here:** identity from the forwarded edge headers, the client header and origin
   checks on mutations, the server as the only database and media writer, the

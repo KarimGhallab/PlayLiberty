@@ -6,7 +6,8 @@ PlayLiberty is an audio player for web and mobile that syncs YouTube playlists a
 
 - `docs/PRODUCT.md` - product intent, users, constraints, principles.
 - `docs/GLOSSARY.md` - the project's vocabulary. Read it before naming a domain concept.
-- `docs/ARCHITECTURE.md` - components, layer boundaries, where things live, and the decisions.
+- `docs/ARCHITECTURE.md` - components, layer boundaries, and where things live.
+- `docs/adr/` - decisions. Read the ADR that touches what you are changing.
 - `docs/tracker/` - AI work tracking: issues, specs, tasks.
 
 ## Orientation
@@ -49,6 +50,10 @@ A mobile audit reads the device and the tokens instead:
 | Reduced motion | `adb -s emulator-5554 shell settings put global transition_animation_scale 0`, restored to `1`.                                                                                                                                            |
 
 ## Agent skills
+
+### Domain model
+
+The vocabulary is `docs/GLOSSARY.md`; decisions live in `docs/adr/`. Use `/domain-modeling` when a term or decision changes.
 
 ### Issue tracker
 

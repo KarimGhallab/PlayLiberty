@@ -15,4 +15,4 @@ A Track now stores `failure_kind` beside `failure_reason` (migration `0007_nervo
 
 The kind is declared in both the YouTube package and the contract because the adapter has no dependency on `@playliberty/contracts`; `storedFailureKind` in `trackLifecycle.ts` is the compile-checked projection between them.
 
-See [ARCHITECTURE.md](../../ARCHITECTURE.md#the-youtube-egress-runs-in-a-host-network-namespace).
+See [the YouTube egress ADR](../../adr/0002-the-youtube-egress-runs-in-a-host-network-namespace.md).

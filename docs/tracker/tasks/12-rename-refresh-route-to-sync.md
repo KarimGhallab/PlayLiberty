@@ -7,4 +7,4 @@
 
 The manual route is `POST /playlists/:id/sync` and its message matches the sibling stubs; no caller, test or client built the old `/refresh` path. The route is described in [`ARCHITECTURE.md`](../../ARCHITECTURE.md), and the empty state's trigger is now true rather than aspirational.
 
-See [the server stack](../../ARCHITECTURE.md#the-server-stack).
+See [the server stack](../../adr/0006-the-server-stack.md).

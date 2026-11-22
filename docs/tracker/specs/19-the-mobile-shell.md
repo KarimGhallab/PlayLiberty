@@ -38,7 +38,7 @@ device instead of a browser.
 - **The app is `apps/mobile`, the Expo SDK 57 app the architecture pins** (React Native 0.86.3, React 19.2, New
   Architecture, TypeScript). This spec adds no runtime dependency beyond the pinned stack and `expo-localization`,
   which is the only capability the shell itself needs. See
-  [the mobile stack](../../ARCHITECTURE.md#the-mobile-stack).
+  [the mobile stack](../../adr/0008-the-mobile-stack.md).
 - **Four routes and one sheet.** The library is the root, the playlist detail is pushed, the bare track and the
   egress console are routes of their own, and an unknown path lands on a not-found body with one way home.
   `Decided here:` the track and egress routes are full screens with their own reads and their own back-stack, so
@@ -116,11 +116,11 @@ device instead of a browser.
   "Where a change goes" table; the glossary's `Language` row stops saying the control sits on both screens.
 - **Inherited constraints are owned by the architecture and not restated here:** identity from the forwarded edge
   headers and fail-closed
-  ([Identity comes from Pangolin's forwarded headers](../../ARCHITECTURE.md#identity-comes-from-pangolins-forwarded-headers)),
+  ([Identity comes from Pangolin's forwarded headers](../../adr/0005-identity-comes-from-pangolins-forwarded-headers.md)),
   the client header and origin checks on mutations
-  ([Mutating requests carry a client header and pass origin checks](../../ARCHITECTURE.md#mutating-requests-carry-a-client-header-and-pass-origin-checks)),
+  ([Mutating requests carry a client header and pass origin checks](../../adr/0011-mutating-requests-carry-a-client-header-and-pass-origin-checks.md)),
   and the deployment boundary
-  ([Deployment behind the Pangolin edge](../../ARCHITECTURE.md#deployment-behind-the-pangolin-edge)).
+  ([Deployment behind the Pangolin edge](../../adr/0001-deployment-behind-the-pangolin-edge.md)).
 - **A capability's package is installed by the human, not an agent.** `expo-localization` here, `expo-crypto` and `expo-web-browser` in spec `20`, `expo-clipboard` in spec `30` and `expo-image-picker` in spec `29`.
 - **The signed-out screen is written in both catalogues.** It is the first surface a person sees, so its copy is part of the product's first impression.
 - **The account sheet is the one place the mobile client is a superset of the web.** That is recorded here rather than discovered in an audit.

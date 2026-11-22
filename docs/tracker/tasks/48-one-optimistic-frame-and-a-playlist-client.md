@@ -13,4 +13,4 @@ The detail page, the playlist actions menu, the share dialog, the tab title and 
 
 The old module now carries only the library, account and Egress reads plus the library's create, sync-all and pin actions. The mutation invalidation suite was split at the import line, and the detail suite is unchanged.
 
-See [ARCHITECTURE.md](../../ARCHITECTURE.md#the-web-stack).
+See [the web stack ADR](../../adr/0007-the-web-stack.md).

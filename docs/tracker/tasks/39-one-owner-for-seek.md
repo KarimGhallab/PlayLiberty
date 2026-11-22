@@ -9,4 +9,4 @@
 
 The resume target stays the audio element's: it is applied on `loadedmetadata`, not on a seek request, and moving it into the seek mailbox would make a user seek wait for metadata too.
 
-See [the web stack](../../ARCHITECTURE.md#the-web-stack).
+See [the web stack](../../adr/0007-the-web-stack.md).

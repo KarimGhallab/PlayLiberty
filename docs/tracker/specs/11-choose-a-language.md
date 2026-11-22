@@ -87,9 +87,9 @@ the same sentences and figures from one place. `ui-foundation` keeps only the pr
 - **The mobile client consumes the package, and no mobile behavior is specified here.** The package is
   client-neutral by construction; wiring the future mobile client is a later spec.
 - **Inherited constraints are owned by the architecture and not restated here:** identity from the forwarded edge
-  headers and fail-closed ([Identity comes from Pangolin's forwarded headers](../../ARCHITECTURE.md#identity-comes-from-pangolins-forwarded-headers)), and the
+  headers and fail-closed ([Identity comes from Pangolin's forwarded headers](../../adr/0005-identity-comes-from-pangolins-forwarded-headers.md)), and the
   client header with the origin check on every mutation
-  ([Mutating requests carry a client header and pass origin checks](../../ARCHITECTURE.md#mutating-requests-carry-a-client-header-and-pass-origin-checks)).
+  ([Mutating requests carry a client header and pass origin checks](../../adr/0011-mutating-requests-carry-a-client-header-and-pass-origin-checks.md)).
 
 ## Out of Scope
 

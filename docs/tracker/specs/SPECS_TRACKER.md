@@ -4,7 +4,7 @@ Feature specs, written by `/to-spec`. One file per spec, named `NN-slug.md` and 
 
 This tracker holds two corpora. Specs `01` to `18` are the web and server MVP, where every client clause is the web
 client. Specs `19` to `33` are the mobile client, one per client-bearing verb of the first corpus, and their runtime
-is Android. [Mobile provisioning](../../ARCHITECTURE.md#mobile-provisioning) is the second corpus's first subject;
+is Android. [Mobile provisioning](../../adr/0010-mobile-provisioning.md) is the second corpus's first subject;
 [`33`](33-refresh-mobile-access.md) extends its credential lifecycle with a refresh token. Specs from `34` are
 post-MVP features that cross the server and both clients; one spec names both client clauses where they differ.
 
