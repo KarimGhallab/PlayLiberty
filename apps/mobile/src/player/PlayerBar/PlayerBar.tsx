@@ -533,6 +533,8 @@ function BarPage({
 
 type SwipeDirection = 'previous' | 'next';
 
+const gestureGutter = tokenLength('space-6');
+
 export default function PlayerBar({ config }: PlayerBarProps) {
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
@@ -563,10 +565,10 @@ export default function PlayerBar({ config }: PlayerBarProps) {
   const nextId = bar?.nextId ?? null;
   const play = bar?.play;
 
-  /* The capsule plus the 4pt bottom offset and the 2pt gap the screens keep
-   * above it, so a 92pt capsule publishes the 98pt the constant named. */
+  /* The capsule, the 4pt bottom offset, the 2pt gap above it and the gesture
+   * gutter the screens must pay too. */
   const publishHeight = useCallback(
-    (height: number) => setBarHeight(height + 6),
+    (height: number) => setBarHeight(height + 6 + gestureGutter),
     [setBarHeight]
   );
 
@@ -697,7 +699,10 @@ export default function PlayerBar({ config }: PlayerBarProps) {
         pointerEvents="box-none"
         style={[
           styles.deck,
-          { bottom: insets.bottom + 4, height: publishedHeight - 6 }
+          {
+            bottom: insets.bottom + 4 + gestureGutter,
+            height: publishedHeight - 6 - gestureGutter
+          }
         ]}>
         {incoming === null ? null : (
           <BarPage
