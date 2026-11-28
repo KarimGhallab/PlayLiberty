@@ -85,7 +85,8 @@ import {
 } from '../../../shared/styles/tokens/tokens';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
+import { usePlayerStore } from '../../../player/playback/playback';
+import type { PlayerTrack } from '../../../player/playerTrack';
 import { takeLeftPlaylistNotice } from '../../track/leftPlaylistNotice';
 import PlaylistDetail from './PlaylistDetail';
 
@@ -299,6 +300,29 @@ const thirdTrack: PlaylistTrack = {
   ...track,
   track: { ...track.track, id: 'track-3', title: 'Third Song' }
 };
+
+function playerTrack(association: PlaylistTrack): PlayerTrack {
+  return {
+    id: association.track.id,
+    title: association.track.title,
+    durationSeconds: association.track.durationSeconds,
+    thumbnailPath: association.track.thumbnailPath
+  };
+}
+
+function startQueue(
+  ids: readonly string[],
+  currentId: string,
+  queueKey = 'playlist-1'
+): void {
+  const tracks = [track, secondTrack, thirdTrack]
+    .map(playerTrack)
+    .filter(item => ids.includes(item.id));
+
+  usePlayerStore
+    .getState()
+    .start(tracks, { id: queueKey, name: playlist.name }, currentId);
+}
 
 const counts = {
   [TrackFileStatus.Stored]: 1,
@@ -812,8 +836,8 @@ describe('a shared track link', () => {
     });
     const player = usePlayerStore.getState();
 
-    expect(player.playlistId).toBe('playlist-1');
-    expect(player.queue).toEqual(['track-1', 'track-2']);
+    expect(player.queueKey).toBe('playlist-1');
+    expect(player.queue.map(item => item.id)).toEqual(['track-1', 'track-2']);
     expect(player.shuffle).toBe(false);
     expect(player.isPlaying).toBe(true);
     expect(onAddressChange).toHaveBeenLastCalledWith('track-2');
@@ -847,7 +871,10 @@ describe('a shared track link', () => {
       expect(usePlayerStore.getState().currentId).toBe('track-2');
     });
     expect(usePlayerStore.getState().positionSeconds).toBe(0);
-    expect(usePlayerStore.getState().queue).toEqual(['track-1', 'track-2']);
+    expect(usePlayerStore.getState().queue.map(item => item.id)).toEqual([
+      'track-1',
+      'track-2'
+    ]);
   });
 
   it('neither restarts nor seeks when the link names the current track', async () => {
@@ -1234,12 +1261,14 @@ describe('the playlist detail', () => {
   });
 
   it('disables the sort and the chips while the list is shuffled', async () => {
-    usePlayerStore.setState({
-      queue: ['track-1'],
-      playlistId: 'playlist-1',
-      currentId: 'track-1',
-      shuffle: true
-    });
+    usePlayerStore
+      .getState()
+      .start(
+        [playerTrack(track)],
+        { id: 'playlist-1', name: playlist.name },
+        'track-1',
+        true
+      );
     await renderDetail({ tracks: pageWithFailed });
 
     expect(screen.getByTestId('detail-sort')).toBeDisabled();
@@ -1266,13 +1295,15 @@ describe('the playlist detail', () => {
     await waitFor(() => {
       expect(usePlayerStore.getState().currentId).toBe('track-1');
     });
-    expect(usePlayerStore.getState().queue).toEqual(['track-1', 'track-2']);
+    expect(usePlayerStore.getState().queue.map(item => item.id)).toEqual([
+      'track-1',
+      'track-2'
+    ]);
   });
 
   it('marks the current row and starts the queue at a press', async () => {
     usePlayerStore.setState({
-      queue: [],
-      playlistId: 'playlist-1',
+      queueKey: 'playlist-1',
       currentId: 'track-1',
       isPlaying: true
     });
@@ -1286,8 +1317,8 @@ describe('the playlist detail', () => {
     await fireEvent.press(screen.getByTestId('track-play'));
 
     expect(usePlayerStore.getState()).toMatchObject({
-      queue: ['track-1'],
-      playlistId: 'playlist-1',
+      queue: [expect.objectContaining({ id: 'track-1' })],
+      queueKey: 'playlist-1',
       currentId: 'track-1'
     });
   });
@@ -1338,11 +1369,7 @@ describe('the playlist detail', () => {
   });
 
   it('lands on the current row once when this playlist is the queue', async () => {
-    usePlayerStore.setState({
-      queue: ['track-1', 'track-2', 'track-3'],
-      playlistId: 'playlist-1',
-      currentId: 'track-2'
-    });
+    startQueue(['track-1', 'track-2', 'track-3'], 'track-2');
     const scrollToIndex = jest
       .spyOn(FlatList.prototype, 'scrollToIndex')
       .mockImplementation(() => {});
@@ -1366,11 +1393,7 @@ describe('the playlist detail', () => {
   });
 
   it('keeps the list where it is when the current row is already on screen', async () => {
-    usePlayerStore.setState({
-      queue: ['track-1', 'track-2', 'track-3'],
-      playlistId: 'playlist-1',
-      currentId: 'track-2'
-    });
+    startQueue(['track-1', 'track-2', 'track-3'], 'track-2');
     const scrollToIndex = jest
       .spyOn(FlatList.prototype, 'scrollToIndex')
       .mockImplementation(() => {});
@@ -1385,11 +1408,7 @@ describe('the playlist detail', () => {
   });
 
   it('asks for the page holding the current row when it is not loaded', async () => {
-    usePlayerStore.setState({
-      queue: ['track-1', 'track-2'],
-      playlistId: 'playlist-1',
-      currentId: 'track-2'
-    });
+    startQueue(['track-1', 'track-2'], 'track-2');
     const { tracksFetchNextPage } = await renderDetail({
       hasMore: true,
       queue: [track, secondTrack]
@@ -1405,11 +1424,7 @@ describe('the playlist detail', () => {
   });
 
   it('does not retry a failed page from the landing', async () => {
-    usePlayerStore.setState({
-      queue: ['track-1', 'track-2'],
-      playlistId: 'playlist-1',
-      currentId: 'track-2'
-    });
+    startQueue(['track-1', 'track-2'], 'track-2');
     const { tracksFetchNextPage } = await renderDetail({
       hasMore: true,
       fetchNextPageError: true
@@ -1419,11 +1434,7 @@ describe('the playlist detail', () => {
   });
 
   it('does not land when another playlist is the queue', async () => {
-    usePlayerStore.setState({
-      queue: ['track-1'],
-      playlistId: 'playlist-2',
-      currentId: 'track-1'
-    });
+    startQueue(['track-1'], 'track-1', 'playlist-2');
     const scrollToIndex = jest
       .spyOn(FlatList.prototype, 'scrollToIndex')
       .mockImplementation(() => {});
@@ -2163,8 +2174,8 @@ describe('the playlist detail', () => {
 
     const state = usePlayerStore.getState();
 
-    expect(state.queue).toEqual(['track-2', 'track-3']);
-    expect(state.playlistId).toBe('playlist-1');
+    expect(state.queue.map(item => item.id)).toEqual(['track-2', 'track-3']);
+    expect(state.queueKey).toBe('playlist-1');
     expect(state.shuffle).toBe(false);
   });
 
@@ -2209,16 +2220,28 @@ describe('the playlist detail', () => {
 
     const state = usePlayerStore.getState();
 
-    expect(state.queue[0]).toBe('track-1');
-    expect([...state.queue].sort()).toEqual(['track-1', 'track-2', 'track-3']);
+    expect(state.queue[0]?.id).toBe('track-1');
+    expect([...state.queue.map(item => item.id)].sort()).toEqual([
+      'track-1',
+      'track-2',
+      'track-3'
+    ]);
     expect(state.currentId).toBe('track-1');
   });
 
   it('draws the shuffled queue order and restores the saved order when off', async () => {
     usePlayerStore.setState({
-      queue: ['track-3', 'track-2', 'track-1'],
-      sourceQueue: ['track-1', 'track-2', 'track-3'],
-      playlistId: 'playlist-1',
+      queue: [
+        playerTrack(thirdTrack),
+        playerTrack(secondTrack),
+        playerTrack(track)
+      ],
+      sourceQueue: [
+        playerTrack(track),
+        playerTrack(secondTrack),
+        playerTrack(thirdTrack)
+      ],
+      queueKey: 'playlist-1',
       currentId: 'track-2',
       shuffle: true
     });
@@ -2240,7 +2263,7 @@ describe('the playlist detail', () => {
     await fireEvent.press(screen.getByTestId('detail-shuffle'));
 
     expect(usePlayerStore.getState().shuffle).toBe(false);
-    expect(usePlayerStore.getState().queue).toEqual([
+    expect(usePlayerStore.getState().queue.map(item => item.id)).toEqual([
       'track-1',
       'track-2',
       'track-3'
@@ -2253,20 +2276,18 @@ describe('the playlist detail', () => {
   });
 
   it('re-applies the queue read over the live queue', async () => {
-    usePlayerStore.setState({
-      queue: ['track-1'],
-      sourceQueue: ['track-1'],
-      playlistId: 'playlist-1',
-      currentId: 'track-1',
-      positionSeconds: 10
-    });
+    startQueue(['track-1'], 'track-1');
+    usePlayerStore.getState().setPosition(10);
     await renderDetail({
       tracks: { ...page, items: [track, secondTrack], total: 2 },
       queue: [track, secondTrack]
     });
 
     await waitFor(() => {
-      expect(usePlayerStore.getState().queue).toEqual(['track-1', 'track-2']);
+      expect(usePlayerStore.getState().queue.map(item => item.id)).toEqual([
+        'track-1',
+        'track-2'
+      ]);
     });
     expect(usePlayerStore.getState().currentId).toBe('track-1');
     expect(usePlayerStore.getState().positionSeconds).toBe(10);
@@ -2293,7 +2314,9 @@ describe('the playlist detail', () => {
     await waitFor(() => {
       expect(usePlayerStore.getState().currentId).toBe('track-1');
     });
-    expect(usePlayerStore.getState().queue).toEqual(['track-1']);
+    expect(usePlayerStore.getState().queue.map(item => item.id)).toEqual([
+      'track-1'
+    ]);
   });
 
   it('reports the start waiting on its queue read', async () => {

@@ -122,6 +122,8 @@ Feature-scoped ticket sets live in a folder named for their spec or their audit:
   from 9 November 2026.
 - [`mobile-e2e-clean-env/TICKETS.md`](mobile-e2e-clean-env/TICKETS.md): the committed mobile e2e environment's 7
   tickets, from the clean-env design of 16 November 2026.
+- [`architecture-review-2026-11-28/TICKETS.md`](architecture-review-2026-11-28/TICKETS.md): the architecture review's
+  5 tickets, from 28 November 2026.
 
 ## Conventions
 

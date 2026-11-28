@@ -4,7 +4,7 @@ import { readPlaylistQueue } from '@playliberty/api-client';
 import type { PlaylistTrack, Track } from '@playliberty/contracts';
 import { isPlayable } from '@playliberty/player';
 
-import { usePlayerStore } from '../playerStore/playerStore';
+import { usePlayerStore } from '../playback/playback';
 import type { PlayerPlaylist } from '../playerTrack';
 import { playerTracks } from '../playerTrack';
 
@@ -95,7 +95,7 @@ export async function startAtTrack(
 ): Promise<TrackStartRefusal | null> {
   const player = usePlayerStore.getState();
 
-  if (player.playlistId === playlist.id) {
+  if (player.queueKey === playlist.id) {
     if (player.currentId === trackId) {
       if (options.resumeCurrent !== false) {
         player.play(trackId);
@@ -104,7 +104,7 @@ export async function startAtTrack(
       return null;
     }
 
-    if (player.queue.includes(trackId)) {
+    if (player.queue.some(track => track.id === trackId)) {
       player.play(trackId);
       return null;
     }
@@ -145,10 +145,10 @@ export function startBareTrack(track: Track): BareStartRefusal {
 
   const player = usePlayerStore.getState();
   const alreadyBare =
-    player.playlistId === null &&
+    player.queueKey === null &&
     player.currentId === track.id &&
     player.queue.length === 1 &&
-    player.queue[0] === track.id;
+    player.queue[0]?.id === track.id;
 
   if (alreadyBare) {
     return null;

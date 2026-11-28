@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { ClientReportKind } from '@playliberty/contracts';
 
-import type { IClientFailureReporter } from '../../failureReporter/types';
+import type { IClientFailureReporter } from '../../types';
 import type {
   GlobalErrorUtils,
   GlobalHandler,

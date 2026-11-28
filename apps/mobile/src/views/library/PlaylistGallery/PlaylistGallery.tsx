@@ -46,8 +46,6 @@ import {
   canWritePlaylist,
   deleteIntentFor,
   groupPlaylists,
-  lockedPlaylistActionsFor,
-  playlistActionsFor,
   scopedPlaylists,
   statusTotals,
   visiblePlaylists
@@ -72,12 +70,16 @@ import {
 import { useDeferredAction } from '../../../shared/useDeferredAction';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
+import { usePlayerStore } from '../../../player/playback/playback';
 import { usePlayerBarHeight } from '../../../player/playerBarSize/PlayerBarSizeContext';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
 import {
   type StartIntent,
   startAtPlaylist
 } from '../../../player/startPlayback/startPlayback';
+import {
+  playlistHeaderActionsFor,
+  playlistQueueFor
+} from '../../playlist/playlistView/playlistView';
 import AddPlaylistSheet from '../AddPlaylistSheet/AddPlaylistSheet';
 import CoverSheet from '../CoverSheet/CoverSheet';
 import EmptyGallery from '../EmptyGallery';
@@ -193,7 +195,7 @@ export default function PlaylistGallery({
   const barHeight = usePlayerBarHeight();
   const playerOffset =
     usePlayerStore(state => state.currentId) === null ? 0 : barHeight;
-  const playerPlaylistId = usePlayerStore(state => state.playlistId);
+  const playerPlaylistId = usePlayerStore(state => state.queueKey);
   const playerPlaying = usePlayerStore(state => state.isPlaying);
   const playerShuffled = usePlayerStore(state => state.shuffle);
   const setPlaying = usePlayerStore(state => state.setPlaying);
@@ -401,8 +403,15 @@ export default function PlaylistGallery({
       );
   };
 
+  const queueFor = (playlist: PlaylistWithCounts) =>
+    playlistQueueFor({
+      playlistId: playlist.id,
+      queueKey: playerPlaylistId,
+      shuffled: playerShuffled
+    });
+
   const playPlaylist = (playlist: PlaylistWithCounts): void => {
-    if (playerPlaylistId === playlist.id) {
+    if (queueFor(playlist).isQueue) {
       setPlaying(!playerPlaying);
       return;
     }
@@ -411,28 +420,32 @@ export default function PlaylistGallery({
   };
 
   const shufflePlaylist = (playlist: PlaylistWithCounts): void => {
-    if (playerPlaylistId === playlist.id && playerShuffled) {
+    if (queueFor(playlist).shuffled) {
       setShuffle(false);
       return;
     }
 
     startFrom(playlist, 'shuffle');
   };
-  const cardFor = (playlist: PlaylistWithCounts, groupKey: string) => (
-    <PlaylistCard
-      playlist={playlist}
-      ownerName={ownerNameFrom(directoryItems, playlist.ownerAccountId)}
-      config={config}
-      onOpen={() => onOpenPlaylist(playlist.id)}
-      onOpenActions={() => openActions(playlist.id)}
-      onPlay={() => playPlaylist(playlist)}
-      onShuffle={() => shufflePlaylist(playlist)}
-      starting={starting?.playlistId === playlist.id ? starting.intent : null}
-      playing={playerPlaylistId === playlist.id && playerPlaying}
-      shuffled={playerPlaylistId === playlist.id && playerShuffled}
-      actionsTestID={`playlist-actions-${groupKey}`}
-    />
-  );
+  const cardFor = (playlist: PlaylistWithCounts, groupKey: string) => {
+    const queue = queueFor(playlist);
+
+    return (
+      <PlaylistCard
+        playlist={playlist}
+        ownerName={ownerNameFrom(directoryItems, playlist.ownerAccountId)}
+        config={config}
+        onOpen={() => onOpenPlaylist(playlist.id)}
+        onOpenActions={() => openActions(playlist.id)}
+        onPlay={() => playPlaylist(playlist)}
+        onShuffle={() => shufflePlaylist(playlist)}
+        starting={starting?.playlistId === playlist.id ? starting.intent : null}
+        playing={queue.isQueue && playerPlaying}
+        shuffled={queue.shuffled}
+        actionsTestID={`playlist-actions-${groupKey}`}
+      />
+    );
+  };
 
   /* The server accepts the link by starting the sync, so the sheet closes and
    * the new row reads as syncing until its own read replaces the flag. */
@@ -482,18 +495,13 @@ export default function PlaylistGallery({
     coverTargetId === null
       ? null
       : (items.find(item => item.id === coverTargetId) ?? null);
-  const allowedActions =
-    actionTarget === null ? [] : playlistActionsFor(actionTarget, { role });
-  const lockedActions =
-    actionTarget !== null
-      ? lockedPlaylistActionsFor(actionTarget, {}, role)
-      : [];
-  const actions: readonly PlaylistActionRow[] = [
-    ...allowedActions,
-    ...lockedActions.map(action => ({ ...action, disabled: true }))
-  ];
+  const header =
+    actionTarget === null
+      ? null
+      : playlistHeaderActionsFor(actionTarget, { role });
+  const actions: readonly PlaylistActionRow[] = header?.actions ?? [];
   const lockedReason =
-    lockedActions.length === 0 ? null : t('demo.manageReason');
+    header?.lockedReason == null ? null : t(header.lockedReason);
 
   useEffect(() => {
     return () => {

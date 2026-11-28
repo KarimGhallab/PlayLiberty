@@ -12,11 +12,10 @@ import {
   endpoints
 } from '@playliberty/contracts';
 
+import { createAccess } from '../../../shared/access/createAccess.js';
 import {
   AccessNeed,
-  RoleEntryOutcome,
-  playlistRoleEntry,
-  roleEntry
+  RoleEntryOutcome
 } from '../../../shared/access/entry/entry.js';
 import { audit } from '../../../shared/audit.js';
 import type { AppContext } from '../../../shared/context.js';
@@ -34,7 +33,6 @@ import {
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 import { resolveSourceUrl } from '../../../shared/resolveSourceUrl.js';
 
-import { readRequestRole } from '../../accounts/roleGuard.js';
 import {
   cancelSyncForPlaylist,
   startSyncForPlaylist,
@@ -58,6 +56,8 @@ export function registerPlaylistRoutes(
   app: FastifyInstance,
   context: AppContext
 ): void {
+  const entrypoint = createAccess(context);
+
   registerEndpoint(app, endpoints.playlists, async (request, reply) => {
     const parsed = parseBody(PageQuerySchema, request.query);
 
@@ -74,9 +74,9 @@ export function registerPlaylistRoutes(
   });
 
   registerEndpoint(app, endpoints.createPlaylist, async (request, reply) => {
-    const entry = await roleEntry(
+    const entry = await entrypoint.roleEntry(
+      request,
       RoleAction.CreatePlaylist,
-      () => readRequestRole(context, request),
       () => null
     );
 
@@ -193,13 +193,12 @@ export function registerPlaylistRoutes(
     app,
     endpoints.renamePlaylist,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Owner,
         RoleAction.ManagePlaylist,
-        () => readRequestRole(context, request),
         access => access
       );
 
@@ -244,13 +243,12 @@ export function registerPlaylistRoutes(
     app,
     endpoints.skipNonMusic,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Write,
         RoleAction.ManagePlaylist,
-        () => readRequestRole(context, request),
         access => access
       );
 
@@ -295,13 +293,12 @@ export function registerPlaylistRoutes(
     app,
     endpoints.sortPlaylist,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Write,
         RoleAction.ManagePlaylist,
-        () => readRequestRole(context, request),
         access => access
       );
 
@@ -375,13 +372,12 @@ export function registerPlaylistRoutes(
     app,
     endpoints.deletePlaylist,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Owner,
         RoleAction.ManagePlaylist,
-        () => readRequestRole(context, request),
         () => null
       );
 
@@ -420,13 +416,12 @@ export function registerPlaylistRoutes(
     app,
     endpoints.syncPlaylist,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Write,
         RoleAction.SyncPlaylist,
-        () => readRequestRole(context, request),
         () => null
       );
 
@@ -452,13 +447,12 @@ export function registerPlaylistRoutes(
     app,
     endpoints.cancelSyncPlaylist,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Write,
         RoleAction.SyncPlaylist,
-        () => readRequestRole(context, request),
         () => null
       );
 
@@ -484,13 +478,12 @@ export function registerPlaylistRoutes(
     app,
     endpoints.removeTrack,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Write,
         RoleAction.CurateTrack,
-        () => readRequestRole(context, request),
         () => null
       );
 

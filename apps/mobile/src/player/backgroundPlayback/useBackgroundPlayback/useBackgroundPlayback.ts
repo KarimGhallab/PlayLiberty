@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { useI18n } from '@playliberty/i18n';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
-import { usePlayerStore } from '../../playerStore/playerStore';
+import { currentTrack, usePlayerStore } from '../../playback/playback';
 import { backgroundPlayback } from '../backgroundPlayback';
 import {
   type BackgroundPlaybackLabels,
@@ -23,10 +23,8 @@ export function useBackgroundPlayback(
   const { t } = useI18n();
   const currentId = usePlayerStore(state => state.currentId);
   const queue = usePlayerStore(state => state.queue);
-  const track = usePlayerStore(state =>
-    state.currentId === null ? undefined : state.tracks[state.currentId]
-  );
-  const playlistId = usePlayerStore(state => state.playlistId);
+  const track = usePlayerStore(currentTrack);
+  const playlistId = usePlayerStore(state => state.queueKey);
   const playlistName = usePlayerStore(state => state.playlistName);
   const coverUpdatedAt = usePlayerStore(state => state.playlistCoverUpdatedAt);
   const coverTrackId = usePlayerStore(state => state.playlistCoverTrackId);
@@ -52,10 +50,9 @@ export function useBackgroundPlayback(
     };
   }, [t, track?.title]);
 
-  const canNext =
-    currentId !== null &&
-    queue.indexOf(currentId) >= 0 &&
-    queue[queue.indexOf(currentId) + 1] !== undefined;
+  const currentIndex =
+    currentId === null ? -1 : queue.findIndex(track => track.id === currentId);
+  const canNext = currentIndex >= 0 && currentIndex < queue.length - 1;
   const roundedPosition = Math.floor(positionSeconds);
   const state = useMemo(
     () =>
@@ -194,11 +191,7 @@ export function useBackgroundPlayback(
         }
 
         if (command === 'seek') {
-          const current =
-            player.currentId === null
-              ? undefined
-              : player.tracks[player.currentId];
-          const duration = current?.durationSeconds ?? null;
+          const duration = currentTrack(player)?.durationSeconds ?? null;
 
           if (position !== undefined && duration !== null && duration > 0) {
             player.seekToFraction(position / duration);

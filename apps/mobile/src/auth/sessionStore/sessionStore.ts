@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { usePlayerStore } from '../../player/playerStore/playerStore';
+import { usePlayerStore } from '../../player/playback/playback';
 import { mobileSession } from '../session/session';
 
 export enum SessionStatus {

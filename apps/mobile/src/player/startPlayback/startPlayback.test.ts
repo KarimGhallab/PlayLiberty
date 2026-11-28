@@ -14,7 +14,7 @@ import {
   TrackSourceStatus
 } from '@playliberty/contracts';
 
-import { usePlayerStore } from '../playerStore/playerStore';
+import { usePlayerStore } from '../playback/playback';
 import {
   applyPlaylistRefetch,
   playableTracks,
@@ -86,9 +86,9 @@ describe('starting a playlist', () => {
 
     const state = usePlayerStore.getState();
 
-    expect(state.queue).toEqual(['track-2', 'track-3']);
+    expect(state.queue.map(item => item.id)).toEqual(['track-2', 'track-3']);
     expect(state.currentId).toBe('track-2');
-    expect(state.playlistId).toBe('playlist-1');
+    expect(state.queueKey).toBe('playlist-1');
     expect(state.shuffle).toBe(false);
     expect(state.isPlaying).toBe(true);
   });
@@ -100,8 +100,12 @@ describe('starting a playlist', () => {
 
     const state = usePlayerStore.getState();
 
-    expect(state.queue[0]).toBe('track-3');
-    expect([...state.queue].sort()).toEqual(['track-1', 'track-2', 'track-3']);
+    expect(state.queue[0]?.id).toBe('track-3');
+    expect([...state.queue.map(item => item.id)].sort()).toEqual([
+      'track-1',
+      'track-2',
+      'track-3'
+    ]);
     expect(state.currentId).toBe('track-3');
     expect(state.shuffle).toBe(true);
   });
@@ -132,9 +136,13 @@ describe('starting at a track', () => {
 
     const state = usePlayerStore.getState();
 
-    expect(state.queue).toEqual(['track-1', 'track-2', 'track-3']);
+    expect(state.queue.map(item => item.id)).toEqual([
+      'track-1',
+      'track-2',
+      'track-3'
+    ]);
     expect(state.currentId).toBe('track-2');
-    expect(state.playlistId).toBe('playlist-1');
+    expect(state.queueKey).toBe('playlist-1');
   });
 
   it('jumps in a queue it already owns without a read', async () => {
@@ -209,7 +217,7 @@ describe('starting at a track', () => {
     await startAtTrack(client, playlist, 'track-2');
 
     expect(readQueue).toHaveBeenCalledWith(client, 'playlist-1');
-    expect(usePlayerStore.getState().playlistId).toBe('playlist-1');
+    expect(usePlayerStore.getState().queueKey).toBe('playlist-1');
     expect(usePlayerStore.getState().currentId).toBe('track-2');
   });
 });
@@ -222,10 +230,10 @@ describe('starting a bare track', () => {
 
     const state = usePlayerStore.getState();
 
-    expect(state.playlistId).toBeNull();
-    expect(state.queue).toEqual(['track-1']);
+    expect(state.queueKey).toBeNull();
+    expect(state.queue.map(item => item.id)).toEqual(['track-1']);
     expect(state.currentId).toBe('track-1');
-    expect(state.tracks['track-1']?.title).toBe('Track track-1');
+    expect(state.queue[0]?.title).toBe('Track track-1');
   });
 
   it('refuses a track that cannot play', () => {
@@ -260,7 +268,10 @@ describe('re-applying a queue read', () => {
 
     applyPlaylistRefetch('playlist-1', [first, failed, second]);
 
-    expect(usePlayerStore.getState().queue).toEqual(['track-1', 'track-2']);
+    expect(usePlayerStore.getState().queue.map(item => item.id)).toEqual([
+      'track-1',
+      'track-2'
+    ]);
   });
 
   it('leaves another playlist queue alone', () => {
@@ -270,6 +281,8 @@ describe('re-applying a queue read', () => {
 
     applyPlaylistRefetch('playlist-1', [first, second]);
 
-    expect(usePlayerStore.getState().queue).toEqual(['other']);
+    expect(usePlayerStore.getState().queue.map(item => item.id)).toEqual([
+      'other'
+    ]);
   });
 });

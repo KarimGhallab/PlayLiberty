@@ -190,6 +190,30 @@ describe('ReportUploader', () => {
     }
   );
 
+  it('sends a report saved during a drain before it completes', async () => {
+    const { uploader, store, send } = harness();
+    const first = report();
+    const second = report();
+    const gate = Promise.withResolvers<void>();
+
+    await store.save(first);
+    send.mockResolvedValue(202);
+    send.mockImplementationOnce(async () => {
+      await gate.promise;
+      return 202;
+    });
+
+    const drain = uploader.drain();
+
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+    await store.save(second);
+    gate.resolve();
+    await drain;
+
+    expect(send).toHaveBeenCalledTimes(2);
+    await expect(store.pending()).resolves.toEqual([]);
+  });
+
   it('runs one drain at a time', async () => {
     const { uploader, store, send } = harness();
     const stored = report();

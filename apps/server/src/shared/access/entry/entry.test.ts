@@ -1,3 +1,4 @@
+import type { FastifyRequest } from 'fastify';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { PlaylistAccess } from '@playliberty/contracts';
@@ -18,14 +19,14 @@ import {
   AccessNeed,
   EntryOutcome,
   RoleEntryOutcome,
+  createEntry,
   playlistEntry,
-  playlistRoleEntry,
-  trackEntry,
-  trackRoleEntry
+  trackEntry
 } from './entry.js';
+import type { RoleSource } from './entry.js';
 
-/* The entry seam is structural: a handler handed to `playlistEntry` or
- * `trackEntry` cannot run unless the access module grants the need. */
+/* The entry seam is structural: a handler handed to an entry cannot run unless
+ * the access module grants the need and the role source grants the action. */
 
 let context: TestContext | undefined;
 
@@ -65,6 +66,15 @@ function seedCast(): {
 
   return { owner, reader, writer, stranger, playlistId, trackId };
 }
+
+function entrypoint(readRole: RoleSource['read']) {
+  return createEntry({
+    database: database(),
+    roleSource: { read: readRole }
+  });
+}
+
+const request = {} as FastifyRequest;
 
 describe('the playlist entry seam', () => {
   const MATRIX = [
@@ -140,19 +150,27 @@ describe('the track entry seam', () => {
 });
 
 describe('the role entry seam', () => {
+  it('reads the fresh role through the source', async () => {
+    context = await createTestContext();
+    const readRole = vi.fn(async () => UserRole.Member);
+    const access = entrypoint(readRole);
+
+    expect(await access.readRole(request)).toBe(UserRole.Member);
+    expect(readRole).toHaveBeenCalledWith(request);
+  });
+
   it('does not read the role when access is denied', async () => {
     context = await createTestContext();
     const cast = seedCast();
     const readRole = vi.fn(async () => UserRole.Member);
     const handler = vi.fn(() => 'renamed');
 
-    const entry = await playlistRoleEntry(
-      database(),
+    const entry = await entrypoint(readRole).playlistRoleEntry(
+      request,
       cast.playlistId,
       cast.stranger,
       AccessNeed.Write,
       RoleAction.ManagePlaylist,
-      readRole,
       handler
     );
 
@@ -167,13 +185,12 @@ describe('the role entry seam', () => {
     const readRole = vi.fn(async () => UserRole.Demo);
     const handler = vi.fn(() => 'renamed');
 
-    const entry = await playlistRoleEntry(
-      database(),
+    const entry = await entrypoint(readRole).playlistRoleEntry(
+      request,
       cast.playlistId,
       cast.owner,
       AccessNeed.Write,
       RoleAction.ManagePlaylist,
-      readRole,
       handler
     );
 
@@ -190,13 +207,12 @@ describe('the role entry seam', () => {
     const readRole = vi.fn(async () => UserRole.Member);
     const handler = vi.fn((access: PlaylistAccess) => access);
 
-    const entry = await playlistRoleEntry(
-      database(),
+    const entry = await entrypoint(readRole).playlistRoleEntry(
+      request,
       cast.playlistId,
       cast.owner,
       AccessNeed.Write,
       RoleAction.ManagePlaylist,
-      readRole,
       handler
     );
 
@@ -214,13 +230,12 @@ describe('the role entry seam', () => {
     const readRole = vi.fn(async () => null);
     const handler = vi.fn(() => 'renamed');
 
-    const entry = await playlistRoleEntry(
-      database(),
+    const entry = await entrypoint(readRole).playlistRoleEntry(
+      request,
       cast.playlistId,
       cast.owner,
       AccessNeed.Write,
       RoleAction.ManagePlaylist,
-      readRole,
       handler
     );
 
@@ -233,13 +248,12 @@ describe('the role entry seam', () => {
     const cast = seedCast();
     const handler = vi.fn(() => 'started');
 
-    const entry = await playlistRoleEntry(
-      database(),
+    const entry = await entrypoint(async () => UserRole.Demo).playlistRoleEntry(
+      request,
       cast.playlistId,
       cast.owner,
       AccessNeed.Write,
       RoleAction.SyncPlaylist,
-      async () => UserRole.Demo,
       handler
     );
 
@@ -256,12 +270,11 @@ describe('the role entry seam', () => {
     const cast = seedCast();
     const handler = vi.fn(() => 'retried');
 
-    const entry = await trackRoleEntry(
-      database(),
+    const entry = await entrypoint(async () => UserRole.Demo).trackRoleEntry(
+      request,
       cast.trackId,
       cast.owner,
       RoleAction.CurateTrack,
-      async () => UserRole.Demo,
       handler
     );
 

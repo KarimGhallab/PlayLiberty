@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import { I18nProvider, Language } from '@playliberty/i18n';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
-import { usePlayerStore } from '../../playerStore/playerStore';
+import { usePlayerStore } from '../../playback/playback';
 import type { PlayerTrack } from '../../playerTrack';
 import { useBackgroundPlayback } from './useBackgroundPlayback';
 

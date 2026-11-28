@@ -6,10 +6,10 @@ import {
   endpoints
 } from '@playliberty/contracts';
 
+import { createAccess } from '../../../shared/access/createAccess.js';
 import {
   AccessNeed,
-  RoleEntryOutcome,
-  playlistRoleEntry
+  RoleEntryOutcome
 } from '../../../shared/access/entry/entry.js';
 import { audit } from '../../../shared/audit.js';
 import type { AppContext } from '../../../shared/context.js';
@@ -21,7 +21,6 @@ import {
 } from '../../../shared/refusal.js';
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 
-import { readRequestRole } from '../../accounts/roleGuard.js';
 import {
   grantShareForAccount,
   listSharesForAccount,
@@ -32,6 +31,8 @@ export function registerShareRoutes(
   app: FastifyInstance,
   context: AppContext
 ): void {
+  const entrypoint = createAccess(context);
+
   registerEndpoint<{ Params: { playlistId: string } }>(
     app,
     endpoints.playlistShares,
@@ -54,13 +55,12 @@ export function registerShareRoutes(
     app,
     endpoints.grantShare,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Owner,
         RoleAction.ManagePlaylist,
-        () => readRequestRole(context, request),
         () => null
       );
 
@@ -106,13 +106,12 @@ export function registerShareRoutes(
     app,
     endpoints.revokeShare,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Owner,
         RoleAction.ManagePlaylist,
-        () => readRequestRole(context, request),
         () => null
       );
 

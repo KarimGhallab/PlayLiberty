@@ -1,4 +1,4 @@
-import type { IClientFailureReporter } from '../failureReporter/types';
+import type { IClientFailureReporter } from '../types';
 
 export type GlobalHandler = (error: unknown, isFatal?: boolean) => void;
 

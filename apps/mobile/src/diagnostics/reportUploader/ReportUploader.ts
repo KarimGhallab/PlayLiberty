@@ -1,11 +1,11 @@
 import type { ClientReport } from '@playliberty/contracts';
 
-import type { PendingReportStore } from '../pendingReportStore/PendingReportStore';
+import type { IReportQueue } from '../types';
 
 export type SendClientReport = (report: ClientReport) => Promise<number>;
 
 export interface ReportUploaderOptions {
-  readonly store: PendingReportStore;
+  readonly store: IReportQueue;
   readonly send: SendClientReport;
   readonly hasSession: () => Promise<boolean>;
   readonly sleep?: (ms: number) => Promise<void>;
@@ -53,13 +53,21 @@ export class ReportUploader {
       return;
     }
 
-    const reports = await this._options.store.pending();
+    /* Re-read after each batch: a report saved while this drain runs is sent
+     * before the drain completes. */
+    for (;;) {
+      const reports = await this._options.store.pending();
 
-    for (const report of reports) {
-      const delivery = await this._deliver(report);
-
-      if (delivery === 'keep') {
+      if (reports.length === 0) {
         return;
+      }
+
+      for (const report of reports) {
+        const delivery = await this._deliver(report);
+
+        if (delivery === 'keep') {
+          return;
+        }
       }
     }
   }

@@ -4,22 +4,25 @@ import {
   useAudioPlayer,
   useAudioPlayerStatus
 } from 'expo-audio';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
-import type { AccessToken } from '../../api/credentialed/credentialed';
-import { endRefusedSession } from '../../auth/endRefusedSession';
-import { usePlayerStore } from '../playerStore/playerStore';
-import type { StreamFailureClassifier } from '../streamFailure/streamFailure';
+import type { PlaybackTransport } from '@playliberty/player';
+
+import type { AccessToken } from '../../../api/credentialed/credentialed';
+import { endRefusedSession } from '../../../auth/endRefusedSession';
+import type { StreamFailureClassifier } from '../../streamFailure/streamFailure';
+import { usePlayerStore } from '../playback';
 
 export type SourceResolver = (
   trackId: string,
   token?: AccessToken
 ) => AudioSource | null;
 
-/* One player for one queue. The address is derived when a track is reached, so
- * a revoked share applies next; the hook sets the OS audio mode. */
+/* One player for one queue. The store owns the state; this hook is the expo
+ * adapter: it loads, plays, seeks and reports, and never writes the playhead
+ * while a seek is settling. */
 
-export function usePlayerAudio(
+export function usePlaybackAudio(
   resolveSource: SourceResolver,
   classifyFailure: StreamFailureClassifier
 ): void {
@@ -27,15 +30,35 @@ export function usePlayerAudio(
   const status = useAudioPlayerStatus(player);
   const currentId = usePlayerStore(state => state.currentId);
   const isPlaying = usePlayerStore(state => state.isPlaying);
+  const seekTo = usePlayerStore(state => state.seekTo);
   const advance = usePlayerStore(state => state.advance);
   const setPosition = usePlayerStore(state => state.setPosition);
-  const seekTo = usePlayerStore(state => state.seekTo);
   const consumeSeek = usePlayerStore(state => state.consumeSeek);
+  const settleSeek = usePlayerStore(state => state.settleSeek);
   const loadedId = useRef<string | null>(null);
   const finished = useRef(false);
   const healthyId = useRef<string | null>(null);
   const classified = useRef<{ id: string; error: string } | null>(null);
   const observedPlaying = useRef(false);
+
+  const transport = useMemo<PlaybackTransport<AccessToken>>(
+    () => ({
+      load: (trackId, token) => {
+        const source = resolveSource(trackId, token);
+
+        if (source === null) {
+          return false;
+        }
+
+        player.replace(source);
+        return true;
+      },
+      play: () => player.play(),
+      pause: () => player.pause(),
+      seek: target => player.seekTo(target)
+    }),
+    [player, resolveSource]
+  );
 
   useEffect(() => {
     void setAudioModeAsync({
@@ -52,7 +75,7 @@ export function usePlayerAudio(
   useEffect(() => {
     if (currentId === null) {
       if (loadedId.current !== null) {
-        player.pause();
+        transport.pause();
         loadedId.current = null;
       }
 
@@ -63,21 +86,18 @@ export function usePlayerAudio(
       return;
     }
 
-    const source = resolveSource(currentId);
-
-    if (source === null) {
+    if (!transport.load(currentId)) {
       /* The session may still be reading; leave the track unloaded to retry. */
-      player.pause();
+      transport.pause();
       loadedId.current = null;
       return;
     }
 
     loadedId.current = currentId;
-    player.replace(source);
-  }, [currentId, player, resolveSource]);
+  }, [currentId, transport]);
 
-  /* A seek applies once: the store hands it over and clears it, so the player
-   * reporting its own progress is not read as another request. */
+  /* The store hands a seek over once. The element stays the reporter, but a
+   * status tick during the seek is not the target the user chose. */
   useEffect(() => {
     if (seekTo === null) {
       return;
@@ -85,10 +105,15 @@ export function usePlayerAudio(
 
     const target = consumeSeek();
 
-    if (target !== null) {
-      void player.seekTo(target).catch(() => undefined);
+    if (target === null) {
+      return;
     }
-  }, [consumeSeek, player, seekTo]);
+
+    void transport
+      .seek(target)
+      .catch(() => undefined)
+      .finally(() => settleSeek());
+  }, [consumeSeek, seekTo, settleSeek, transport]);
 
   useEffect(() => {
     if (currentId === null) {
@@ -96,15 +121,13 @@ export function usePlayerAudio(
     }
 
     if (isPlaying) {
-      player.play();
+      transport.play();
       return;
     }
 
-    player.pause();
-  }, [currentId, isPlaying, player, resolveSource]);
+    transport.pause();
+  }, [currentId, isPlaying, transport]);
 
-  /* The status is the player's own; a position from the previous source must
-   * not be read as the new track's, so only a time change reports. */
   useEffect(() => {
     if (usePlayerStore.getState().currentId === null) {
       return;
@@ -131,9 +154,12 @@ export function usePlayerAudio(
       return;
     }
 
+    const previous = classified.current;
+
     if (
-      classified.current?.id === currentId &&
-      classified.current.error === status.error
+      previous !== null &&
+      previous.id === currentId &&
+      previous.error === status.error
     ) {
       return;
     }
@@ -159,24 +185,21 @@ export function usePlayerAudio(
       }
 
       if (failure.kind === 'retry') {
-        const source = resolveSource(failedId, failure.token);
-
-        if (source === null) {
+        if (!transport.load(failedId, failure.token)) {
           usePlayerStore.getState().failPlayback(failedId);
           return;
         }
 
         loadedId.current = failedId;
         healthyId.current = failedId;
-        player.replace(source);
-        player.play();
+        transport.play();
         usePlayerStore.getState().setPlaying(true);
         return;
       }
 
       usePlayerStore.getState().failPlayback(failedId);
     });
-  }, [classifyFailure, currentId, player, resolveSource, status.error]);
+  }, [classifyFailure, currentId, status.error, transport]);
 
   /* The platform owns a focus pause and its resume; the store follows the
    * player's settled status so the bar cannot claim a track is still playing. */

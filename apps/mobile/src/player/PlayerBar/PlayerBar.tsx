@@ -45,12 +45,12 @@ import {
   mediaAddress
 } from '../../api/credentialed/credentialed';
 import type { ApiConfig } from '../../auth/useApiConfig/useApiConfig';
+import { currentTrack, usePlayerStore } from '../playback/playback';
 import {
   usePlayerBarHeight,
   useSetPlayerBarHeight
 } from '../playerBarSize/PlayerBarSizeContext';
 import { playerBarHeight } from '../playerBarSize/playerBarSize';
-import { usePlayerStore } from '../playerStore/playerStore';
 import type { PlayerTrack } from '../playerTrack';
 import Artwork from './Artwork';
 import SeekBar, { type SeekBarProps } from './SeekBar';
@@ -79,8 +79,11 @@ interface BarState {
   readonly queueLabel: string;
   readonly queueIndex: number;
   readonly queueLength: number;
-  readonly tracks: Readonly<Record<string, PlayerTrack>>;
+  readonly previousTrack: PlayerTrack | null;
+  readonly nextTrack: PlayerTrack | null;
   readonly setPlaying: (playing: boolean) => void;
+  readonly beginScrub: () => void;
+  readonly endScrub: () => void;
   readonly skipPrevious: () => void;
   readonly skipNext: () => void;
   readonly play: (trackId: string) => void;
@@ -100,10 +103,8 @@ interface BarView {
 
 function useBarState(): BarState | null {
   const currentId = usePlayerStore(state => state.currentId);
-  const track = usePlayerStore(state =>
-    state.currentId === null ? undefined : state.tracks[state.currentId]
-  );
-  const playlistId = usePlayerStore(state => state.playlistId);
+  const track = usePlayerStore(currentTrack);
+  const playlistId = usePlayerStore(state => state.queueKey);
   const playlistName = usePlayerStore(state => state.playlistName);
   const playlistCoverUpdatedAt = usePlayerStore(
     state => state.playlistCoverUpdatedAt
@@ -113,8 +114,9 @@ function useBarState(): BarState | null {
   );
   const isPlaying = usePlayerStore(state => state.isPlaying);
   const setPlaying = usePlayerStore(state => state.setPlaying);
+  const beginScrub = usePlayerStore(state => state.beginScrub);
+  const endScrub = usePlayerStore(state => state.endScrub);
   const queue = usePlayerStore(state => state.queue);
-  const tracks = usePlayerStore(state => state.tracks);
   const skipNext = usePlayerStore(state => state.skipNext);
   const skipPrevious = usePlayerStore(state => state.skipPrevious);
   const play = usePlayerStore(state => state.play);
@@ -125,9 +127,9 @@ function useBarState(): BarState | null {
     return null;
   }
 
-  const index = queue.indexOf(currentId);
-  const previousId = index > 0 ? (queue[index - 1] ?? null) : null;
-  const nextId = index >= 0 ? (queue[index + 1] ?? null) : null;
+  const index = queue.findIndex(track => track.id === currentId);
+  const previousTrack = index > 0 ? (queue[index - 1] ?? null) : null;
+  const nextTrack = index >= 0 ? (queue[index + 1] ?? null) : null;
 
   return {
     track,
@@ -136,14 +138,17 @@ function useBarState(): BarState | null {
     playlistCoverUpdatedAt,
     playlistCoverTrackId,
     isPlaying,
-    hasNext: nextId !== null,
-    previousId,
-    nextId,
+    hasNext: nextTrack !== null,
+    previousId: previousTrack?.id ?? null,
+    nextId: nextTrack?.id ?? null,
     queueLabel: index >= 0 ? `${index + 1}/${queue.length}` : '',
     queueIndex: index,
     queueLength: queue.length,
-    tracks,
+    previousTrack,
+    nextTrack,
     setPlaying,
+    beginScrub,
+    endScrub,
     skipPrevious,
     skipNext,
     play,
@@ -166,12 +171,10 @@ function currentView(bar: BarState): BarView {
 
 function neighbourView(
   bar: BarState,
-  trackId: string,
+  track: PlayerTrack | null,
   offset: number
 ): BarView | null {
-  const track = bar.tracks[trackId];
-
-  if (track === undefined) {
+  if (track === null) {
     return null;
   }
 
@@ -435,27 +438,9 @@ function BarPage({
     view.playlistId === null
       ? tokenColor('surface-raised')
       : sleeveColor(view.playlistId);
-  const wasPlaying = useRef(false);
-
   useEffect(() => {
     setCoverFailed(false);
   }, [cover?.uri]);
-
-  const startScrub = useCallback((): void => {
-    wasPlaying.current = usePlayerStore.getState().isPlaying;
-
-    if (wasPlaying.current) {
-      bar.setPlaying(false);
-    }
-  }, [bar]);
-
-  const endScrub = useCallback((): void => {
-    if (wasPlaying.current) {
-      bar.setPlaying(true);
-    }
-
-    wasPlaying.current = false;
-  }, [bar]);
 
   return (
     <Animated.View
@@ -502,8 +487,8 @@ function BarPage({
             <LiveSeekBar
               key={view.track.id}
               durationSeconds={view.track.durationSeconds}
-              onSeekStart={startScrub}
-              onSeekEnd={endScrub}
+              onSeekStart={bar.beginScrub}
+              onSeekEnd={bar.endScrub}
               onSeek={bar.seekToFraction}
               onSeekBy={bar.seekBy}
             />
@@ -512,8 +497,8 @@ function BarPage({
               key={view.track.id}
               durationSeconds={view.track.durationSeconds}
               positionSeconds={0}
-              onSeekStart={startScrub}
-              onSeekEnd={endScrub}
+              onSeekStart={bar.beginScrub}
+              onSeekEnd={bar.endScrub}
               onSeek={bar.seekToFraction}
               onSeekBy={bar.seekBy}
             />
@@ -573,11 +558,8 @@ export default function PlayerBar({ config }: PlayerBarProps) {
   );
 
   const previousView =
-    bar !== null && previousId !== null
-      ? neighbourView(bar, previousId, -1)
-      : null;
-  const nextView =
-    bar !== null && nextId !== null ? neighbourView(bar, nextId, 1) : null;
+    bar !== null ? neighbourView(bar, bar.previousTrack, -1) : null;
+  const nextView = bar !== null ? neighbourView(bar, bar.nextTrack, 1) : null;
   const incoming =
     direction === 'previous'
       ? previousView

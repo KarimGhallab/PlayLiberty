@@ -1,11 +1,11 @@
-import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyRequest } from 'fastify';
 
 import { UserRole } from '@playliberty/contracts';
 
-import { audit } from '../../shared/audit.js';
-import type { AppContext } from '../../shared/context.js';
-import type { OrgUser } from '../../shared/pangolin.js';
-import { sendRoleUnavailable } from '../../shared/refusal.js';
+import { audit } from '../../audit.js';
+import type { AppContext } from '../../context.js';
+import type { OrgUser } from '../../pangolin.js';
+import type { RoleSource } from '../entry/entry.js';
 
 /* The fresh role is the only authorization value. The stored column is an
  * audit trail, never a cache, so every guarded request asks Pangolin. */
@@ -58,44 +58,27 @@ function refuse(request: FastifyRequest, reason: string): null {
   return null;
 }
 
-/* The read seam. It answers a role or null, and it never writes the reply, so
- * an entry can ask it after the access check. */
-export async function readRequestRole(
-  context: AppContext,
-  request: FastifyRequest
-): Promise<UserRole | null> {
-  const pangolinUserId = request.forwardedPangolinUserId;
+export function createPangolinRoleSource(context: AppContext): RoleSource {
+  return {
+    read: async request => {
+      const pangolinUserId = request.forwardedPangolinUserId;
 
-  if (pangolinUserId === null) {
-    return refuse(request, 'record_id_missing');
-  }
+      if (pangolinUserId === null) {
+        return refuse(request, 'record_id_missing');
+      }
 
-  if (context.pangolin === null) {
-    return refuse(request, 'source_unconfigured');
-  }
+      if (context.pangolin === null) {
+        return refuse(request, 'source_unconfigured');
+      }
 
-  try {
-    return roleFromOrgUser(
-      await context.pangolin.readOrgUser({ pangolinUserId })
-    );
-  } catch (error) {
-    request.log.warn({ err: error }, 'the role read failed');
-    return refuse(request, 'source_unavailable');
-  }
-}
-
-/* The reply-writing wrapper for the routes that do not have an access target,
- * such as `/me` and the egress. */
-export async function resolveRequestRole(
-  context: AppContext,
-  request: FastifyRequest,
-  reply: FastifyReply
-): Promise<UserRole | null> {
-  const role = await readRequestRole(context, request);
-
-  if (role === null) {
-    sendRoleUnavailable(reply);
-  }
-
-  return role;
+      try {
+        return roleFromOrgUser(
+          await context.pangolin.readOrgUser({ pangolinUserId })
+        );
+      } catch (error) {
+        request.log.warn({ err: error }, 'the role read failed');
+        return refuse(request, 'source_unavailable');
+      }
+    }
+  };
 }

@@ -7,11 +7,8 @@ import {
 } from '@playliberty/contracts';
 import { YoutubeSourceKind } from '@playliberty/youtube';
 
-import {
-  RoleEntryOutcome,
-  roleEntry,
-  trackRoleEntry
-} from '../../../shared/access/entry/entry.js';
+import { createAccess } from '../../../shared/access/createAccess.js';
+import { RoleEntryOutcome } from '../../../shared/access/entry/entry.js';
 import type { AppContext } from '../../../shared/context.js';
 import { exhaust } from '../../../shared/exhaust.js';
 import {
@@ -27,7 +24,6 @@ import {
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 import { resolveSourceUrl } from '../../../shared/resolveSourceUrl.js';
 
-import { readRequestRole } from '../../accounts/roleGuard.js';
 import { addTrackToPlaylists } from '../addTrackToPlaylists.js';
 import {
   fetchTrackWholeForAccount,
@@ -52,10 +48,12 @@ export function registerTrackRoutes(
   app: FastifyInstance,
   context: AppContext
 ): void {
+  const entrypoint = createAccess(context);
+
   registerEndpoint(app, endpoints.addTrack, async (request, reply) => {
-    const entry = await roleEntry(
+    const entry = await entrypoint.roleEntry(
+      request,
       RoleAction.CurateTrack,
-      () => readRequestRole(context, request),
       () => null
     );
 
@@ -162,12 +160,11 @@ export function registerTrackRoutes(
     app,
     endpoints.retryTrack,
     async (request, reply) => {
-      const entry = await trackRoleEntry(
-        context.database,
+      const entry = await entrypoint.trackRoleEntry(
+        request,
         request.params.trackId,
         request.account.id,
         RoleAction.CurateTrack,
-        () => readRequestRole(context, request),
         () => null
       );
 
@@ -197,12 +194,11 @@ export function registerTrackRoutes(
     app,
     endpoints.fetchTrackWhole,
     async (request, reply) => {
-      const entry = await trackRoleEntry(
-        context.database,
+      const entry = await entrypoint.trackRoleEntry(
+        request,
         request.params.trackId,
         request.account.id,
         RoleAction.CurateTrack,
-        () => readRequestRole(context, request),
         () => null
       );
 

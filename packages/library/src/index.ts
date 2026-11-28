@@ -1,4 +1,8 @@
-export { canSyncPlaylist, canWritePlaylist } from './access/access.js';
+export {
+  canStartSync,
+  canSyncPlaylist,
+  canWritePlaylist
+} from './access/access.js';
 export {
   deferredActions,
   resetDeferredActions

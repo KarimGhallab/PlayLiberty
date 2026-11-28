@@ -59,8 +59,8 @@ import {
   touchTarget
 } from '../../../shared/styles/tokens/tokens';
 
+import { usePlayerStore } from '../../../player/playback/playback';
 import { usePlayerBarHeight } from '../../../player/playerBarSize/PlayerBarSizeContext';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
 import { stackFacts } from './egressFacts';
 
 /* The state's word carries its tone; the card never relies on colour alone. */

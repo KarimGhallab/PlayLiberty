@@ -16,8 +16,8 @@ import {
   SessionStatus,
   useSessionStore
 } from '../../../auth/sessionStore/sessionStore';
+import { usePlayerStore } from '../../../player/playback/playback';
 import { usePlayerBarHeight } from '../../../player/playerBarSize/PlayerBarSizeContext';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
 import { startBareTrack } from '../../../player/startPlayback/startPlayback';
 import BareTrackLoading from '../BareTrackLoading';
 import { takeLeftPlaylistNotice } from '../leftPlaylistNotice';
@@ -45,7 +45,7 @@ export default function BareTrackEntry({ trackId }: BareTrackEntryProps) {
   const { t } = useI18n();
   const status = useSessionStore(state => state.status);
   const track = useTrack(trackId, status === SessionStatus.SignedIn);
-  const playlistId = usePlayerStore(state => state.playlistId);
+  const playlistId = usePlayerStore(state => state.queueKey);
   const currentId = usePlayerStore(state => state.currentId);
   const barHeight = usePlayerBarHeight();
   const playerOffset = currentId === null ? 0 : barHeight;
@@ -70,7 +70,7 @@ export default function BareTrackEntry({ trackId }: BareTrackEntryProps) {
       decided.current = true;
       takeLeftPlaylistNotice();
       baseline.current = queueIdentity(
-        usePlayerStore.getState().playlistId,
+        usePlayerStore.getState().queueKey,
         usePlayerStore.getState().currentId
       );
       setNotice(unknownTrackNotice(t));
@@ -88,7 +88,7 @@ export default function BareTrackEntry({ trackId }: BareTrackEntryProps) {
 
     if (startBareTrack(data) !== null) {
       baseline.current = queueIdentity(
-        usePlayerStore.getState().playlistId,
+        usePlayerStore.getState().queueKey,
         usePlayerStore.getState().currentId
       );
       setNotice(cannotPlayNotice(data, t));
@@ -100,7 +100,7 @@ export default function BareTrackEntry({ trackId }: BareTrackEntryProps) {
     }
 
     baseline.current = queueIdentity(
-      usePlayerStore.getState().playlistId,
+      usePlayerStore.getState().queueKey,
       usePlayerStore.getState().currentId
     );
   }, [status, t, track.data, track.isError]);
@@ -115,7 +115,7 @@ export default function BareTrackEntry({ trackId }: BareTrackEntryProps) {
     const current = usePlayerStore.getState();
 
     if (
-      queueIdentity(current.playlistId, current.currentId) === baseline.current
+      queueIdentity(current.queueKey, current.currentId) === baseline.current
     ) {
       return;
     }

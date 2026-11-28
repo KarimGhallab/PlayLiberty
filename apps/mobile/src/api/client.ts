@@ -1,13 +1,15 @@
 import { configureApiClient, createTransport } from '@playliberty/api-client';
 
 import { mobileSession } from '../auth/session/session';
-import { reportTrail } from '../diagnostics/reportTrail/ReportTrail';
 import { apiBaseUrl } from './apiBaseUrl';
+import type { ApiFailure } from './tokenAdapter/tokenAdapter';
 import { tokenAdapter } from './tokenAdapter/tokenAdapter';
 
 /** Binds the shared API client to the mobile transport. The root layout calls
- * this once; the transport reads the session for each request. */
-export function configureMobileApiClient(): void {
+ * this once; failed requests reach the diagnostics runtime through `onFailure`. */
+export function configureMobileApiClient(
+  onFailure: (failure: ApiFailure) => void
+): void {
   configureApiClient(
     createTransport({
       baseUrl: apiBaseUrl(),
@@ -15,7 +17,7 @@ export function configureMobileApiClient(): void {
       adapter: tokenAdapter({
         readToken: () => mobileSession.accessToken(),
         renewToken: refused => mobileSession.renewAccessToken(refused),
-        onFailure: failure => reportTrail.recordApiFailure(failure)
+        onFailure
       })
     })
   );

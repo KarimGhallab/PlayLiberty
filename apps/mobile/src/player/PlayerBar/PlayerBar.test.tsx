@@ -26,7 +26,7 @@ import { I18nProvider, Language } from '@playliberty/i18n';
 import { touchTarget } from '../../shared/styles/tokens/tokens';
 
 import type { ApiConfig } from '../../auth/useApiConfig/useApiConfig';
-import { usePlayerStore } from '../playerStore/playerStore';
+import { usePlayerStore } from '../playback/playback';
 import type { PlayerTrack } from '../playerTrack';
 import PlayerBar from './PlayerBar';
 

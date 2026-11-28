@@ -15,6 +15,7 @@ import type { ProblemInput } from './problem.js';
  * refusal on purpose.
  */
 export enum Refusal {
+  NotFound = 'not_found',
   PlaylistNotFoundRead = 'playlist_not_found_read',
   PlaylistNotFoundManage = 'playlist_not_found_manage',
   PlaylistNotFoundWrite = 'playlist_not_found_write',
@@ -53,6 +54,11 @@ export type PlaylistRefusal =
   | Refusal.PlaylistNotFoundTrack;
 
 const PROBLEMS: Record<Refusal, ProblemInput> = {
+  [Refusal.NotFound]: {
+    status: 404,
+    code: ProblemCode.NotFound,
+    title: 'Not Found'
+  },
   [Refusal.PlaylistNotFoundRead]: playlistNotFound(PlaylistNotFoundReason.Read),
   [Refusal.PlaylistNotFoundManage]: playlistNotFound(
     PlaylistNotFoundReason.Manage
@@ -182,6 +188,23 @@ export function sendRoleEntryRefusal(
       return sendRefusal(reply, notFound);
     case RoleEntryOutcome.Forbidden:
       return sendForbidden(reply, entry.role);
+    case RoleEntryOutcome.Unavailable:
+      return sendRoleUnavailable(reply);
+    case RoleEntryOutcome.Granted:
+      throw new Error('a granted entry is not a refusal');
+  }
+}
+
+/* The hidden surface answers a denial and a vanished route the same way, so a
+ * non-admin cannot learn that the surface exists. */
+export function sendHiddenRoleEntryRefusal(
+  reply: FastifyReply,
+  entry: RoleEntry<unknown>
+): FastifyReply {
+  switch (entry.outcome) {
+    case RoleEntryOutcome.Denied:
+    case RoleEntryOutcome.Forbidden:
+      return sendRefusal(reply, Refusal.NotFound);
     case RoleEntryOutcome.Unavailable:
       return sendRoleUnavailable(reply);
     case RoleEntryOutcome.Granted:

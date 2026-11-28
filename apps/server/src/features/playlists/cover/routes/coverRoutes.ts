@@ -2,10 +2,10 @@ import type { FastifyInstance } from 'fastify';
 
 import { ProblemCode, RoleAction, endpoints } from '@playliberty/contracts';
 
+import { createAccess } from '../../../../shared/access/createAccess.js';
 import {
   AccessNeed,
-  RoleEntryOutcome,
-  playlistRoleEntry
+  RoleEntryOutcome
 } from '../../../../shared/access/entry/entry.js';
 import type { AppContext } from '../../../../shared/context.js';
 import { sendProblem, sendUnprocessable } from '../../../../shared/problem.js';
@@ -16,7 +16,6 @@ import {
 } from '../../../../shared/refusal.js';
 import { registerEndpoint } from '../../../../shared/registerEndpoint.js';
 
-import { readRequestRole } from '../../../accounts/roleGuard.js';
 import {
   readPlaylistCoverForAccount,
   removePlaylistCoverForAccount,
@@ -44,6 +43,8 @@ export function registerCoverRoutes(
   app: FastifyInstance,
   context: AppContext
 ): void {
+  const entrypoint = createAccess(context);
+
   /* Only an image body takes the larger bound; the rest of the API keeps the
    * server's default. */
   app.addContentTypeParser(
@@ -58,13 +59,12 @@ export function registerCoverRoutes(
     Params: { playlistId: string };
     Querystring: Record<string, unknown>;
   }>(app, endpoints.setPlaylistCover, async (request, reply) => {
-    const entry = await playlistRoleEntry(
-      context.database,
+    const entry = await entrypoint.playlistRoleEntry(
+      request,
       request.params.playlistId,
       request.account.id,
       AccessNeed.Write,
       RoleAction.ManagePlaylist,
-      () => readRequestRole(context, request),
       () => null
     );
 
@@ -140,13 +140,12 @@ export function registerCoverRoutes(
     app,
     endpoints.removePlaylistCover,
     async (request, reply) => {
-      const entry = await playlistRoleEntry(
-        context.database,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
         request.account.id,
         AccessNeed.Write,
         RoleAction.ManagePlaylist,
-        () => readRequestRole(context, request),
         () => null
       );
 

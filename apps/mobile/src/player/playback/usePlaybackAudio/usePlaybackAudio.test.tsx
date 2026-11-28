@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-import { usePlayerStore } from '../playerStore/playerStore';
-import type { PlayerTrack } from '../playerTrack';
-import type { StreamFailure } from '../streamFailure/streamFailure';
-import { type SourceResolver, usePlayerAudio } from './usePlayerAudio';
+import type { PlayerTrack } from '../../playerTrack';
+import type { StreamFailure } from '../../streamFailure/streamFailure';
+import { usePlayerStore } from '../playback';
+import { type SourceResolver, usePlaybackAudio } from './usePlaybackAudio';
 
 jest.mock('expo-audio', () => {
   const player = {
@@ -39,7 +39,7 @@ jest.mock('expo-audio', () => {
   };
 });
 
-jest.mock('../../auth/sessionStore/sessionStore', () => {
+jest.mock('../../../auth/sessionStore/sessionStore', () => {
   const expire = jest.fn(() => Promise.resolve());
 
   return {
@@ -73,7 +73,7 @@ interface SessionMock {
 
 const audio = jest.requireMock<AudioMock>('expo-audio');
 const session = jest.requireMock<SessionMock>(
-  '../../auth/sessionStore/sessionStore'
+  '../../../auth/sessionStore/sessionStore'
 );
 const resolveSource = (trackId: string): { uri: string } => ({ uri: trackId });
 const classifyFailure = jest.fn(async (): Promise<StreamFailure> => ({
@@ -115,7 +115,7 @@ describe('the player audio', () => {
   it('loads only the track that was reached', async () => {
     start(['a', 'b'], 'a');
 
-    await renderHook(() => usePlayerAudio(resolveSource, classifyFailure));
+    await renderHook(() => usePlaybackAudio(resolveSource, classifyFailure));
 
     expect(audio.__player.replace).toHaveBeenCalledTimes(1);
     expect(audio.__player.replace).toHaveBeenLastCalledWith({ uri: 'a' });
@@ -132,7 +132,7 @@ describe('the player audio', () => {
     start(['a'], 'a');
     const view = await renderHook(
       ({ resolver }: { resolver: SourceResolver }) =>
-        usePlayerAudio(resolver, classifyFailure),
+        usePlaybackAudio(resolver, classifyFailure),
       { initialProps: { resolver: () => null } }
     );
 
@@ -149,7 +149,7 @@ describe('the player audio', () => {
     start(['a', 'b'], 'a');
     const view = await renderHook(
       ({ resolver }: { resolver: typeof resolveSource }) =>
-        usePlayerAudio(resolver, classifyFailure),
+        usePlaybackAudio(resolver, classifyFailure),
       { initialProps: { resolver: resolveSource } }
     );
 
@@ -172,7 +172,7 @@ describe('the player audio', () => {
   it('plays and pauses the same source with the player state', async () => {
     start(['a'], 'a');
 
-    await renderHook(() => usePlayerAudio(resolveSource, classifyFailure));
+    await renderHook(() => usePlaybackAudio(resolveSource, classifyFailure));
 
     expect(audio.__player.play).toHaveBeenCalled();
 
@@ -193,7 +193,7 @@ describe('the player audio', () => {
   it('follows the player through a focus pause and resume', async () => {
     start(['a'], 'a');
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -226,7 +226,7 @@ describe('the player audio', () => {
   it('does not read a buffering gap as a pause', async () => {
     start(['a'], 'a');
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -246,7 +246,7 @@ describe('the player audio', () => {
   it('leaves a listener pause in place when the player stays paused', async () => {
     start(['a'], 'a');
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -269,7 +269,7 @@ describe('the player audio', () => {
   it('reports the player position to the store', async () => {
     start(['a'], 'a');
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -289,7 +289,7 @@ describe('the player audio', () => {
   it('applies a seek once', async () => {
     start(['a'], 'a');
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -306,9 +306,62 @@ describe('the player audio', () => {
     expect(audio.__player.seekTo).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the chosen target while the seek settles', async () => {
+    const seek = Promise.withResolvers<void>();
+
+    audio.__player.seekTo.mockReturnValueOnce(seek.promise);
+
+    start(['a'], 'a');
+    const view = await renderHook(() =>
+      usePlaybackAudio(resolveSource, classifyFailure)
+    );
+
+    await act(() => {
+      usePlayerStore.getState().seekToFraction(0.5);
+    });
+
+    expect(usePlayerStore.getState().positionSeconds).toBe(30);
+    expect(usePlayerStore.getState().seekPending).toBe(true);
+
+    await act(() => {
+      audio.__status.current = {
+        didJustFinish: false,
+        currentTime: 5,
+        error: null,
+        playing: true,
+        isBuffering: false
+      };
+    });
+    await view.rerender({});
+
+    expect(usePlayerStore.getState().positionSeconds).toBe(30);
+
+    await act(async () => {
+      seek.resolve();
+      await Promise.resolve();
+    });
+
+    await waitFor(() => {
+      expect(usePlayerStore.getState().seekPending).toBe(false);
+    });
+
+    await act(() => {
+      audio.__status.current = {
+        didJustFinish: false,
+        currentTime: 31,
+        error: null,
+        playing: true,
+        isBuffering: false
+      };
+    });
+    await view.rerender({});
+
+    expect(usePlayerStore.getState().positionSeconds).toBe(31);
+  });
+
   it('seeks to the start when previous restarts the track', async () => {
     start(['a', 'b'], 'b');
-    await renderHook(() => usePlayerAudio(resolveSource, classifyFailure));
+    await renderHook(() => usePlaybackAudio(resolveSource, classifyFailure));
 
     await act(() => {
       usePlayerStore.getState().setPosition(30);
@@ -325,7 +378,7 @@ describe('the player audio', () => {
   it('advances once when the track finishes', async () => {
     start(['a', 'b'], 'a');
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -349,7 +402,7 @@ describe('the player audio', () => {
   it('stops the player when the queue stops', async () => {
     start(['a'], 'a');
 
-    await renderHook(() => usePlayerAudio(resolveSource, classifyFailure));
+    await renderHook(() => usePlaybackAudio(resolveSource, classifyFailure));
 
     await act(() => {
       usePlayerStore.getState().clear();
@@ -363,7 +416,7 @@ describe('the player audio', () => {
     start(['a', 'b'], 'a');
     classifyFailure.mockResolvedValueOnce({ kind: 'gone' });
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -380,7 +433,9 @@ describe('the player audio', () => {
     await waitFor(() => {
       expect(usePlayerStore.getState().currentId).toBe('b');
     });
-    expect(usePlayerStore.getState().queue).toEqual(['b']);
+    expect(usePlayerStore.getState().queue.map(track => track.id)).toEqual([
+      'b'
+    ]);
     expect(audio.__player.replace).toHaveBeenLastCalledWith({ uri: 'b' });
   });
 
@@ -388,7 +443,7 @@ describe('the player audio', () => {
     start(['a'], 'a');
     classifyFailure.mockResolvedValueOnce({ kind: 'gone' });
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -413,7 +468,7 @@ describe('the player audio', () => {
     start(['a', 'b'], 'a');
     classifyFailure.mockResolvedValueOnce({ kind: 'unknown' });
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -432,7 +487,10 @@ describe('the player audio', () => {
     });
     expect(usePlayerStore.getState().currentId).toBe('a');
     expect(usePlayerStore.getState().isPlaying).toBe(false);
-    expect(usePlayerStore.getState().queue).toEqual(['a', 'b']);
+    expect(usePlayerStore.getState().queue.map(track => track.id)).toEqual([
+      'a',
+      'b'
+    ]);
   });
 
   it('reloads the stream with the renewed pair', async () => {
@@ -444,7 +502,7 @@ describe('the player audio', () => {
     start(['a'], 'a');
     classifyFailure.mockResolvedValueOnce({ kind: 'retry', token });
     const view = await renderHook(() =>
-      usePlayerAudio(resolver, classifyFailure)
+      usePlaybackAudio(resolver, classifyFailure)
     );
 
     await act(() => {
@@ -473,7 +531,7 @@ describe('the player audio', () => {
     start(['a'], 'a');
     classifyFailure.mockResolvedValueOnce({ kind: 'session' });
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -505,7 +563,7 @@ describe('the player audio', () => {
         })
     );
     const view = await renderHook(() =>
-      usePlayerAudio(resolveSource, classifyFailure)
+      usePlaybackAudio(resolveSource, classifyFailure)
     );
 
     await act(() => {
@@ -533,6 +591,9 @@ describe('the player audio', () => {
     });
 
     expect(usePlayerStore.getState().currentId).toBe('b');
-    expect(usePlayerStore.getState().queue).toEqual(['a', 'b']);
+    expect(usePlayerStore.getState().queue.map(track => track.id)).toEqual([
+      'a',
+      'b'
+    ]);
   });
 });

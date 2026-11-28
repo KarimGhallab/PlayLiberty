@@ -46,13 +46,7 @@ import {
   useUpdateSort
 } from '@playliberty/api-client';
 import type { PlaylistTrack, TrackFilterState } from '@playliberty/contracts';
-import {
-  AddTrackOutcome,
-  PlaylistSort,
-  PlaylistSyncStatus,
-  SyncRunStatus,
-  UserRole
-} from '@playliberty/contracts';
+import { AddTrackOutcome, PlaylistSort } from '@playliberty/contracts';
 import {
   cannotPlayNotice,
   problemDetail,
@@ -64,14 +58,8 @@ import {
   type PlaylistActionKey,
   type TrackActionKey,
   UNDO_WINDOW_MS,
-  canSyncPlaylist,
-  canWritePlaylist,
-  lockedPlaylistActionsFor,
-  lockedTrackActionsFor,
-  playlistActionsFor,
-  trackActionsFor
+  canWritePlaylist
 } from '@playliberty/library';
-import { orderTracksByQueue } from '@playliberty/player';
 import { STATUS_CHIPS, standardEasingBezier } from '@playliberty/ui-foundation';
 
 import { useReduceMotion } from '../../../shared/a11y/useReduceMotion/useReduceMotion';
@@ -98,8 +86,8 @@ import {
 import { useDeferredAction } from '../../../shared/useDeferredAction';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
+import { usePlayerStore } from '../../../player/playback/playback';
 import { usePlayerBarHeight } from '../../../player/playerBarSize/PlayerBarSizeContext';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
 import {
   type StartIntent,
   applyPlaylistRefetch,
@@ -132,6 +120,11 @@ import TrackActionsSheet, {
 } from '../TrackActionsSheet/TrackActionsSheet';
 import TrackListSkeleton from '../TrackListSkeleton';
 import TrackRow from '../TrackRow/TrackRow';
+import {
+  playlistQueueFor,
+  playlistRowsFor,
+  playlistViewFor
+} from '../playlistView/playlistView';
 import { claimsPull, commitsPull } from './pullDismiss/pullDismiss';
 
 const LOAD_MORE_DISTANCE = tokenLength('space-9') * 8;
@@ -187,11 +180,15 @@ export default function PlaylistDetail({
   const currentId = usePlayerStore(state => state.currentId);
   const isPlaying = usePlayerStore(state => state.isPlaying);
   const shuffled = usePlayerStore(state => state.shuffle);
-  const playerPlaylistId = usePlayerStore(state => state.playlistId);
+  const playerPlaylistId = usePlayerStore(state => state.queueKey);
   const playlistData = playlist.data;
-  const isQueue =
-    playlistData !== undefined && playerPlaylistId === playlistData.id;
-  const listShuffled = isQueue && shuffled;
+  const queueView = playlistQueueFor({
+    playlistId: playlistData?.id,
+    queueKey: playerPlaylistId,
+    shuffled
+  });
+  const isQueue = queueView.isQueue;
+  const listShuffled = queueView.shuffled;
   /* The filter is the visit's, and it steps aside while the queue's own order
    * is on screen; the chips are disabled there. */
   const activeFilter = listShuffled ? null : filter;
@@ -294,12 +291,14 @@ export default function PlaylistDetail({
   const redirectingLink = useRef(false);
   const [linkSettled, setLinkSettled] = useState(linkTarget === null);
   const mirroredAddress = useRef<string | null | undefined>(undefined);
-  const drawnRows = tracks.isSuccess
-    ? tracks.items.filter(entry => !hiddenTrackIds.has(entry.track.id))
-    : [];
-  const rows = listShuffled
-    ? orderTracksByQueue(drawnRows, playerQueue)
-    : drawnRows;
+  const rows = playlistRowsFor({
+    playlistId: playlistData?.id,
+    items: tracks.isSuccess ? tracks.items : [],
+    hiddenIds: hiddenTrackIds,
+    queueKey: playerPlaylistId,
+    queueIds: playerQueue.map(track => track.id),
+    shuffled
+  });
   /* Until the current row is loaded, the pages are a walk with no list to
    * read; drawing each page on the way would freeze the screen. */
   const landing =
@@ -762,68 +761,40 @@ export default function PlaylistDetail({
   }
 
   const data = playlist.data;
-  const role = me.data?.role ?? UserRole.Demo;
-  const memberCanWrite = canWritePlaylist(data, UserRole.Member);
-  const canWrite = canWritePlaylist(data, role);
-  const canSync = canSyncPlaylist(data, role);
   const ownerName = ownerNameFrom(directory.data ?? [], data.ownerAccountId);
-  const syncing =
-    latestRun.data?.status === SyncRunStatus.Running &&
-    (data.syncStatus === PlaylistSyncStatus.Idle ||
-      data.syncStatus === PlaylistSyncStatus.Syncing);
-  const syncInFlight =
-    sync.isPending || syncing || data.syncStatus === PlaylistSyncStatus.Syncing;
   const actionTarget =
     actionTargetId === null
       ? null
       : (tracks.items.find(entry => entry.track.id === actionTargetId) ?? null);
-  const allowedTrackActions =
-    actionTarget === null
-      ? []
-      : trackActionsFor(
-          actionTarget.track,
-          memberCanWrite,
-          data.skipNonMusic,
-          busyTrackId === actionTarget.track.id,
-          role
-        );
-  const lockedTrackActions =
-    actionTarget === null
-      ? []
-      : lockedTrackActionsFor(
-          actionTarget.track,
-          memberCanWrite,
-          data.skipNonMusic,
-          false,
-          role
-        );
-  const actions: readonly TrackActionRow[] = [
-    ...allowedTrackActions,
-    ...lockedTrackActions.map(action => ({ ...action, disabled: true }))
-  ];
+  const view = playlistViewFor({
+    playlist: data,
+    role: me.data?.role,
+    header: { includePin: false, omitSync: true },
+    latestRun: latestRun.data ?? null,
+    syncPending: sync.isPending,
+    trackTarget: actionTarget,
+    trackBusy: actionTarget !== null && busyTrackId === actionTarget.track.id,
+    items: tracks.isSuccess ? tracks.items : [],
+    hiddenIds: hiddenTrackIds,
+    queueKey: playerPlaylistId,
+    queueIds: playerQueue.map(track => track.id),
+    shuffled
+  });
+  const role = view.role;
+  const canWrite = view.canWrite;
+  const canSync = view.canSync;
+  const syncInFlight = view.sync.inFlight;
+  const actions: readonly TrackActionRow[] = view.track.actions;
   const trackLockedReason =
-    lockedTrackActions.length === 0 ? null : t('demo.trackReason');
+    view.track.lockedReason === null ? null : t(view.track.lockedReason);
 
   const problemMessage = (error: Error, fallback: string): string =>
     problemDetail(t, error instanceof ApiError ? error.problem : null) ??
     fallback;
 
-  /* The state line's cell is the detail's sync; the menu does not repeat it. */
-  const allowedHeaderActions = playlistActionsFor(data, {
-    includePin: false,
-    role
-  }).filter(action => action.key !== 'sync');
-  const lockedHeaderActions = lockedPlaylistActionsFor(
-    data,
-    { includePin: false },
-    role
-  );
-  const headerActions: readonly PlaylistActionRow[] = [
-    ...allowedHeaderActions,
-    ...lockedHeaderActions.map(action => ({ ...action, disabled: true }))
-  ];
+  const headerActions: readonly PlaylistActionRow[] = view.header.actions;
   const headerLockedReason =
-    lockedHeaderActions.length === 0 ? null : t('demo.manageReason');
+    view.header.lockedReason === null ? null : t(view.header.lockedReason);
 
   const chooseSort = (value: PlaylistSort): void => {
     sort.mutate(value, {
@@ -863,8 +834,9 @@ export default function PlaylistDetail({
   const pageInset = tokenLength('space-4');
   const dialOffset = playerOffset + pageInset;
   const floatingOffset =
-    (memberCanWrite || canSync ? actionDialSize + tokenLength('space-3') : 0) +
-    dialOffset;
+    (view.canWriteAsMember || canSync
+      ? actionDialSize + tokenLength('space-3')
+      : 0) + dialOffset;
 
   const openAdd = (): void => {
     addTrack.reset();
@@ -954,11 +926,7 @@ export default function PlaylistDetail({
         onRetryFailed={() => {
           retryFailed.mutate();
         }}
-        onCancel={
-          canSync && latestRun.data?.status === SyncRunStatus.Running
-            ? cancelRunningSync
-            : undefined
-        }
+        onCancel={view.sync.canCancel ? cancelRunningSync : undefined}
         cancelling={cancelSync.isPending && cancelSync.variables === data.id}
       />
     ) : null;
@@ -1217,7 +1185,7 @@ export default function PlaylistDetail({
         testID="playlist-scroll"
         data={
           tracks.isSuccess && !landing && !filterEmpty && data.trackCount > 0
-            ? rows
+            ? view.rows
             : []
         }
         keyExtractor={entry => entry.track.id}
@@ -1361,7 +1329,7 @@ export default function PlaylistDetail({
           }, 50);
         }}
       />
-      {memberCanWrite || canSync ? (
+      {view.canWriteAsMember || canSync ? (
         <ActionDial
           label={t('detail.fabActions')}
           testID="detail-fab"

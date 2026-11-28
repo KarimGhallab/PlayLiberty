@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import type { Playlist } from '@playliberty/contracts';
 import {
+  PlaylistSyncStatus,
   RoleAction,
   ShareLevel,
   UserRole,
   roleAllows
 } from '@playliberty/contracts';
 
-import { canSyncPlaylist, canWritePlaylist } from './access.js';
+import { canStartSync, canSyncPlaylist, canWritePlaylist } from './access.js';
 
 const ALL_ACTIONS = Object.values(RoleAction);
 const MEMBER_ACTIONS = ALL_ACTIONS.filter(
@@ -39,6 +40,20 @@ describe('canWritePlaylist', () => {
     expect(canSyncPlaylist(playlist(ShareLevel.Write))).toBe(true);
     expect(canSyncPlaylist(playlist(ShareLevel.Read))).toBe(false);
     expect(canSyncPlaylist(undefined)).toBe(false);
+  });
+});
+
+describe('canStartSync', () => {
+  it('needs the access grant and an idle playlist', () => {
+    expect(canStartSync(playlist('owner'))).toBe(true);
+    expect(canStartSync(playlist(ShareLevel.Read))).toBe(false);
+    expect(canStartSync(undefined)).toBe(false);
+    expect(
+      canStartSync({
+        ...playlist('owner'),
+        syncStatus: PlaylistSyncStatus.Syncing
+      })
+    ).toBe(false);
   });
 });
 

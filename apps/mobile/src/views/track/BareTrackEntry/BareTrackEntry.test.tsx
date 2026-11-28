@@ -16,7 +16,7 @@ import {
   SessionStatus,
   useSessionStore
 } from '../../../auth/sessionStore/sessionStore';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
+import { usePlayerStore } from '../../../player/playback/playback';
 import {
   holdLeftPlaylistNotice,
   takeLeftPlaylistNotice
@@ -147,12 +147,12 @@ describe('the bare track entry', () => {
     const player = usePlayerStore.getState();
 
     expect(useTrackMock).toHaveBeenCalledWith('track-1', true);
-    expect(player.queue).toEqual(['track-1']);
-    expect(player.sourceQueue).toEqual(['track-1']);
-    expect(player.playlistId).toBeNull();
+    expect(player.queue.map(item => item.id)).toEqual(['track-1']);
+    expect(player.sourceQueue.map(item => item.id)).toEqual(['track-1']);
+    expect(player.queueKey).toBeNull();
     expect(player.playlistName).toBeNull();
     expect(player.isPlaying).toBe(true);
-    expect(player.tracks['track-1']).toEqual({
+    expect(player.queue[0]).toEqual({
       id: 'track-1',
       title: 'First Song',
       durationSeconds: 182,
@@ -170,7 +170,7 @@ describe('the bare track entry', () => {
     await waitFor(() => {
       expect(usePlayerStore.getState().currentId).toBe('track-1');
     });
-    expect(usePlayerStore.getState().playlistId).toBeNull();
+    expect(usePlayerStore.getState().queueKey).toBeNull();
     expect(router.replace).not.toHaveBeenCalled();
   });
 

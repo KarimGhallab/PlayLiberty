@@ -1,5 +1,23 @@
 export { hasPlayableTrack, isPlayable } from './playable/playable.js';
 export {
+  SEEK_EPSILON_SECONDS,
+  createPlaybackState,
+  currentIndex,
+  currentTrack,
+  hasNext,
+  nextIndex,
+  playbackReducer,
+  restorePlayback,
+  shouldApplySeek
+} from './playback/playback.js';
+export type {
+  PlaybackAction,
+  PlaybackState,
+  PlaybackTrack,
+  RestoredPlayback
+} from './playback/playback.js';
+export type { PlaybackTransport } from './playback/transport.js';
+export {
   PREVIOUS_GRACE_SECONDS,
   mergeById,
   mergeIds,

@@ -457,6 +457,7 @@ describe('PlayerBar', () => {
     fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
     expect(usePlayerStore.getState().positionSeconds).toBe(0);
 
+    usePlayerStore.getState().settleSeek();
     usePlayerStore.getState().setPosition(180);
     fireEvent.keyDown(document.body, { key: 'ArrowRight' });
     expect(usePlayerStore.getState().positionSeconds).toBe(180);

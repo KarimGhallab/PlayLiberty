@@ -49,7 +49,7 @@ import { resetDeferredActions } from '@playliberty/library';
 
 import { createAppQueryClient } from '../../../api/queryClient/queryClient';
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
+import { usePlayerStore } from '../../../player/playback/playback';
 import { startAtPlaylist } from '../../../player/startPlayback/startPlayback';
 import PlaylistGallery from './PlaylistGallery';
 

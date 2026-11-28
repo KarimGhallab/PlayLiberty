@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { endpoints } from '@playliberty/contracts';
+import { type PlaybackTransport, shouldApplySeek } from '@playliberty/player';
 import { StreamFailureKind } from '@playliberty/ui-foundation';
 
 import { mediaUrl } from '../../api/endpoints/endpoints';
@@ -9,7 +10,7 @@ import {
   bindSessionHandlers,
   publishMetadata
 } from '../mediaSession/mediaSession';
-import { shouldApplySeek, usePlayerStore } from '../playerStore/playerStore';
+import { usePlayerStore } from '../playerStore/playerStore';
 import { classifyStreamFailure } from '../streamFailure/streamFailure';
 import { SeekDirection, currentTrack } from '../types';
 
@@ -32,8 +33,49 @@ export default function PlayerAudio() {
   const setPosition = usePlayerStore(state => state.setPosition);
   const setPlaying = usePlayerStore(state => state.setPlaying);
   const consumeSeek = usePlayerStore(state => state.consumeSeek);
+  const settleSeek = usePlayerStore(state => state.settleSeek);
   const advance = usePlayerStore(state => state.advance);
   const dropAndAdvance = usePlayerStore(state => state.dropAndAdvance);
+
+  const transport = useMemo<PlaybackTransport>(
+    () => ({
+      load: trackId => {
+        const audio = audioRef.current;
+
+        if (audio === null) {
+          return false;
+        }
+
+        audio.src = mediaUrl(endpoints.trackStream, { trackId });
+        audio.load();
+        return true;
+      },
+      play: () => {
+        const audio = audioRef.current;
+
+        if (audio === null) {
+          return;
+        }
+
+        const startedId = currentId;
+
+        void audio.play().catch(() => {
+          if (usePlayerStore.getState().currentId === startedId) {
+            setPlaying(false);
+          }
+        });
+      },
+      pause: () => audioRef.current?.pause(),
+      seek: async target => {
+        const audio = audioRef.current;
+
+        if (audio !== null && shouldApplySeek(audio.currentTime, target)) {
+          audio.currentTime = target;
+        }
+      }
+    }),
+    [currentId, setPlaying]
+  );
 
   /*
    * Classify a load failure before anything moves: only a definitive answer
@@ -85,21 +127,16 @@ export default function PlayerAudio() {
   }, [currentId, positionSeconds]);
 
   useEffect(() => {
-    const audio = audioRef.current;
-
-    if (audio === null) {
-      return;
-    }
-
     if (currentId === null) {
-      audio.removeAttribute('src');
-      audio.load();
+      const audio = audioRef.current;
+
+      audio?.removeAttribute('src');
+      audio?.load();
       return;
     }
 
-    audio.src = mediaUrl(endpoints.trackStream, { trackId: currentId });
-    audio.load();
-  }, [currentId]);
+    transport.load(currentId);
+  }, [currentId, transport]);
 
   /*
    * The resume seek waits for metadata: `currentTime` set before the browser
@@ -149,9 +186,7 @@ export default function PlayerAudio() {
    * immediate jump is told from the element reporting its own progress.
    */
   useEffect(() => {
-    const audio = audioRef.current;
-
-    if (audio === null || seekTo === null) {
+    if (seekTo === null) {
       return;
     }
 
@@ -161,34 +196,24 @@ export default function PlayerAudio() {
       return;
     }
 
-    if (shouldApplySeek(audio.currentTime, target)) {
-      audio.currentTime = target;
-    }
-  }, [seekTo, consumeSeek]);
+    /* The element applies the jump at this point in the commit, so its next
+     * status report is real and not a tick from before the seek. */
+    void transport.seek(target);
+    settleSeek();
+  }, [seekTo, consumeSeek, settleSeek, transport]);
 
   /*
    * `load()` leaves the element paused, so a skip while playing must start the
    * new source in the same commit: hence `currentId` here, source effect first.
    */
   useEffect(() => {
-    const audio = audioRef.current;
-
-    if (audio === null) {
-      return;
-    }
-
     if (isPlaying) {
-      const startedId = currentId;
-      audio.play().catch(() => {
-        if (usePlayerStore.getState().currentId === startedId) {
-          setPlaying(false);
-        }
-      });
+      transport.play();
       return;
     }
 
-    audio.pause();
-  }, [isPlaying, currentId, setPlaying]);
+    transport.pause();
+  }, [isPlaying, currentId, transport]);
 
   /* Re-publish metadata whenever the track changes, so it never describes a
    * track that is gone. */

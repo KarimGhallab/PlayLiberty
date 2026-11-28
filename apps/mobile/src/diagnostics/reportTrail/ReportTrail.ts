@@ -72,5 +72,3 @@ export class ReportTrail {
     );
   }
 }
-
-export const reportTrail = new ReportTrail();
