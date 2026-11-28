@@ -15,5 +15,10 @@ export default function DemoRoleLabel({ role }: DemoRoleLabelProps) {
     return null;
   }
 
-  return <span className={styles.demoRole}>{t('account.demo')}</span>;
+  return (
+    <span className={styles.demoRole}>
+      <span className={styles.demoRule} aria-hidden="true" />
+      {t('account.demo')}
+    </span>
+  );
 }

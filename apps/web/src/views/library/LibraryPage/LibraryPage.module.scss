@@ -69,7 +69,7 @@
   }
 
   &__add-tip {
-    display: block;
+    display: none;
     position: absolute;
     top: calc(100% + var(--space-2));
     right: 0;
@@ -85,6 +85,12 @@
     background-color: var(--surface-raised);
     border: 1px solid var(--control-border);
     border-radius: var(--radius-card);
+  }
+
+  /* The reason is the locked control's tooltip, not a second line under it. */
+  &__add-wrap:hover &__add-tip,
+  &__add-wrap:focus-within &__add-tip {
+    display: block;
   }
 
   &__add-icon {

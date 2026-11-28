@@ -1,5 +1,5 @@
-import type { ReactNode, RefObject } from 'react';
-import { Fragment, useEffect, useState } from 'react';
+import type { CSSProperties, ReactNode, RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { prefersReducedMotion } from '../../useMediaQuery/useMediaQuery';
 import styles from './Menu.module.scss';
@@ -12,6 +12,18 @@ import styles from './Menu.module.scss';
 
 /** `--motion-fast`, 120ms: the one place this component names a time. */
 const EXIT_MS = 120;
+/** `--space-2`, the panel's gap from its trigger at the default root size. */
+const ANCHOR_GAP = 8;
+
+/* A first frame that is fixed and invisible: the panel is measured in a layout
+ * effect, and focusing it must not scroll the page before its place is set. */
+const UNPLACED_FLOATING_STYLE: CSSProperties = {
+  position: 'fixed',
+  top: 0,
+  right: 0,
+  opacity: 0,
+  pointerEvents: 'none'
+};
 
 export enum MenuVariant {
   Item = 'item',
@@ -39,6 +51,9 @@ export interface MenuProps {
   readonly onClose: () => void;
   readonly className: string;
   readonly itemClassName: string;
+  /* Anchor the panel to the viewport rather than the trigger, so a clipping
+   * ancestor cannot crop it. */
+  readonly floating?: boolean;
   readonly variant?: MenuVariant;
   readonly ariaLabel?: string;
   /* Whether a destructive item is separated from the items above it. */
@@ -54,6 +69,7 @@ export default function Menu({
   onClose,
   className,
   itemClassName,
+  floating = false,
   variant = MenuVariant.Item,
   ariaLabel,
   divided = false,
@@ -61,6 +77,63 @@ export default function Menu({
 }: MenuProps) {
   const [mounted, setMounted] = useState(open);
   const [closing, setClosing] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [floatingPlacement, setFloatingPlacement] = useState<{
+    readonly side: 'above' | 'below';
+    readonly style: CSSProperties;
+  } | null>(null);
+
+  /* The panel's right edge stays under the trigger, as the anchored styles
+   * draw it. A short viewport flips it below rather than running it off the
+   * top, and a panel taller than either side scrolls. */
+  useLayoutEffect(() => {
+    if (!floating || !open) {
+      return;
+    }
+
+    const trigger = triggerRef.current;
+    const panel = panelRef.current;
+    if (trigger === null || panel === null) {
+      return;
+    }
+
+    const place = (): void => {
+      const rect = trigger.getBoundingClientRect();
+      const height = panel.getBoundingClientRect().height;
+      const clientWidth = document.documentElement.clientWidth;
+      const clientHeight = document.documentElement.clientHeight;
+      const spaceAbove = rect.top - ANCHOR_GAP;
+      const spaceBelow = clientHeight - rect.bottom - ANCHOR_GAP;
+      const side =
+        height <= spaceAbove || spaceAbove >= spaceBelow ? 'above' : 'below';
+      const room = side === 'above' ? spaceAbove : spaceBelow;
+      const capped = height > room;
+
+      setFloatingPlacement({
+        side,
+        style: {
+          position: 'fixed',
+          left: 'auto',
+          /* The client box, because a fixed right or bottom is measured there
+           * and the window may still carry scrollbars. */
+          right: `${Math.max(0, clientWidth - rect.right)}px`,
+          top: side === 'below' ? `${rect.bottom}px` : 'auto',
+          bottom: side === 'above' ? `${clientHeight - rect.top}px` : 'auto',
+          maxHeight: capped ? `${Math.max(0, room)}px` : undefined,
+          overflowY: capped ? 'auto' : undefined
+        }
+      });
+    };
+
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [floating, open, triggerRef]);
 
   /* Open mounts at once; close keeps the node through its exit. A reader who
    * asked for no motion gets the unmount at once. */
@@ -109,7 +182,14 @@ export default function Menu({
 
   return (
     <div
+      ref={panelRef}
       className={`${styles.menu} ${className}`}
+      style={
+        floating
+          ? (floatingPlacement?.style ?? UNPLACED_FLOATING_STYLE)
+          : undefined
+      }
+      data-side={floating ? floatingPlacement?.side : undefined}
       role="menu"
       aria-label={ariaLabel}
       aria-hidden={closing ? true : undefined}

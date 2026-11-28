@@ -152,13 +152,19 @@ test('a demo plays, pins, copies and syncs with the writes locked', async ({
   try {
     await demoPage.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(demoPage.getByText('Demo', { exact: true })).toBeVisible();
+    const addPlaylist = demoPage
+      .getByRole('button', { name: 'Add a playlist', exact: true })
+      .first();
+    const createReason = demoPage.getByText(
+      'Demo accounts cannot create playlists.'
+    );
+    await expect(addPlaylist).toBeDisabled();
+    await expect(createReason).toBeHidden();
+    await addPlaylist.hover();
     await expect(
-      demoPage
-        .getByRole('button', { name: 'Add a playlist', exact: true })
-        .first()
-    ).toBeDisabled();
-    await expect(
-      demoPage.getByText('Demo accounts cannot create playlists.')
+      demoPage.getByRole('tooltip', {
+        name: 'Demo accounts cannot create playlists.'
+      })
     ).toBeVisible();
 
     await expect(demoPage.getByRole('link', { name: TITLE })).toBeVisible({
@@ -194,11 +200,18 @@ test('a demo plays, pins, copies and syncs with the writes locked', async ({
     ).toBeVisible();
 
     await demoPage.getByRole('link', { name: TITLE }).first().click();
+    const addTrack = demoPage.getByRole('button', {
+      name: 'Add a track',
+      exact: true
+    });
+    const trackReason = demoPage.getByText('Demo accounts cannot add tracks.');
+    await expect(addTrack).toBeDisabled();
+    await expect(trackReason).toBeHidden();
+    await addTrack.hover();
     await expect(
-      demoPage.getByRole('button', { name: 'Add a track', exact: true })
-    ).toBeDisabled();
-    await expect(
-      demoPage.getByText('Demo accounts cannot add tracks.')
+      demoPage.getByRole('tooltip', {
+        name: 'Demo accounts cannot add tracks.'
+      })
     ).toBeVisible();
 
     const sync = demoPage.getByRole('button', { name: 'Sync the playlist' });

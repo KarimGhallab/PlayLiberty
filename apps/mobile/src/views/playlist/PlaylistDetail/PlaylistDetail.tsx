@@ -1145,7 +1145,6 @@ export default function PlaylistDetail({
     shuffled: listShuffled,
     playing: isQueue && currentId !== null && isPlaying,
     onSync: canSync ? syncFromDial : undefined,
-    role,
     onPlay: queueEmpty
       ? undefined
       : () => {

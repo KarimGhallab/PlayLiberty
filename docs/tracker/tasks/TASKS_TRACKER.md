@@ -135,4 +135,5 @@ Feature-scoped ticket sets live in a folder named for their spec or their audit:
 - Each ticket is a tracer bullet: it reaches a working end state on its own, however thin, rather than being a layer of a larger change.
 - A ticket ends with its verification while it is open: the command or check that proves it is done. A resolved ticket records its outcome and a pointer instead.
 - A ticket the product no longer needs is marked **superseded** rather than deleted, so the decision it recorded stays readable.
+- A ticket's state is its row here. The `Labels` line records the roles it was triaged with, so a resolved ticket keeps them.
 - Resolve a ticket by recording the outcome in the ticket, then updating its row here. Do not delete it.

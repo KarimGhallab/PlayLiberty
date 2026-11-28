@@ -620,6 +620,20 @@
     border-radius: var(--radius-card);
   }
 
+  /* The hero's panel is fixed against the viewport, not the trigger, and keeps
+   * the intrinsic menu width rather than the viewport's. */
+  &__menu-floating {
+    width: min-content;
+
+    &[data-side='above'] {
+      margin-bottom: var(--space-2);
+    }
+
+    &[data-side='below'] {
+      margin-top: var(--space-2);
+    }
+  }
+
   &__menu-item {
     display: flex;
     align-items: center;
@@ -808,6 +822,13 @@
     --menu-shift: -4px;
     top: calc(100% + var(--space-2));
     bottom: auto;
+  }
+
+  /* A hero panel with no room above it flips below the trigger, so it unfolds
+   * from the top. */
+  &[data-arrangement='card'] &__menu-floating[data-side='below'] {
+    --menu-origin: top right;
+    --menu-shift: -4px;
   }
 
   /* The card's controls draw 32 and are hit at 44, and the band's --space-3 gap

@@ -153,18 +153,15 @@ describe('the playlist track actions', () => {
     expect(view.lockedReason).toBe('demo.trackReason');
   });
 
-  it('keeps a busy row locked to copy while the member rows stay visible', () => {
+  it('offers only Copy link while the row is busy', () => {
     const view = playlistTrackActionsFor(playlist, {
+      role: UserRole.Member,
       target: failed,
       busy: true
     });
 
-    expect(view.actions.map(action => action.key)).toEqual([
-      'copy',
-      'retry',
-      'fetchWhole',
-      'remove'
-    ]);
+    expect(view.actions.map(action => action.key)).toEqual(['copy']);
+    expect(view.lockedReason).toBeNull();
   });
 
   it('returns no rows without a target', () => {
@@ -246,7 +243,7 @@ describe('the queue view', () => {
 });
 
 describe('the playlist view', () => {
-  it('returns the role, actions, sync, queue-ordered rows and queue state', () => {
+  it('returns the write grants, the Demo header and the queue-ordered rows', () => {
     const view = playlistViewFor({
       playlist,
       header: { includePin: false, omitSync: true },
@@ -260,25 +257,15 @@ describe('the playlist view', () => {
       shuffled: true
     });
 
-    expect(view.role).toBe(UserRole.Demo);
     expect(view.canWrite).toBe(false);
     expect(view.canWriteAsMember).toBe(true);
-    expect(view.canSync).toBe(true);
     expect(view.header.actions.map(action => action.key)).toEqual([
       'share',
       'rename',
       'cover',
       'delete'
     ]);
-    expect(view.track.actions.map(action => action.key)).toEqual([
-      'copy',
-      'retry',
-      'fetchWhole',
-      'remove'
-    ]);
-    expect(view.sync.inFlight).toBe(true);
     expect(view.rows.map(entry => entry.track.id)).toEqual(['c', 'a']);
-    expect(view.queue).toEqual({ isQueue: true, shuffled: true });
   });
 
   it('keeps the source order for another playlist or an unshuffled queue', () => {

@@ -50,7 +50,8 @@ export default function PlaylistCardHeader({
     pending,
     namedPlay: item,
     statusLine: item,
-    mark: item ? mark : undefined
+    mark: item ? mark : undefined,
+    menuFloating: !item
   });
 
   return (

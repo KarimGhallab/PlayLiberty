@@ -2,11 +2,6 @@
 
 **Status:** resolved
 **Labels:** `enhancement`, `ready-for-agent`
-**Blocked by:** [`02`](02-read-the-role-from-pangolin.md), [`03`](03-make-pangolin-the-only-role-source.md), [`06`](06-enforce-the-demo-ceiling-on-playlists.md), [`07`](07-enforce-the-demo-ceiling-on-tracks.md), [`08`](08-gate-the-web-client-on-the-role.md).
-
-## What to build
-
-The Playwright journeys prove the demo, member and admin behavior end to end. A demo plays, pins, copies a track link and syncs, and the blocked actions are not offered or are refused. A member keeps today's behavior. An admin keeps the egress door.
 
 ## Outcome
 
@@ -17,10 +12,3 @@ The Playwright journeys prove the demo, member and admin behavior end to end. A 
 - The admin (`dev-user`) follows the `VPN settings` door to the egress screen.
 
 The Pangolin fake maps `dev-user` to admin, `ci-partner` to member and `ci-demo` to demo. The clean fixture seeds the same three accounts, and its checker requires them.
-
-## Verification
-
-- Web role journeys: 3 passed.
-- Full Playwright web suite: 50 passed.
-- `pnpm run test:e2e:typecheck` passes.
-- The fixture check passes.

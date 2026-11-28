@@ -9,6 +9,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -153,6 +154,7 @@ export default function PlaylistDetailPage() {
   const deferred = useDeferredAction();
 
   const role = me.data?.role ?? UserRole.Demo;
+  const addReasonId = useId();
   const actions = usePlaylistActions({
     defer: deferred.defer,
     deleteMessage: 'detail.deleteDeferred',
@@ -791,6 +793,7 @@ export default function PlaylistDetailPage() {
                 type="button"
                 className={styles.playlistDetail__add}
                 disabled={!canWrite}
+                aria-describedby={canWrite ? undefined : addReasonId}
                 onClick={() => {
                   addTrack.reset();
                   setAddOpen(true);
@@ -811,7 +814,10 @@ export default function PlaylistDetailPage() {
                 {t('detail.addTrack')}
               </button>
               {canWrite ? null : (
-                <span className={styles.playlistDetail__addReason}>
+                <span
+                  id={addReasonId}
+                  className={styles.playlistDetail__addReason}
+                  role="tooltip">
                   {t('demo.addReason')}
                 </span>
               )}

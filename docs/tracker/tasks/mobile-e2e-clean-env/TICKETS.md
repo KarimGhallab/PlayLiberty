@@ -1,7 +1,7 @@
 # The committed mobile e2e environment
 
 **Source:** the clean-env design conversation, 16 November 2026.
-**State:** `ready-for-agent`.
+**State:** `resolved`.
 
 The mobile suite runs only against a committed fixture. The seed, the live runner and the values file are removed. The fixture is a hand-maintained data file; the loader builds the database, the media tree and the derived scenario; the checker gates the whole set before an emulator boots.
 
@@ -14,5 +14,3 @@ The mobile suite runs only against a committed fixture. The seed, the live runne
 | [`05`](05-the-egress-journeys-run-on-the-fake.md) The egress journeys run on the fake                     | resolved | 01, 04         | 06, 07     |
 | [`06`](06-a-gate-proves-the-fixture-before-the-emulator.md) A gate proves the fixture before the emulator | resolved | 02, 03, 04, 05 | 07         |
 | [`07`](07-the-harness-runs-only-the-committed-fixture.md) The harness runs only the committed fixture     | resolved | 04, 05, 06     | none       |
-
-Work the frontier: start `01` and `02`; then `03`; then `04`; then `05`; then `06`; then `07`. The edges are direct. `07` is the only ticket that changes the default harness path.

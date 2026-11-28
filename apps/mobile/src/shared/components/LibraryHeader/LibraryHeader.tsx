@@ -58,9 +58,10 @@ export default function LibraryHeader({
           </PressableScale>
         ) : null}
         {account?.role === UserRole.Demo ? (
-          <Text testID="library-role" style={styles.role}>
-            {t('account.demo')}
-          </Text>
+          <View testID="library-role" style={styles.role}>
+            <View style={styles.roleRule} />
+            <Text style={styles.roleText}>{t('account.demo')}</Text>
+          </View>
         ) : null}
         <PressableScale
           testID="account-door"
@@ -102,9 +103,22 @@ const styles = StyleSheet.create({
     gap: tokenLength('space-1')
   },
   role: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: tokenLength('space-2')
+  },
+  roleRule: {
+    width: tokenLength('space-5'),
+    height: 1,
+    backgroundColor: tokenColor('control-border')
+  },
+  roleText: {
     color: tokenColor('emphasis'),
     fontFamily,
-    fontSize: tokenLength('text-xs')
+    fontSize: tokenLength('text-xs'),
+    fontWeight: tokenWeight('weight-semibold'),
+    letterSpacing: tokenLength('text-xs') * 0.1,
+    textTransform: 'uppercase'
   },
   egress: {
     width: touchTarget,

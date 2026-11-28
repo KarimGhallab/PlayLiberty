@@ -10,13 +10,6 @@ Resolved by the three tickets in [`removed-source-view`](../tasks/removed-source
 copy. The phone and the web each draw the retained chip last, hide it at zero, filter their lists with it, and name the
 provider in the empty sentence.
 
-## Observed
-
-A playlist's health is filtered by the five file statuses only: stored, pending, downloading, failed, unavailable. The
-figure that reports the product's promise (`remoteRemoved`, the stored tracks whose source removed them) has no view,
-so a user reading "1 track removed from YouTube is still stored" cannot ask the list to show it. `remoteRemoved` exists
-on `PlaylistTracksPage` but nowhere else, and the query refuses any state outside `TrackFileStatus`.
-
 ## Settled decisions
 
 This issue is the record of a design interview held on 2026-11-03. Every branch was decided; the alternatives are kept
@@ -48,9 +41,3 @@ is **retained** too. The work is [ticket 01 of mobile-ui-critique-2](../tasks/mo
 Consequences worth stating: the rail stops being a partition of the playlist, since the chip's count is a subset of
 Stored and All stays the playlist size; the chip's tone is not a track-state tone, so `ui-foundation`'s `TrackTone`
 mapping stays as it is; the French label needs a plural form because it names many tracks, unlike the row's singular.
-
-## Work
-
-The tickets are in [`removed-source-view/TICKETS.md`](../tasks/removed-source-view/TICKETS.md). `01` carries the token,
-the copy, the design record, the contract and the server; `02` and `03` build on it in parallel. This issue stays open
-until every ticket resolves.

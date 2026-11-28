@@ -101,6 +101,13 @@ export interface PlaylistHeaderSeam {
   onRetryPlayback?: () => void;
 }
 
+/* The seam plus the arrangement's own choice of where the panel may paint. */
+interface PlaylistHeaderOptions extends PlaylistHeaderSeam {
+  /* A card hero whose cover clips: the panel leaves the picture instead of
+   * being cropped by it. */
+  readonly menuFloating?: boolean;
+}
+
 export interface PlaylistHeaderParts {
   /* The sleeve index a no-artwork cover draws, derived from the id. */
   readonly sleeve: number;
@@ -150,8 +157,9 @@ export function usePlaylistHeader({
   playbackStarting = false,
   playbackBusy = playbackStarting,
   startingControl = 'play',
-  onRetryPlayback
-}: PlaylistHeaderSeam): PlaylistHeaderParts {
+  onRetryPlayback,
+  menuFloating = false
+}: PlaylistHeaderOptions): PlaylistHeaderParts {
   const { t } = useI18n();
   const mark = shareMarkOf(playlist);
   const ShareIcon = SHARE_ICONS[mark.state];
@@ -350,8 +358,13 @@ export function usePlaylistHeader({
             onSelect: item.onSelect
           }))}
           triggerRef={menuButtonRef}
+          floating={menuFloating}
           onClose={() => setMenuOpen(false)}
-          className={styles.playlistHeader__menu}
+          className={
+            menuFloating
+              ? `${styles.playlistHeader__menu} ${styles.playlistHeader__menuFloating}`
+              : styles.playlistHeader__menu
+          }
           itemClassName={styles.playlistHeader__menuItem}
           note={menuNote ?? undefined}
           divided

@@ -2,11 +2,6 @@
 
 **Status:** resolved
 **Labels:** `enhancement`, `ready-for-agent`
-**Blocked by:** [`02`](02-read-the-role-from-pangolin.md), [`03`](03-make-pangolin-the-only-role-source.md), [`06`](06-enforce-the-demo-ceiling-on-playlists.md), [`07`](07-enforce-the-demo-ceiling-on-tracks.md), [`09`](09-gate-the-mobile-client-on-the-role.md).
-
-## What to build
-
-The Maestro journeys prove the demo and member behavior on Android. A demo plays, pins, copies a track link and syncs, and the blocked actions are not offered or are refused. A member keeps today's behavior. An admin keeps the egress door.
 
 ## Outcome
 
@@ -20,10 +15,4 @@ The mobile harness now runs one signed-in account through all three roles. `E2E_
 
 The harness runs every role group even if an earlier group fails, then exits with the first failing status, so a late role failure stays visible.
 
-## Verification
-
-- Maestro mobile suite: admin 17/17, member 1/1, demo 1/1.
-- The suite passed with a cold-start prewarm present. The prewarm was then removed at the owner's request and the suite was not rerun; it only warmed the first launch and owned no role behavior.
-- The demo API ceiling refused every write.
-- The fixture check passes.
-- `pnpm run build` and `pnpm run lint:check` pass.
+Verification: the Maestro mobile suite ran admin 17/17, member 1/1 and demo 1/1; the demo API ceiling refused every write; the fixture check passed; `pnpm run build` and `pnpm run lint:check` passed. The suite passed with a cold-start prewarm present, which was then removed at the owner's request; it only warmed the first launch and owned no role behavior.

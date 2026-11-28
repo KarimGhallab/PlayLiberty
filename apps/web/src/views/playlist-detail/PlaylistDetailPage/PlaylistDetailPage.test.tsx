@@ -2894,9 +2894,10 @@ describe('shared links', () => {
     );
     renderDetail();
 
-    expect(
-      await screen.findByRole('button', { name: 'Add a track' })
-    ).toBeDisabled();
+    const add = await screen.findByRole('button', { name: 'Add a track' });
+
+    expect(add).toBeDisabled();
+    expect(add).toHaveAccessibleDescription('Demo accounts cannot add tracks.');
     expect(
       screen.getByText('Demo accounts cannot add tracks.')
     ).toBeInTheDocument();

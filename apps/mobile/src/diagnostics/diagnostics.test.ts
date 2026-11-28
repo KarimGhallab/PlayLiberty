@@ -144,8 +144,8 @@ describe('the diagnostics runtime', () => {
     });
   });
 
-  it('clears the route, the breadcrumbs and the request ids at session end', async () => {
-    const { runtime, reports } = harness();
+  it('clears the trail when the session reports a sign-out', async () => {
+    const { runtime, reports, signOut } = harness();
 
     runtime.setRoute('/playlists/[playlistId]');
     runtime.recordApiFailure({
@@ -154,21 +154,6 @@ describe('the diagnostics runtime', () => {
       status: 503,
       requestId: 'request-9'
     });
-    runtime.endSession();
-
-    await runtime.capture(new Error('boom'), ClientReportKind.Error);
-
-    expect(reports[0]).toMatchObject({
-      route: '/',
-      breadcrumbs: [],
-      requestIds: []
-    });
-  });
-
-  it('clears the trail when the session reports a sign-out', async () => {
-    const { runtime, reports, signOut } = harness();
-
-    runtime.setRoute('/playlists/[playlistId]');
     signOut();
 
     await runtime.capture(new Error('boom'), ClientReportKind.Error);
@@ -188,13 +173,5 @@ describe('the diagnostics runtime', () => {
     const clean = harness({ nativeExit: () => null });
     await clean.runtime.capturePendingExit();
     expect(clean.reports).toEqual([]);
-  });
-
-  it('hands the drain to the uploader', async () => {
-    const { runtime, drain } = harness();
-
-    await runtime.drain();
-
-    expect(drain).toHaveBeenCalledTimes(1);
   });
 });

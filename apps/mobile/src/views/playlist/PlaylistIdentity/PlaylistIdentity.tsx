@@ -15,7 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Playlist } from '@playliberty/contracts';
-import { PlaylistSyncStatus, UserRole } from '@playliberty/contracts';
+import { PlaylistSyncStatus } from '@playliberty/contracts';
 import {
   formatLastSynced,
   syncStateLabel,
@@ -157,8 +157,6 @@ export interface PlaylistIdentityProps {
   readonly shuffled?: boolean;
   /** Whether this playlist's queue is the one playing. */
   readonly playing?: boolean;
-  /** The reader's role; a demo carries its label in the header. */
-  readonly role?: UserRole;
 }
 
 export interface PlaylistIdentityViewProps extends PlaylistIdentityProps {
@@ -381,11 +379,6 @@ function IdentityBlock({
             color={facts.markColor}
           />
         </View>
-        {props.role === UserRole.Demo ? (
-          <Text testID="playlist-role" style={styles.role}>
-            {facts.t('account.demo')}
-          </Text>
-        ) : null}
       </View>
       <View style={styles.meta}>
         <Text
@@ -863,11 +856,6 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     gap: tokenLength('space-1')
-  },
-  role: {
-    color: tokenColor('emphasis'),
-    fontFamily,
-    fontSize: tokenLength('text-xs')
   },
   nameRow: {
     flexDirection: 'row',
