@@ -172,7 +172,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     egressAgent,
     kickDownloads: options.kickDownloads ?? (() => undefined),
     events: options.events ?? new EventBus<LiveEvent>(),
-    pangolin: options.pangolin ?? createPangolinClient(options.config),
+    pangolin:
+      options.pangolin === undefined
+        ? createPangolinClient(options.config)
+        : options.pangolin,
     provisioning: new ProvisioningService(options.now),
     now: options.now ?? Date.now
   };
@@ -234,12 +237,22 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   registerHealthRoutes(app, context);
-  registerAuthRoutes(app, context);
+
+  /* Mobile provisioning exists only when the instance is configured for a
+   * resource; role reads alone do not register the credential routes. */
+  const mobileEnabled = context.config.mobileResourceId !== null;
+
+  if (mobileEnabled) {
+    registerAuthRoutes(app, context);
+  }
 
   await app.register(
     async api => {
       registerAccountRoutes(api, context);
-      registerSessionRoutes(api, context);
+
+      if (mobileEnabled) {
+        registerSessionRoutes(api, context);
+      }
       registerEgressRoutes(api, context);
       registerDiagnosticRoutes(api, context);
       registerPlaylistRoutes(api, context);

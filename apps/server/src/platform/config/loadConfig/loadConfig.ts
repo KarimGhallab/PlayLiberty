@@ -2,6 +2,8 @@ import { isIP } from 'node:net';
 
 import { z } from 'zod';
 
+import { UserRole } from '@playliberty/contracts';
+
 import type { Config, Runtime } from '../types.js';
 
 const optionalString = z.preprocess(
@@ -59,12 +61,14 @@ const EnvSchema = z.object({
   DATABASE_PATH: z.string().min(1),
   PUBLIC_ORIGIN: optionalUrl,
   EDGE_ASSERTION: optionalString,
-  ADMIN_PANGOLIN_USER_IDS: z.string().default(''),
-  /* The Integration API that mints the mobile client's token. All three or
-   * none: a partial set is a misconfiguration, not a feature switch. */
+  /* The role source: URL, key and org id are one group, so a partial set is a
+   * misconfiguration. Production requires it; the resource id is the switch. */
   PANGOLIN_API_URL: optionalUrl,
+  PANGOLIN_API_KEY: optionalString,
+  PANGOLIN_ORG_ID: optionalString,
   PANGOLIN_RESOURCE_ID: optionalString,
-  PANGOLIN_INTEGRATION_API_KEY: optionalString,
+  /* The role a development process without Pangolin answers. */
+  DEV_USER_ROLE: z.enum(UserRole).default(UserRole.Admin),
   /* The callbacks the provisioning route may redirect to, comma-separated. */
   MOBILE_REDIRECT_URIS: z.string().default(''),
   /* The credential lifetimes in seconds. Policy, not mechanism: a deployment
@@ -160,20 +164,32 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   const pangolinValues = [
     value.PANGOLIN_API_URL,
-    value.PANGOLIN_RESOURCE_ID,
-    value.PANGOLIN_INTEGRATION_API_KEY
+    value.PANGOLIN_API_KEY,
+    value.PANGOLIN_ORG_ID
   ];
   const pangolinSet = pangolinValues.filter(entry => entry !== undefined);
-  const resourceId = Number(value.PANGOLIN_RESOURCE_ID ?? '');
+  const resourceId =
+    value.PANGOLIN_RESOURCE_ID === undefined
+      ? null
+      : Number(value.PANGOLIN_RESOURCE_ID);
 
   if (
-    pangolinSet.length > 0 &&
-    (pangolinSet.length < pangolinValues.length ||
-      !Number.isInteger(resourceId) ||
-      resourceId <= 0)
+    (pangolinSet.length > 0 && pangolinSet.length < pangolinValues.length) ||
+    (resourceId !== null && (!Number.isInteger(resourceId) || resourceId <= 0))
   ) {
     throw new Error(
-      'Invalid environment configuration: PANGOLIN_API_URL, PANGOLIN_RESOURCE_ID and PANGOLIN_INTEGRATION_API_KEY must be set together, and the resource id must be a positive integer.'
+      'Invalid environment configuration: PANGOLIN_API_URL, PANGOLIN_API_KEY and PANGOLIN_ORG_ID must be set together, and the resource id must be a positive integer.'
+    );
+  }
+
+  /* Production has no local reader, so the role source must be configured. */
+  if (
+    runtime !== 'test' &&
+    runtime !== 'development' &&
+    pangolinSet.length === 0
+  ) {
+    throw new Error(
+      'Invalid environment configuration: PANGOLIN_API_URL, PANGOLIN_API_KEY and PANGOLIN_ORG_ID are required outside development and test.'
     );
   }
 
@@ -198,19 +214,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databasePath: value.DATABASE_PATH,
     publicOrigin: value.PUBLIC_ORIGIN ?? null,
     edgeAssertion,
-    adminPangolinUserIds: value.ADMIN_PANGOLIN_USER_IDS.split(',')
-      .map(entry => entry.trim())
-      .filter(entry => entry.length > 0),
+    devUserRole: value.DEV_USER_ROLE,
     pangolin:
       value.PANGOLIN_API_URL !== undefined &&
-      value.PANGOLIN_RESOURCE_ID !== undefined &&
-      value.PANGOLIN_INTEGRATION_API_KEY !== undefined
+      value.PANGOLIN_API_KEY !== undefined &&
+      value.PANGOLIN_ORG_ID !== undefined
         ? {
             apiUrl: value.PANGOLIN_API_URL,
-            resourceId,
-            apiKey: value.PANGOLIN_INTEGRATION_API_KEY
+            orgId: value.PANGOLIN_ORG_ID,
+            apiKey: value.PANGOLIN_API_KEY,
+            resourceId
           }
         : null,
+    mobileResourceId: resourceId,
     mobileRedirectUris,
     mobileAccessTokenLifetimeSeconds:
       value.MOBILE_ACCESS_TOKEN_LIFETIME_SECONDS,

@@ -59,7 +59,10 @@ function get(url: string, pangolinUserId = 'owner-1') {
   return context.app.inject({
     method: 'GET',
     url,
-    headers: { 'remote-user': pangolinUserId }
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
+    }
   });
 }
 
@@ -73,6 +76,7 @@ function postSync(playlistId: string, pangolinUserId = 'owner-1') {
     url: `/api/v1/playlists/${playlistId}/sync`,
     headers: {
       'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
       'x-playliberty-client': 'test'
     }
   });

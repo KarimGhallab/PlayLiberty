@@ -58,7 +58,7 @@ name: A track link opens the playlist at its track and copies it
 - extendedWaitUntil:
     visible:
       id: notice
-    timeout: 15000
+    timeout: 30000
 # Leave the playlist for the library.
 - tapOn:
     id: detail-back

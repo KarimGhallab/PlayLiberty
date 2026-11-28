@@ -4,11 +4,12 @@ import type { Track } from '@playliberty/contracts';
 import {
   Provider,
   TrackFileStatus,
-  TrackSourceStatus
+  TrackSourceStatus,
+  UserRole
 } from '@playliberty/contracts';
 
 import type { TrackAction } from './trackActions.js';
-import { trackActionsFor } from './trackActions.js';
+import { lockedTrackActionsFor, trackActionsFor } from './trackActions.js';
 
 const track: Track = {
   id: 'track-1',
@@ -81,6 +82,20 @@ describe('the track actions model', () => {
     ).toEqual(['copy']);
   });
 
+  it('keeps only Copy link for a demo, even with write access', () => {
+    expect(
+      keys(
+        trackActionsFor(
+          { ...track, fileStatus: TrackFileStatus.Failed },
+          true,
+          true,
+          false,
+          UserRole.Demo
+        )
+      )
+    ).toEqual(['copy']);
+  });
+
   it('keeps only Copy link while the row is busy', () => {
     expect(
       keys(
@@ -92,5 +107,27 @@ describe('the track actions model', () => {
         )
       )
     ).toEqual(['copy']);
+  });
+});
+
+describe('the locked track actions model', () => {
+  it('locks the repairs and removal a demo writer loses', () => {
+    expect(
+      keys(
+        lockedTrackActionsFor(
+          { ...track, fileStatus: TrackFileStatus.Failed },
+          true,
+          true
+        )
+      )
+    ).toEqual(['retry', 'fetchWhole', 'remove']);
+  });
+
+  it('locks only removal on a stored track a demo writer loses', () => {
+    expect(keys(lockedTrackActionsFor(track, true, true))).toEqual(['remove']);
+  });
+
+  it('locks nothing a demo reader never had', () => {
+    expect(lockedTrackActionsFor(track, false, true)).toEqual([]);
   });
 });

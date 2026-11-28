@@ -5,11 +5,16 @@ import {
   PlaylistSort,
   PlaylistSyncStatus,
   Provider,
-  ShareLevel
+  ShareLevel,
+  UserRole
 } from '@playliberty/contracts';
 import { Language, catalogs, createTranslator } from '@playliberty/i18n';
 
-import { deleteIntentFor, playlistActionsFor } from './playlistActions.js';
+import {
+  deleteIntentFor,
+  lockedPlaylistActionsFor,
+  playlistActionsFor
+} from './playlistActions.js';
 
 const base: PlaylistWithCounts = {
   id: 'playlist-1',
@@ -101,11 +106,56 @@ describe('the playlist actions model', () => {
     expect(pinOf(true)).toBe('header.unpin');
   });
 
+  it('keeps the pin and sync for a demo owner and a demo write collaborator', () => {
+    const keys = (access: 'owner' | ShareLevel) =>
+      playlistActionsFor(playlist({ access }), {
+        role: UserRole.Demo
+      }).map(item => item.key);
+
+    expect(keys('owner')).toEqual(['pin', 'sync']);
+    expect(keys(ShareLevel.Write)).toEqual(['pin', 'sync']);
+    expect(keys(ShareLevel.Read)).toEqual(['pin']);
+  });
+
+  it('leaves the pin off a demo surface that does not offer it', () => {
+    expect(
+      playlistActionsFor(playlist(), {
+        includePin: false,
+        role: UserRole.Demo
+      }).map(item => item.key)
+    ).toEqual(['sync']);
+  });
+
   it('defers a delete with the surface sentence and the playlist name', () => {
     expect(deleteIntentFor(t, playlist())).toEqual({
       id: 'playlist-1',
       message: 'Deleting playlist',
       detail: 'Rain On The Window'
     });
+  });
+});
+
+describe('the locked playlist actions model', () => {
+  it('locks the owner writes a demo loses', () => {
+    expect(lockedPlaylistActionsFor(playlist()).map(item => item.key)).toEqual([
+      'share',
+      'rename',
+      'cover',
+      'delete'
+    ]);
+  });
+
+  it('locks only the cover a demo write collaborator loses', () => {
+    expect(
+      lockedPlaylistActionsFor(playlist({ access: ShareLevel.Write })).map(
+        item => item.key
+      )
+    ).toEqual(['cover']);
+  });
+
+  it('locks nothing a demo reader never had', () => {
+    expect(
+      lockedPlaylistActionsFor(playlist({ access: ShareLevel.Read }))
+    ).toEqual([]);
   });
 });

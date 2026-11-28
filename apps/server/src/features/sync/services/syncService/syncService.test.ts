@@ -84,7 +84,11 @@ function post(
   return context.app.inject({
     method: 'POST',
     url: '/api/v1/playlists',
-    headers: { 'remote-user': pangolinUserId, 'x-playliberty-client': 'test' },
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
+      'x-playliberty-client': 'test'
+    },
     payload: { url, ...extra }
   });
 }
@@ -97,7 +101,10 @@ function get(url: string, pangolinUserId: string) {
   return context.app.inject({
     method: 'GET',
     url,
-    headers: { 'remote-user': pangolinUserId }
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
+    }
   });
 }
 
@@ -442,6 +449,7 @@ function postSync(playlistId: string, pangolinUserId: string) {
     url: `/api/v1/playlists/${playlistId}/sync`,
     headers: {
       'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
       'x-playliberty-client': 'test'
     }
   });
@@ -672,7 +680,10 @@ function stream(trackId: string, pangolinUserId: string) {
   return context.app.inject({
     method: 'GET',
     url: `/api/v1/tracks/${trackId}/stream`,
-    headers: { 'remote-user': pangolinUserId }
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
+    }
   });
 }
 
@@ -1317,6 +1328,7 @@ function cancelSync(playlistId: string, pangolinUserId: string) {
     url: `/api/v1/playlists/${playlistId}/sync`,
     headers: {
       'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
       'x-playliberty-client': 'test'
     }
   });

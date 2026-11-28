@@ -9,7 +9,8 @@ import {
   AssociationOrigin,
   ShareLevel,
   TrackFileStatus,
-  TrackSchema
+  TrackSchema,
+  UserRole
 } from '@playliberty/contracts';
 
 import type { TestContext } from '../../../app/testing/createTestContext.js';
@@ -26,6 +27,7 @@ import {
   seedStoredTrack,
   seedTrack
 } from '../../../app/testing/fixtures.js';
+import { TestPangolinClient } from '../../../app/testing/testPangolin.js';
 
 import type { DatabaseHandle } from '../../../platform/database/client.js';
 import {
@@ -67,7 +69,11 @@ function post(
   return context.app.inject({
     method: 'POST',
     url,
-    headers: { 'remote-user': pangolinUserId, 'x-playliberty-client': 'test' },
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
+      'x-playliberty-client': 'test'
+    },
     payload
   });
 }
@@ -80,7 +86,11 @@ function get(url: string, pangolinUserId: string) {
   return context.app.inject({
     method: 'GET',
     url,
-    headers: { 'remote-user': pangolinUserId, 'x-playliberty-client': 'test' }
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
+      'x-playliberty-client': 'test'
+    }
   });
 }
 
@@ -922,5 +932,61 @@ describe('GET /tracks/:id', () => {
 
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({ code: 'track_not_stored' });
+  });
+});
+
+describe('the demo role ceiling', () => {
+  it('refuses adding a track without creating it or an association', async () => {
+    context = await createTestContext(
+      {},
+      {
+        pangolin: new TestPangolinClient({ 'demo-user': UserRole.Demo }),
+        youtube: createFakeYoutube(testVideo(VIDEO_ID))
+      }
+    );
+    const demo = seedAccount(database(), { pangolinUserId: 'demo-user' });
+    const { playlistId } = seedPlaylist(database(), demo.accountId);
+
+    const response = await post('/api/v1/tracks', 'demo-user', {
+      url: VIDEO_URL,
+      playlistIds: [playlistId]
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(countTracks()).toBe(0);
+    expect(countAssociations()).toBe(0);
+  });
+
+  it('refuses retry and fetch whole without changing the track', async () => {
+    context = await createTestContext(
+      {},
+      { pangolin: new TestPangolinClient({ 'demo-user': UserRole.Demo }) }
+    );
+    const demo = seedAccount(database(), { pangolinUserId: 'demo-user' });
+    const { playlistId } = seedPlaylist(database(), demo.accountId);
+    const { trackId } = seedTrack(database(), {
+      fileStatus: TrackFileStatus.Failed
+    });
+    associate(database(), playlistId, trackId);
+
+    const retried = await post(
+      `/api/v1/tracks/${trackId}/retry`,
+      'demo-user',
+      {}
+    );
+    const fetched = await post(
+      `/api/v1/tracks/${trackId}/fetch-whole`,
+      'demo-user',
+      {}
+    );
+    const track = database()
+      .db.select({ fileStatus: tracks.fileStatus })
+      .from(tracks)
+      .where(eq(tracks.id, trackId))
+      .get();
+
+    expect(retried.statusCode).toBe(403);
+    expect(fetched.statusCode).toBe(403);
+    expect(track?.fileStatus).toBe(TrackFileStatus.Failed);
   });
 });

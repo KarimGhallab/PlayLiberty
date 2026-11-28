@@ -63,12 +63,12 @@ describe('the fixture checker', () => {
 
   it('fails on a wrong role', async () => {
     const fixture = mutatedFixture();
-    fixture.accounts[0]!.role = UserRole.User;
+    fixture.accounts[0]!.role = UserRole.Member;
 
     const errors = await checkFixture({ fixture });
 
     expect(allErrors(errors)).toMatch(
-      /account .*role "user", expected "admin"/
+      /account .*role "member", expected "admin"/
     );
   });
 

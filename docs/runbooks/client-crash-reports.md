@@ -1,7 +1,7 @@
 # Client crash reports
 
 This runbook reads the reports the Android release app stores on the instance and turns a stack back into source.
-The decisions are owned by [`35-client-crash-reports`](../tracker/specs/35-client-crash-reports.md). The release
+The decisions are owned by [`36-client-crash-reports`](../tracker/specs/36-client-crash-reports.md). The release
 directory and the Android boundary are in the [Android release runbook](android-release.md).
 
 The app keeps one report per failure and uploads it after a valid Pangolin session; the server stores it in
@@ -31,7 +31,7 @@ PRAGMA table_info(client_report);
 
 ## The grouped query
 
-One row per app version, kind and fingerprint. A new build starts a new group ([spec 35](../tracker/specs/35-client-crash-reports.md#symbolication-and-release-artifacts)). The newest report id and its route come from the same group.
+One row per app version, kind and fingerprint. A new build starts a new group ([spec 36](../tracker/specs/36-client-crash-reports.md#symbolication-and-release-artifacts)). The newest report id and its route come from the same group.
 
 ```sql
 .headers on
@@ -195,7 +195,7 @@ The answer is the function and, when the library was built with the symbols, the
 
 ## Android 7 to 10
 
-Android 7 to 10 has no native report ([the boundary](../tracker/specs/35-client-crash-reports.md#capture)). Use the
+Android 7 to 10 has no native report ([the boundary](../tracker/specs/36-client-crash-reports.md#capture)). Use the
 platform tools on a reachable device instead:
 
 ```sh

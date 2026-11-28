@@ -137,20 +137,19 @@ export function registerIdentityHook(
       return reply;
     }
 
-    /* Remote-User keys the account and the admin list; Remote-User-Id is the
-     * record id the Integration API needs. They are not interchangeable. */
-    request.forwardedPangolinUserId =
-      readStringHeader(request, 'remote-user-id') ?? pangolinUserId;
+    /* Remote-User keys the account; Remote-User-Id is the record id the
+     * Integration API needs. Interchanging them breaks the role read. */
+    request.forwardedPangolinUserId = readStringHeader(
+      request,
+      'remote-user-id'
+    );
 
     if (PROVISIONING_PATHS.has(path)) {
       return;
     }
 
     const resolved = resolveAccount(
-      {
-        database: context.database,
-        adminPangolinUserIds: context.config.adminPangolinUserIds
-      },
+      { database: context.database },
       {
         pangolinUserId,
         name: readStringHeader(request, 'remote-name'),
@@ -158,15 +157,6 @@ export function registerIdentityHook(
       }
     );
     request.account = resolved.account;
-
-    if (resolved.roleChanged) {
-      audit(request.log, {
-        action: 'role_assigned',
-        outcome: 'allowed',
-        account: resolved.account.id,
-        role: resolved.account.role
-      });
-    }
 
     return undefined;
   });

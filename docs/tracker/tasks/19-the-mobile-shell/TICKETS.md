@@ -1,7 +1,6 @@
 # 19: The mobile shell
 
-Tickets for [`19-the-mobile-shell`](../../specs/19-the-mobile-shell.md). One file per ticket, numbered in
-dependency order, each declaring its blocking edges. The routes, the signed-out state, the sheet's frame, the
+Tickets for [`19-the-mobile-shell`](../../specs/19-the-mobile-shell.md). The routes, the signed-out state, the sheet's frame, the
 language resolution, the token store and the request client already exist from tickets `06` and `07`, so these
 tickets carry only what the shell still owes: the account read, the handover, the live connection and the
 accessibility baseline, plus one hardening ticket on the key module that the live connection consumes.
@@ -18,9 +17,6 @@ accessibility baseline, plus one hardening ticket on the key module that the liv
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the app and the reads it makes, demoable on its own.
-- Ticket `03` is a prefactor: it moves the invalidation map into `@playliberty/query` so the two clients cannot own
-  the same keys twice. It lands before `04`, which is its only consumer.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the app and the reads it makes.
+
+- Ticket `03` is a prefactor: it moves the invalidation map into `@playliberty/query` so the two clients cannot own the same keys twice. It lands before `04`, which is its only consumer.

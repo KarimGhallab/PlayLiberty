@@ -87,7 +87,14 @@ const EXPECTED_ACCOUNTS: readonly ExpectedAccount[] = [
     pangolinUserId: 'ci-partner',
     displayName: 'CI Partner',
     email: 'ci-partner@playliberty.test',
-    role: UserRole.User
+    role: UserRole.Member
+  },
+  {
+    id: 'f0000000-0000-4000-8000-000000000003',
+    pangolinUserId: 'ci-demo',
+    displayName: 'CI Demo',
+    email: 'ci-demo@playliberty.test',
+    role: UserRole.Demo
   }
 ];
 

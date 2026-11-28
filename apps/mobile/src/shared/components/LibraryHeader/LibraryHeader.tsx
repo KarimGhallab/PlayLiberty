@@ -1,7 +1,7 @@
 import { IconArrowsExchange, IconUser } from '@tabler/icons-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { Account } from '@playliberty/contracts';
+import { type Account, UserRole } from '@playliberty/contracts';
 import { useI18n } from '@playliberty/i18n';
 
 import { lineHeightFor, useTextScale } from '../../styles/textMetrics';
@@ -57,6 +57,11 @@ export default function LibraryHeader({
             />
           </PressableScale>
         ) : null}
+        {account?.role === UserRole.Demo ? (
+          <Text testID="library-role" style={styles.role}>
+            {t('account.demo')}
+          </Text>
+        ) : null}
         <PressableScale
           testID="account-door"
           accessibilityRole="button"
@@ -95,6 +100,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokenLength('space-1')
+  },
+  role: {
+    color: tokenColor('emphasis'),
+    fontFamily,
+    fontSize: tokenLength('text-xs')
   },
   egress: {
     width: touchTarget,

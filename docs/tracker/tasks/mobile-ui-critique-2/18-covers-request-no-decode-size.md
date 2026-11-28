@@ -21,5 +21,3 @@ The HWUI message in the evidence (`Image decoding logging dropped!`) is the logg
 decode count, so the numeric drop was not claimed from it. The decode target is now the view's bounds by
 construction, and the tests pin that: `AppImage.test.tsx` covers the default and `natural`, the track row asserts its
 image opts in, and the cover dialog asserts its preview opts out.
-
-The root build, lint and unit run follows in the batch for this session.

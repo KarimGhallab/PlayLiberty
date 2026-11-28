@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-router';
 
 import { currentAccountQuery } from '@playliberty/api-client';
-import { UserRole } from '@playliberty/contracts';
+import { RoleAction, roleAllows } from '@playliberty/contracts';
 
 import { queryClient } from './shared/api/queryClient';
 import { useEventStream } from './shared/api/useEventStream/useEventStream';
@@ -81,7 +81,7 @@ const egressRoute = createRoute({
       .query(currentAccountQuery)
       .catch(() => null);
 
-    if (me !== null && me.role !== UserRole.Admin) {
+    if (me !== null && !roleAllows(me.role, RoleAction.ManageEgress)) {
       throw notFound();
     }
   },

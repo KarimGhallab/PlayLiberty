@@ -14,11 +14,6 @@ import {
 import type { YoutubeUrlInfo } from '@playliberty/youtube';
 import { EgressCircuitOpenError, failureOf } from '@playliberty/youtube';
 
-import {
-  AccessNeed,
-  EntryOutcome,
-  playlistEntry
-} from '../../../../shared/access/entry/entry.js';
 import type { AppContext } from '../../../../shared/context.js';
 import { ChangeKind, announce } from '../../../../shared/events/liveEvents.js';
 import type { Refused, Succeeded } from '../../../../shared/refusal.js';
@@ -126,31 +121,15 @@ export function startSyncForSource(
 
 export function startSyncForPlaylist(
   context: AppContext,
-  playlistId: string,
-  accountId: string
+  playlistId: string
 ): StartSyncResult {
-  const entry = playlistEntry(
-    context.database,
-    playlistId,
-    accountId,
-    AccessNeed.Write,
-    () =>
-      context.database.db
-        .select()
-        .from(playlists)
-        .where(eq(playlists.id, playlistId))
-        .get() ?? null
-  );
+  const playlist = context.database.db
+    .select()
+    .from(playlists)
+    .where(eq(playlists.id, playlistId))
+    .get();
 
-  // A read collaborator and a stranger answer not-found alike, so the route
-  // confirms nothing. A write collaborator may sync; owner ops stay owner-only.
-  if (entry.outcome === EntryOutcome.Denied) {
-    return { outcome: 'refused', refusal: Refusal.PlaylistNotFoundWrite };
-  }
-
-  const playlist = entry.value;
-
-  if (playlist === null) {
+  if (playlist === undefined) {
     return { outcome: 'refused', refusal: Refusal.PlaylistNotFoundWrite };
   }
 
@@ -173,21 +152,8 @@ export function startSyncForPlaylist(
  * and the reconcile below stops at its next checkpoint instead of overwriting. */
 export function cancelSyncForPlaylist(
   context: AppContext,
-  playlistId: string,
-  accountId: string
+  playlistId: string
 ): Succeeded | Refused {
-  const entry = playlistEntry(
-    context.database,
-    playlistId,
-    accountId,
-    AccessNeed.Write,
-    () => null
-  );
-
-  if (entry.outcome === EntryOutcome.Denied) {
-    return { outcome: 'refused', refusal: Refusal.PlaylistNotFoundWrite };
-  }
-
   const transitioned = context.database.unitOfWork(() => {
     const running = context.database.db
       .select({ id: syncRuns.id })

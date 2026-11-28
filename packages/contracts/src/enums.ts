@@ -4,7 +4,8 @@ export enum Provider {
 
 export enum UserRole {
   Admin = 'admin',
-  User = 'user'
+  Member = 'member',
+  Demo = 'demo'
 }
 
 export enum PlaylistSyncStatus {
@@ -132,6 +133,7 @@ export enum ProblemCode {
   InvalidGrant = 'invalid_grant',
   ProvisioningUnavailable = 'provisioning_unavailable',
   ProvisioningFailed = 'provisioning_failed',
+  RoleSourceUnavailable = 'role_source_unavailable',
   RateLimited = 'rate_limited',
   CsrfHeaderMissing = 'csrf_header_missing',
   CsrfCrossSite = 'csrf_cross_site',

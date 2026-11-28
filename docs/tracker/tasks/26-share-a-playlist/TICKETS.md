@@ -1,7 +1,6 @@
 # 26: Share a playlist on mobile
 
-Tickets for [`26-share-a-playlist`](../../specs/26-share-a-playlist.md). One file per ticket, numbered in dependency
-order, each declaring its blocking edges.
+Tickets for [`26-share-a-playlist`](../../specs/26-share-a-playlist.md).
 
 Spec [`05`](../../specs/05-share-a-playlist.md) already landed the three share routes, the upsert grant, the two
 levels, the owner-only rule and the paged account directory. This set carries the mobile surface: the share sheet,

@@ -90,14 +90,23 @@ const excluded = (process.env.MAESTRO_EXCLUDE_TAGS ?? '')
   .split(',')
   .map(tag => tag.trim())
   .filter(tag => tag !== '');
+const included = (process.env.MAESTRO_INCLUDE_TAGS ?? '')
+  .split(',')
+  .map(tag => tag.trim())
+  .filter(tag => tag !== '');
 const readable = flows.map(flow => ({
   flow,
   source: readFileSync(flow, 'utf8')
 }));
 const selected = readable
-  .filter(
-    ({ source }) => ![...tagsOf(source)].some(tag => excluded.includes(tag))
-  )
+  .filter(({ source }) => {
+    const tags = tagsOf(source);
+
+    return included.length === 0
+      ? ![...tags].some(tag => excluded.includes(tag))
+      : [...tags].some(tag => included.includes(tag)) &&
+          ![...tags].some(tag => excluded.includes(tag));
+  })
   .map(entry => ({
     ...entry,
     name: headerValue(entry.source, 'name'),

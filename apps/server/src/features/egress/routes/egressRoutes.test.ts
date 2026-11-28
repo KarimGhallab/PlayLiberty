@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { EgressStatus } from '@playliberty/contracts';
+import { EgressStatus, UserRole } from '@playliberty/contracts';
 import type {
   EgressAgentStatus,
   EgressCheckFacts,
@@ -15,6 +15,7 @@ import {
 
 import type { TestContext } from '../../../app/testing/createTestContext.js';
 import { createTestContext } from '../../../app/testing/createTestContext.js';
+import { TestPangolinClient } from '../../../app/testing/testPangolin.js';
 
 import { egressConfigs } from '../../../platform/database/schema.js';
 
@@ -35,8 +36,16 @@ const CHECK_OK: EgressCheckFacts = {
   active: '01-fr'
 };
 
-const ADMIN = { 'remote-user': 'admin-user', 'x-playliberty-client': 'test' };
-const USER = { 'remote-user': 'plain-user', 'x-playliberty-client': 'test' };
+const ADMIN = {
+  'remote-user': 'admin-user',
+  'remote-user-id': 'admin-user',
+  'x-playliberty-client': 'test'
+};
+const USER = {
+  'remote-user': 'plain-user',
+  'remote-user-id': 'plain-user',
+  'x-playliberty-client': 'test'
+};
 
 let context: TestContext | undefined;
 
@@ -131,8 +140,11 @@ function fakeAgent(status: EgressAgentStatus = POOL): FakeAgent {
 
 async function adminApp(agent: FakeAgent): Promise<TestContext> {
   context = await createTestContext(
-    { ADMIN_PANGOLIN_USER_IDS: 'admin-user' },
-    { egressAgent: agent.client }
+    {},
+    {
+      egressAgent: agent.client,
+      pangolin: new TestPangolinClient({ 'admin-user': UserRole.Admin })
+    }
   );
   return context;
 }
@@ -215,6 +227,20 @@ describe('the egress read', () => {
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'not_found' });
+    expect(agent.calls).toBe(before);
+  });
+
+  it('answers 503 when the request carries no record id', async () => {
+    const agent = fakeAgent();
+    const app = await adminApp(agent);
+    const before = agent.calls;
+
+    const response = await read(app, { 'remote-user': 'admin-user' });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({
+      code: 'role_source_unavailable'
+    });
     expect(agent.calls).toBe(before);
   });
 });

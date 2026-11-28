@@ -16,12 +16,8 @@ Tickets for [`33-refresh-mobile-access`](../../specs/33-refresh-mobile-access.md
 
 ## Conventions
 
-- One file per ticket, numbered in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Ticket `01` changes the exchange and the app's record together, because a server-only change would leave the app
-  unable to sign in.
-- Ticket `02` carries the edge bypass, the origin location and the development proxy, because the app cannot reach the
-  route otherwise.
-- No new journey is added: the refresh is invisible, and the provisioning flow is reused to prove the pair and the
-  persisted record.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions).
+
+- Ticket `01` changes the exchange and the app's record together, because a server-only change would leave the app unable to sign in.
+- Ticket `02` carries the edge bypass, the origin location and the development proxy, because the app cannot reach the route otherwise.
+- No new journey is added: the refresh is invisible, and the provisioning flow is reused to prove the pair and the persisted record.

@@ -50,6 +50,7 @@ function request(
     url,
     headers: {
       'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
       'x-playliberty-client': 'test'
     },
     ...(payload === undefined ? {} : { payload })

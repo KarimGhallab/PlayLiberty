@@ -1,8 +1,6 @@
 # 11: Choose a language
 
-Tickets for [`11-choose-a-language`](../../specs/11-choose-a-language.md). One file per ticket, numbered in
-dependency order, each declaring its blocking edges. Ticket 01 lands the package, the provider and the first
-surface as a tracer bullet; 02 to 04 translate the remaining surfaces and the locale-aware formatting on top of
+Tickets for [`11-choose-a-language`](../../specs/11-choose-a-language.md). Ticket 01 lands the package, the provider and the first surface as a tracer bullet; 02 to 04 translate the remaining surfaces and the locale-aware formatting on top of
 it; 05 gives the server a locale-free contract the client maps; 06 enforces the catalog with a lint rule; 07
 records the decisions the change owes.
 
@@ -18,10 +16,6 @@ records the decisions the change owes.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the package, the client and the tests, demoable on its
-  own. Ticket 01 is the largest because it lands the package and the pattern every later ticket extends.
-- Tests run in `en`; the typed catalog is what proves every French key exists, so no test walks the French
-  catalog.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the package, the client and the tests; ticket 01 lands the package and the pattern every later ticket extends.
+
+- Tests run in `en`; the typed catalog is what proves every French key exists, so no test walks the French catalog.

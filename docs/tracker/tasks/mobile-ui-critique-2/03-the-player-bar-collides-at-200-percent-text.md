@@ -30,5 +30,3 @@ detail all hold with their new leading, and the bar is the 1.3 bar (`/tmp/openco
 is covered by the suite. Font scale was restored to 1.0.
 
 `PlayerBar.test.tsx` pins `MAX_BAR_TEXT_SCALE` and asserts every bar word carries it.
-
-The root build, lint and unit run follows in the batch for this session.

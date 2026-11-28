@@ -1,11 +1,17 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 
-import { ProblemCode, UserRole, endpoints } from '@playliberty/contracts';
+import {
+  ProblemCode,
+  RoleAction,
+  endpoints,
+  roleAllows
+} from '@playliberty/contracts';
 
 import type { AppContext } from '../../../shared/context.js';
 import { sendProblem } from '../../../shared/problem.js';
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 
+import { resolveRequestRole } from '../../accounts/roleGuard.js';
 import {
   checkEgress,
   readEgress,
@@ -28,7 +34,13 @@ export function registerEgressRoutes(
   context: AppContext
 ): void {
   registerEndpoint(app, endpoints.egress, async (request, reply) => {
-    if (request.account.role !== UserRole.Admin) {
+    const role = await resolveRequestRole(context, request, reply);
+
+    if (role === null) {
+      return reply;
+    }
+
+    if (!roleAllows(role, RoleAction.ManageEgress)) {
       return refuse(reply);
     }
 
@@ -47,7 +59,13 @@ export function registerEgressRoutes(
     app,
     endpoints.switchEgress,
     async (request, reply) => {
-      if (request.account.role !== UserRole.Admin) {
+      const role = await resolveRequestRole(context, request, reply);
+
+      if (role === null) {
+        return reply;
+      }
+
+      if (!roleAllows(role, RoleAction.ManageEgress)) {
         return refuse(reply);
       }
 
@@ -86,7 +104,13 @@ export function registerEgressRoutes(
   );
 
   registerEndpoint(app, endpoints.checkEgress, async (request, reply) => {
-    if (request.account.role !== UserRole.Admin) {
+    const role = await resolveRequestRole(context, request, reply);
+
+    if (role === null) {
+      return reply;
+    }
+
+    if (!roleAllows(role, RoleAction.ManageEgress)) {
       return refuse(reply);
     }
 

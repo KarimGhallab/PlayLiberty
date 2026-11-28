@@ -183,6 +183,7 @@ test('a pinned playlist leaves the list for a section above, and a reader can pi
    * partner exists by reading their own account with the edge headers. */
   const partner = {
     'Remote-User': PIN_PARTNER.id,
+    'Remote-User-Id': PIN_PARTNER.id,
     'Remote-Name': PIN_PARTNER.name,
     'Remote-Email': PIN_PARTNER.email,
     'X-PlayLiberty-Client': 'web'
@@ -194,7 +195,7 @@ test('a pinned playlist leaves the list for a section above, and a reader can pi
   /* The share names an account by id, and the browser's row is not the edge's
    * `dev-user`, so it is read back through the proxy's headers. */
   const me = await request.get(`${PIN_API}/me`, {
-    headers: { 'Remote-User': 'dev-user' }
+    headers: { 'Remote-User': 'dev-user', 'Remote-User-Id': 'dev-user' }
   });
   expect(me.ok()).toBe(true);
   const readerId: string = (await me.json()).id;

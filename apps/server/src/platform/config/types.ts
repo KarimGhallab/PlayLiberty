@@ -1,15 +1,17 @@
+import type { UserRole } from '@playliberty/contracts';
 import type { DownloadOptions } from '@playliberty/youtube';
 
 /* Which process reads a source: the server's own yt-dlp, or the egress agent
  * inside the tunnel. The default keeps a workstation and the tests local. */
 export type YoutubeListTransport = 'local' | 'egress-agent';
 
-/* The Integration API that mints a mobile token: the base including `/v1`, the
- * resource the token authorises, and the API key. */
+/* The Integration API: the base including `/v1`, the org whose user roles are
+ * read, and the API key. The resource id is set only when mobile is served. */
 export interface PangolinConfig {
   apiUrl: string;
-  resourceId: number;
+  orgId: string;
   apiKey: string;
+  resourceId: number | null;
 }
 
 /* The only three shapes a process runs in. Anything unrecognised is treated as
@@ -27,10 +29,15 @@ export interface Config {
   /* The secret the edge injects, required so a request at the port directly
    * cannot forge the identity headers. Required outside the test harness. */
   edgeAssertion: string | null;
-  adminPangolinUserIds: string[];
-  /* The mobile client's token issuer, or null when the instance does not serve
-   * the app. */
+  /* The role the local development reader answers, so a workstation can try
+   * each role without Pangolin. */
+  devUserRole: UserRole;
+  /* The Pangolin Integration API, or null when the runtime uses the local
+   * reader (development) or no reader is configured (test). */
   pangolin: PangolinConfig | null;
+  /* The mobile resource id, independent of the role source: development can
+   * enable mobile with the local issuer and no Pangolin configuration. */
+  mobileResourceId: number | null;
   /* The exact callbacks provisioning may redirect to. */
   mobileRedirectUris: string[];
   /* The mobile credential lifetimes, in seconds: the access token, the sliding

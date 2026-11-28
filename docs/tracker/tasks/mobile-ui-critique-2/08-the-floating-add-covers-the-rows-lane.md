@@ -18,5 +18,3 @@ Verified by pressing the lane door of "Dragon Ball OST - Milk Delivery" at the a
 actions sheet opened (`/tmp/opencode/t08/lane-under-add.png`).
 
 `PlaylistDetail.test.tsx` now pins the dial's `right` alongside its `bottom`.
-
-The root build, lint and unit run follows in the batch for this session.

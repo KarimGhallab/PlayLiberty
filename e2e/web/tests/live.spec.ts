@@ -183,6 +183,7 @@ test('a granted share appears in the other account and a revoke takes it away, w
 
   const partnerIdentity = {
     'Remote-User': PARTNER.id,
+    'Remote-User-Id': PARTNER.id,
     'Remote-Name': PARTNER.name,
     'Remote-Email': PARTNER.email
   };
@@ -217,6 +218,7 @@ test('a granted share appears in the other account and a revoke takes it away, w
 
     const ownerHeaders = {
       'Remote-User': 'dev-user',
+      'Remote-User-Id': 'dev-user',
       'X-PlayLiberty-Client': 'web'
     };
 

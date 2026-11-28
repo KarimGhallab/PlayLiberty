@@ -12,4 +12,4 @@
 
 Tests: three reporter tests; four global handler tests; three route-trail tests; and five builder tests including the native trace. `pnpm run build`, `pnpm run lint:check`, and the full unit suite pass. The release-device acceptance (a forced error reaching SQLite) was not run because the release signing values are not present here.
 
-See [`35-client-crash-reports`](../../specs/35-client-crash-reports.md).
+See [`36-client-crash-reports`](../../specs/36-client-crash-reports.md).

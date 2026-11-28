@@ -32,12 +32,11 @@ disabled while the list is shuffled.
   collaborator sees the sort disabled, not hidden.
 - **The filtered-empty state names the state and offers Show all.** The copy is the catalogs' existing keys; this
   spec adds no sentence.
-- **The filter never changes what plays.** Play and Shuffle keep covering every playable track and the queue is built
-  from the whole playlist in the saved order.
 - **The controls stick under the top inset while the list scrolls.** `Decided here:` the detail's identity block
   scrolls away, so the sort and the chips are the only controls a long list needs on screen.
 - **Inherited decisions are referenced, not restated:** the saved value and its three options, the added-at key, the
-  equal-date tiebreak, the counts' aggregate, the filter's query parameter and the disabled-while-shuffled rule are
+  equal-date tiebreak, the counts' aggregate, the filter's query parameter, the filter's effect on playback and the
+  disabled-while-shuffled rule are
   [`12-sort-and-filter-the-track-list`](12-sort-and-filter-the-track-list.md)'s.
 - **The shipped control block is one rail below the header.** The arrangement is [DESIGN.md's](../../DESIGN.md#the-mobile-client).
 

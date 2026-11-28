@@ -1,7 +1,10 @@
 import type { FastifyReply } from 'fastify';
 
+import type { UserRole } from '@playliberty/contracts';
 import { PlaylistNotFoundReason, ProblemCode } from '@playliberty/contracts';
 
+import { RoleEntryOutcome } from './access/entry/entry.js';
+import type { RoleEntry } from './access/entry/entry.js';
 import { sendProblem } from './problem.js';
 import type { ProblemInput } from './problem.js';
 
@@ -143,4 +146,45 @@ export function sendRefusal(
   refusal: Refusal
 ): FastifyReply {
   return sendProblem(reply, PROBLEMS[refusal]);
+}
+
+/* A role denial names the role so the client's problem surface can explain it.
+ * The matrix is the shared role policy; this only writes the document. */
+export function sendForbidden(
+  reply: FastifyReply,
+  role: UserRole
+): FastifyReply {
+  return sendProblem(reply, {
+    status: 403,
+    code: ProblemCode.Forbidden,
+    title: 'Forbidden',
+    detail: `The ${role} role cannot perform this action.`
+  });
+}
+
+export function sendRoleUnavailable(reply: FastifyReply): FastifyReply {
+  return sendProblem(reply, {
+    status: 503,
+    code: ProblemCode.RoleSourceUnavailable,
+    title: 'Service Unavailable'
+  });
+}
+
+/* One route-facing mapping for a role entry. The entry owns the order; this
+ * owns the three refusal documents a route must send. */
+export function sendRoleEntryRefusal(
+  reply: FastifyReply,
+  entry: RoleEntry<unknown>,
+  notFound: Refusal
+): FastifyReply {
+  switch (entry.outcome) {
+    case RoleEntryOutcome.Denied:
+      return sendRefusal(reply, notFound);
+    case RoleEntryOutcome.Forbidden:
+      return sendForbidden(reply, entry.role);
+    case RoleEntryOutcome.Unavailable:
+      return sendRoleUnavailable(reply);
+    case RoleEntryOutcome.Granted:
+      throw new Error('a granted entry is not a refusal');
+  }
 }

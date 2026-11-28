@@ -10,7 +10,7 @@ const account: Account = {
   displayName: 'Milloser',
   email: 'milloser@example.test',
   avatarUrl: null,
-  role: UserRole.User
+  role: UserRole.Member
 };
 
 const hidden = { includeHiddenElements: true };

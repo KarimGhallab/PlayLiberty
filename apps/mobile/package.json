@@ -9,7 +9,7 @@
     "dev": "expo start --dev-client",
     "android": "expo run:android",
     "release:android": "node scripts/release-android.mjs",
-    "emulator": "emulator @medium_phone",
+    "emulator": "emulator @medium_phone -gpu host",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "jest",

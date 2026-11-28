@@ -41,6 +41,8 @@ export interface DialAction {
   /** The action's own mark: the accent border and glyph. */
   readonly accent?: boolean;
   readonly busy?: boolean;
+  /* A demo's create row stays, locked, with its reason in `detail`. */
+  readonly disabled?: boolean;
   readonly onPress: () => void;
 }
 
@@ -157,10 +159,10 @@ export default function ActionDial({
               accessibilityLabel={action.label}
               accessibilityHint={action.detail}
               accessibilityState={{
-                disabled: action.busy ?? false,
-                busy: action.busy ?? false
+                disabled: action.disabled === true || action.busy === true,
+                busy: action.busy === true
               }}
-              disabled={action.busy ?? false}
+              disabled={action.disabled === true || action.busy === true}
               style={styles.row}
               onPress={() => {
                 close();
@@ -174,11 +176,21 @@ export default function ActionDial({
                       { maxWidth: labelMax },
                       pressed && styles.pressed
                     ]}>
-                    <Text numberOfLines={2} style={styles.labelText}>
+                    <Text
+                      numberOfLines={2}
+                      style={[
+                        styles.labelText,
+                        action.disabled === true && styles.disabledText
+                      ]}>
                       {action.label}
                     </Text>
                     {action.detail === undefined ? null : (
-                      <Text numberOfLines={1} style={styles.detailText}>
+                      <Text
+                        numberOfLines={2}
+                        style={[
+                          styles.detailText,
+                          action.disabled === true && styles.detailReason
+                        ]}>
                         {action.detail}
                       </Text>
                     )}
@@ -189,6 +201,7 @@ export default function ActionDial({
                       action.accent === true
                         ? styles.accentAction
                         : styles.plain,
+                      action.disabled === true && styles.disabledAction,
                       pressed && styles.pressed
                     ]}>
                     {action.busy === true ? (
@@ -290,6 +303,16 @@ const styles = StyleSheet.create({
     color: tokenColor('muted'),
     fontFamily,
     fontSize: tokenLength('text-xs')
+  },
+  detailReason: {
+    color: tokenColor('emphasis')
+  },
+  disabledText: {
+    color: tokenColor('control-disabled-fg')
+  },
+  disabledAction: {
+    borderColor: tokenColor('line'),
+    backgroundColor: tokenColor('control-disabled-bg')
   },
   action: {
     width: touchTarget,

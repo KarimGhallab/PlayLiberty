@@ -94,6 +94,18 @@ describe('the clean instance loader', () => {
         role: UserRole.Admin
       });
 
+      const demo = database.db
+        .select()
+        .from(accounts)
+        .where(eq(accounts.pangolinUserId, 'ci-demo'))
+        .get();
+      expect(demo).toMatchObject({
+        id: 'f0000000-0000-4000-8000-000000000003',
+        displayName: 'CI Demo',
+        email: 'ci-demo@playliberty.test',
+        role: UserRole.Demo
+      });
+
       const playlistRows = database.db
         .select()
         .from(playlists)
@@ -134,7 +146,7 @@ describe('the clean instance loader', () => {
           )
           .get()
       ).toBeUndefined();
-      expect(await count(database, 'account')).toBe(2);
+      expect(await count(database, 'account')).toBe(3);
       expect(await count(database, 'playlist')).toBe(3);
       expect(await count(database, 'track')).toBe(9);
       expect(await count(database, 'association')).toBe(8);
@@ -247,7 +259,7 @@ describe('the clean instance loader', () => {
           .where(eq(tracks.videoId, 'cimobjaz01'))
           .get()
       ).toEqual({ title: 'So What' });
-      expect(await count(second, 'account')).toBe(2);
+      expect(await count(second, 'account')).toBe(3);
       expect(second.sqlite.pragma('foreign_key_check')).toEqual([]);
     } finally {
       second.sqlite.close();

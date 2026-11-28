@@ -65,6 +65,7 @@ function get(url: string, account: SeededAccount) {
     url,
     headers: {
       'remote-user': account.pangolinUserId,
+      'remote-user-id': account.pangolinUserId,
       'remote-name': account.displayName
     }
   });
@@ -85,6 +86,7 @@ function send(
     url,
     headers: {
       'remote-user': account.pangolinUserId,
+      'remote-user-id': account.pangolinUserId,
       'remote-name': account.displayName,
       'x-playliberty-client': 'test'
     },

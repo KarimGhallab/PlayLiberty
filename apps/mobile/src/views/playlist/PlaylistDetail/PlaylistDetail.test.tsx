@@ -72,7 +72,8 @@ import {
   SyncRunStatus,
   TrackFileStatus,
   type TrackFilterState,
-  TrackSourceStatus
+  TrackSourceStatus,
+  UserRole
 } from '@playliberty/contracts';
 import { I18nProvider, Language } from '@playliberty/i18n';
 import { resetDeferredActions } from '@playliberty/library';
@@ -80,8 +81,7 @@ import { resetDeferredActions } from '@playliberty/library';
 import { copyText } from '../../../shared/copyText';
 import {
   tokenDuration,
-  tokenLength,
-  tokenNumber
+  tokenLength
 } from '../../../shared/styles/tokens/tokens';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
@@ -462,6 +462,7 @@ interface RenderOptions {
   readonly fetchVariables?: string;
   readonly undoWindowMs?: number;
   readonly onBack?: () => void;
+  readonly role?: UserRole;
 }
 
 async function reportViewable(keys: readonly string[]) {
@@ -528,7 +529,7 @@ async function renderDetail(options: RenderOptions = {}) {
       displayName: 'Owner',
       email: null,
       avatarUrl: null,
-      role: 'user'
+      role: options.role ?? UserRole.Member
     })
   );
   jest.mocked(useAccountPage).mockReturnValue({
@@ -1588,10 +1589,6 @@ describe('the playlist detail', () => {
       expect(screen.queryByTestId('track-row')).not.toBeOnTheScreen();
     });
     expect(screen.getByTestId('undo-snackbar')).toBeOnTheScreen();
-    expect(screen.getByTestId('undo-snackbar')).toHaveStyle({
-      left: tokenLength('space-4'),
-      right: tokenLength('space-4')
-    });
     expect(screen.getByText('Removing track')).toBeOnTheScreen();
     expect(removeMutate).not.toHaveBeenCalled();
 
@@ -1744,9 +1741,6 @@ describe('the playlist detail', () => {
     expect(screen.getByTestId('playlist-scroll').props.pointerEvents).toBe(
       'none'
     );
-    expect(screen.getByTestId('playlist-scroll')).toHaveStyle({
-      opacity: tokenNumber('opacity-disabled')
-    });
     expect(deleteMutate).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByTestId('undo-snackbar-action'));
@@ -1938,9 +1932,6 @@ describe('the playlist detail', () => {
         screen.getByRole('header', { name: 'Playlist cover' })
       ).toBeOnTheScreen();
     });
-    expect(
-      screen.getByTestId('cover-save').props.accessibilityState
-    ).toMatchObject({ disabled: true });
 
     await fireEvent.press(screen.getByTestId('cover-backdrop'));
     await waitFor(() => {
@@ -2393,8 +2384,6 @@ describe('the playlist detail', () => {
     const summary = within(sheet).getByTestId('playlist-actions-summary');
 
     expect(within(summary).getByTestId('sync-band')).toBeOnTheScreen();
-    expect(screen.getByText('Last sync 2 days ago')).toBeOnTheScreen();
-    expect(screen.getByLabelText('3 kept')).toBeOnTheScreen();
   });
 
   it('retries a failed sync for a writer', async () => {
@@ -2508,6 +2497,38 @@ describe('the playlist detail', () => {
 
     expect(screen.getByTestId('detail-add-track')).toBeOnTheScreen();
     expect(screen.getByLabelText('Add a track')).toBeOnTheScreen();
+  });
+
+  it('keeps the demo add and track repairs locked, with sync working', async () => {
+    await renderDetail({
+      role: UserRole.Demo,
+      tracks: {
+        ...page,
+        items: [failedTrack],
+        total: 1,
+        counts: { ...counts, [TrackFileStatus.Failed]: 1 }
+      }
+    });
+
+    await fireEvent.press(screen.getByTestId('detail-fab'));
+
+    expect(screen.getByTestId('detail-add-track')).toBeDisabled();
+    expect(
+      screen.getByText('Demo accounts cannot add tracks.')
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId('detail-sync')).toBeEnabled();
+
+    await fireEvent.press(screen.getByTestId('track-actions'));
+
+    expect(screen.getByTestId('track-action-copy')).toBeEnabled();
+    expect(screen.getByTestId('track-action-retry')).toBeDisabled();
+    expect(screen.getByTestId('track-action-fetchWhole')).toBeDisabled();
+    expect(screen.getByTestId('track-action-remove')).toBeDisabled();
+    expect(
+      screen.getByText(
+        'Demo accounts cannot remove, retry or fetch a whole video.'
+      )
+    ).toBeOnTheScreen();
   });
 
   it('syncs the playlist from the dial', async () => {

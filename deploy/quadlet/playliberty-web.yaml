@@ -90,37 +90,33 @@ spec:
             secretKeyRef:
               name: playliberty_public_origin
               key: PUBLIC_ORIGIN
-        # Optional: an absent secret means no admin account.
-        - name: ADMIN_PANGOLIN_USER_IDS
-          valueFrom:
-            secretKeyRef:
-              name: pangolin_admin_user
-              key: ADMIN_PANGOLIN_USER_IDS
-              optional: true
         - name: EDGE_ASSERTION
           valueFrom:
             secretKeyRef:
               name: playliberty_edge_assertion
               key: EDGE_ASSERTION
-        # Mobile provisioning: the Integration API, its key and the callbacks.
-        # One secret; the key is never in the image.
+        # The Integration API role source, plus mobile provisioning when the
+        # resource id is present. One secret; the key is never in the image.
         - name: PANGOLIN_API_URL
           valueFrom:
             secretKeyRef:
               name: playliberty_pangolin
               key: PANGOLIN_API_URL
-              optional: true
+        - name: PANGOLIN_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: playliberty_pangolin
+              key: PANGOLIN_API_KEY
+        - name: PANGOLIN_ORG_ID
+          valueFrom:
+            secretKeyRef:
+              name: playliberty_pangolin
+              key: PANGOLIN_ORG_ID
         - name: PANGOLIN_RESOURCE_ID
           valueFrom:
             secretKeyRef:
               name: playliberty_pangolin
               key: PANGOLIN_RESOURCE_ID
-              optional: true
-        - name: PANGOLIN_INTEGRATION_API_KEY
-          valueFrom:
-            secretKeyRef:
-              name: playliberty_pangolin
-              key: PANGOLIN_INTEGRATION_API_KEY
               optional: true
         - name: MOBILE_REDIRECT_URIS
           valueFrom:

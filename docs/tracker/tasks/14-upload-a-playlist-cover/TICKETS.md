@@ -1,8 +1,6 @@
 # 14: Upload a playlist cover
 
-Tickets for [`14-upload-a-playlist-cover`](../../specs/14-upload-a-playlist-cover.md). One file per ticket,
-numbered in dependency order, each declaring its blocking edges. The server tickets are verifiable through the
-API; the web tickets through the screen and its tests. One set, `01` to `09`, with the journey last. `01` is the
+Tickets for [`14-upload-a-playlist-cover`](../../specs/14-upload-a-playlist-cover.md). The server tickets are verifiable through the API; the web tickets through the screen and its tests. One set, `01` to `09`, with the journey last. `01` is the
 prefactor and `09` can run alongside any ticket.
 
 | Ticket                                                                                            | Status   | Blocked by                                                                                               | Blocks                                                                                                                                                  |
@@ -19,12 +17,7 @@ prefactor and `09` can run alongside any ticket.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first. `09` has no blockers and can
-  start immediately.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- The server tickets are tracer bullets through the contract, the database, the service and its tests. The web
-  tickets are tracer bullets through the screen, its read, its actions and its tests.
-- The prefactor in `01` lands before any cover behavior, so the playlist read and every fixture agree before the
-  feature starts.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). `09` can start alongside the set. The server tickets are tracer bullets through the contract, the database, the service and its tests; the web tickets through the screen, its read, its actions and its tests.
+
+- The prefactor in `01` lands before any cover behavior, so the playlist read and every fixture agree before the feature starts.
 - The documentation ticket `09` may land alongside any ticket; it is not a gate on the code.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.

@@ -43,6 +43,8 @@ export interface MenuProps {
   readonly ariaLabel?: string;
   /* Whether a destructive item is separated from the items above it. */
   readonly divided?: boolean;
+  /* The reason the locked items cannot run; drawn under them. */
+  readonly note?: string;
 }
 
 export default function Menu({
@@ -54,7 +56,8 @@ export default function Menu({
   itemClassName,
   variant = MenuVariant.Item,
   ariaLabel,
-  divided = false
+  divided = false,
+  note
 }: MenuProps) {
   const [mounted, setMounted] = useState(open);
   const [closing, setClosing] = useState(false);
@@ -128,6 +131,7 @@ export default function Menu({
           </button>
         </Fragment>
       ))}
+      {note === undefined ? null : <p className={styles.note}>{note}</p>}
     </div>
   );
 }

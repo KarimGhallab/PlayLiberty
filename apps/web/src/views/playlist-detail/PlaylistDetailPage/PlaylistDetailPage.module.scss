@@ -91,6 +91,29 @@
       outline: var(--focus-width) solid var(--accent);
       outline-offset: var(--focus-offset);
     }
+
+    &:disabled {
+      color: var(--control-disabled-fg);
+      border-color: var(--line);
+      cursor: not-allowed;
+
+      &:hover {
+        background: transparent;
+      }
+    }
+  }
+
+  &__add-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    align-items: flex-start;
+  }
+
+  &__add-reason {
+    max-width: 190px;
+    color: var(--emphasis);
+    font-size: var(--text-xs);
   }
 
   &__add-icon {

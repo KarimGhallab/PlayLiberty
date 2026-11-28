@@ -24,6 +24,7 @@ import {
   SortPlaylistInputSchema,
   SyncRunStatus,
   TrackFileStatus,
+  UserRole,
   endpoints
 } from '@playliberty/contracts';
 import { I18nProvider } from '@playliberty/i18n';
@@ -2862,5 +2863,63 @@ describe('shared links', () => {
     expect(screen.getByText('It is not stored yet.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`/playlists/${PLAYLIST_ID}`);
     expect(usePlayerStore.getState().queue).toEqual([]);
+  });
+
+  it('keeps the add and track repairs locked for a demo, with sync available', async () => {
+    const tracks = [
+      trackJson('track-1', 'Blue In Green', 0, TrackFileStatus.Failed)
+    ];
+    server.use(
+      http.get(mockUrl(endpoints.currentAccount), () =>
+        respond(endpoints.currentAccount, {
+          id: 'account-1',
+          displayName: 'You',
+          avatarUrl: null,
+          email: 'you@example.com',
+          role: UserRole.Demo
+        })
+      ),
+      http.get(
+        mockUrl(endpoints.playlistTracks, { playlistId: PLAYLIST_ID }),
+        () =>
+          HttpResponse.json({
+            items: tracks,
+            total: tracks.length,
+            limit: 50,
+            offset: 0,
+            counts: countsOf(tracks),
+            remoteRemoved: 0
+          })
+      )
+    );
+    renderDetail();
+
+    expect(
+      await screen.findByRole('button', { name: 'Add a track' })
+    ).toBeDisabled();
+    expect(
+      screen.getByText('Demo accounts cannot add tracks.')
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Sync the playlist' })
+    ).toBeEnabled();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Actions for Blue In Green' })
+    );
+
+    expect(screen.getByRole('menuitem', { name: 'Copy link' })).toBeEnabled();
+    expect(screen.getByRole('menuitem', { name: 'Retry' })).toBeDisabled();
+    expect(
+      screen.getByRole('menuitem', { name: 'Fetch whole' })
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('menuitem', { name: 'Remove from playlist' })
+    ).toBeDisabled();
+    expect(
+      screen.getByText(
+        'Demo accounts cannot remove, retry or fetch a whole video.'
+      )
+    ).toBeInTheDocument();
   });
 });

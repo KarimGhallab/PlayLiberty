@@ -21,5 +21,3 @@ edge. The card controls and their one-target layout are untouched.
 
 `galleryColumns.test.ts` asserts the width equality and that two cards plus the gap fill the content box while the page
 inset exceeds the gap, which is the peek.
-
-The root build, lint and unit run follows in the batch for this session.

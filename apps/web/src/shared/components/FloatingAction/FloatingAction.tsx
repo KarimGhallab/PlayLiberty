@@ -15,26 +15,41 @@ interface FloatingActionProps {
    * visible word. */
   label: string;
   onClick: () => void;
+  /* A demo's create control stays, locked, with its reason beside it. */
+  disabled?: boolean;
+  reason?: string | null;
 }
 
 export default function FloatingAction({
   label,
-  onClick
+  onClick,
+  disabled = false,
+  reason = null
 }: FloatingActionProps) {
   const docked = usePlayerStore(state => currentTrack(state) !== null);
 
   return (
-    <button
-      type="button"
-      className={styles.floatingAction}
-      data-docked={docked ? 'true' : undefined}
-      aria-label={label}
-      onClick={onClick}>
-      <IconPlus
-        className={styles.floatingAction__icon}
-        aria-hidden="true"
-        focusable="false"
-      />
-    </button>
+    <>
+      {reason === null ? null : (
+        <span
+          className={styles.floatingAction__reason}
+          data-docked={docked ? 'true' : undefined}>
+          {reason}
+        </span>
+      )}
+      <button
+        type="button"
+        className={styles.floatingAction}
+        data-docked={docked ? 'true' : undefined}
+        aria-label={label}
+        disabled={disabled}
+        onClick={onClick}>
+        <IconPlus
+          className={styles.floatingAction__icon}
+          aria-hidden="true"
+          focusable="false"
+        />
+      </button>
+    </>
   );
 }

@@ -17,4 +17,4 @@ and a missing native library set. A release build with a throwaway key completed
 `build.json` recorded `versionCode` 1000, the APK had no map or symbol entry, and the APK's `libappmodules.so` was
 stripped beside the larger unstripped copy.
 
-See [`35-client-crash-reports`](../../specs/35-client-crash-reports.md).
+See [`36-client-crash-reports`](../../specs/36-client-crash-reports.md).

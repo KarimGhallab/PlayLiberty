@@ -25,6 +25,14 @@
   }
 }
 
+.note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--emphasis);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
 @keyframes menu-leave {
   from {
     opacity: 1;

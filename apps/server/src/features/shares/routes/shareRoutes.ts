@@ -1,13 +1,27 @@
 import type { FastifyInstance } from 'fastify';
 
-import { SharePlaylistInputSchema, endpoints } from '@playliberty/contracts';
+import {
+  RoleAction,
+  SharePlaylistInputSchema,
+  endpoints
+} from '@playliberty/contracts';
 
+import {
+  AccessNeed,
+  RoleEntryOutcome,
+  playlistRoleEntry
+} from '../../../shared/access/entry/entry.js';
 import { audit } from '../../../shared/audit.js';
 import type { AppContext } from '../../../shared/context.js';
 import { parseBody, sendValidationFailed } from '../../../shared/problem.js';
-import { sendRefusal } from '../../../shared/refusal.js';
+import {
+  Refusal,
+  sendRefusal,
+  sendRoleEntryRefusal
+} from '../../../shared/refusal.js';
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 
+import { readRequestRole } from '../../accounts/roleGuard.js';
 import {
   grantShareForAccount,
   listSharesForAccount,
@@ -40,6 +54,24 @@ export function registerShareRoutes(
     app,
     endpoints.grantShare,
     async (request, reply) => {
+      const entry = await playlistRoleEntry(
+        context.database,
+        request.params.playlistId,
+        request.account.id,
+        AccessNeed.Owner,
+        RoleAction.ManagePlaylist,
+        () => readRequestRole(context, request),
+        () => null
+      );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(
+          reply,
+          entry,
+          Refusal.PlaylistNotFoundManage
+        );
+      }
+
       const parsed = parseBody(SharePlaylistInputSchema, request.body);
 
       if (!parsed.success) {
@@ -74,10 +106,27 @@ export function registerShareRoutes(
     app,
     endpoints.revokeShare,
     async (request, reply) => {
+      const entry = await playlistRoleEntry(
+        context.database,
+        request.params.playlistId,
+        request.account.id,
+        AccessNeed.Owner,
+        RoleAction.ManagePlaylist,
+        () => readRequestRole(context, request),
+        () => null
+      );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(
+          reply,
+          entry,
+          Refusal.PlaylistNotFoundManage
+        );
+      }
+
       const result = revokeShareForAccount(
         context,
         request.params.playlistId,
-        request.account.id,
         request.params.accountId
       );
 

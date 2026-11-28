@@ -50,7 +50,7 @@ APK provisions, plays and survives the screen going off before it is handed over
   stream a track, let a track end with the screen off, open the account sheet and read the version, and check the
   diagnostics artifacts beside the APK. `Decided here:` the build is not the release; the checklist is.
 - **The release makes no third-party request.** No crash reporting service, analytics or telemetry, matching the
-  product's private-instance principle. The client crash reports are first-party ([spec `35`](35-client-crash-reports.md)).
+  product's private-instance principle. The client crash reports are first-party ([spec `36`](36-client-crash-reports.md)).
 - **The minimum and target Android versions are the Expo SDK's defaults**, not re-decided here.
 - **Inherited decisions are referenced, not restated:** the package id and the deep-link configuration are spec
   `19`'s and spec `30`'s; the provisioning flow is spec `20`'s; the background playback is spec `24`'s.

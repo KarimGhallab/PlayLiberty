@@ -278,26 +278,28 @@ export function renamePlaylistForAccount(
   context: LiveEventContext,
   playlistId: string,
   accountId: string,
-  name: string
+  name: string,
+  access: PlaylistAccess
 ): ReadPlaylistResult {
-  const result = toReadPlaylistResult(
-    playlistEntry(
-      context.database,
-      playlistId,
-      accountId,
-      AccessNeed.Owner,
-      access => {
-        context.database.db
-          .update(playlists)
-          .set({ name, updatedAt: new Date().toISOString() })
-          .where(eq(playlists.id, playlistId))
-          .run();
+  context.database.db
+    .update(playlists)
+    .set({ name, updatedAt: new Date().toISOString() })
+    .where(eq(playlists.id, playlistId))
+    .run();
 
-        return readPlaylist(context.database, playlistId, accountId, access);
-      }
-    ),
-    Refusal.PlaylistNotFoundManage
+  const playlist = readPlaylist(
+    context.database,
+    playlistId,
+    accountId,
+    access
   );
+  const result: ReadPlaylistResult =
+    playlist === null
+      ? {
+          outcome: PlaylistOutcome.NotFound,
+          refusal: Refusal.PlaylistNotFoundManage
+        }
+      : { outcome: PlaylistOutcome.Ok, playlist };
 
   return announcePlaylistChanged(context, result, playlistId);
 }
@@ -308,26 +310,28 @@ export function updateSkipNonMusicForAccount(
   context: LiveEventContext,
   playlistId: string,
   accountId: string,
-  skipNonMusic: boolean
+  skipNonMusic: boolean,
+  access: PlaylistAccess
 ): ReadPlaylistResult {
-  const result = toReadPlaylistResult(
-    playlistEntry(
-      context.database,
-      playlistId,
-      accountId,
-      AccessNeed.Write,
-      access => {
-        context.database.db
-          .update(playlists)
-          .set({ skipNonMusic, updatedAt: new Date().toISOString() })
-          .where(eq(playlists.id, playlistId))
-          .run();
+  context.database.db
+    .update(playlists)
+    .set({ skipNonMusic, updatedAt: new Date().toISOString() })
+    .where(eq(playlists.id, playlistId))
+    .run();
 
-        return readPlaylist(context.database, playlistId, accountId, access);
-      }
-    ),
-    Refusal.PlaylistNotFoundWrite
+  const playlist = readPlaylist(
+    context.database,
+    playlistId,
+    accountId,
+    access
   );
+  const result: ReadPlaylistResult =
+    playlist === null
+      ? {
+          outcome: PlaylistOutcome.NotFound,
+          refusal: Refusal.PlaylistNotFoundWrite
+        }
+      : { outcome: PlaylistOutcome.Ok, playlist };
 
   return announcePlaylistChanged(context, result, playlistId);
 }
@@ -337,29 +341,31 @@ export function updateSortForAccount(
   context: LiveEventContext,
   playlistId: string,
   accountId: string,
-  sort: PlaylistSort
+  sort: PlaylistSort,
+  access: PlaylistAccess
 ): ReadPlaylistResult {
-  const result = toReadPlaylistResult(
-    playlistEntry(
-      context.database,
-      playlistId,
-      accountId,
-      AccessNeed.Write,
-      access => {
-        context.database.db
-          .update(playlists)
-          .set({
-            sort: sort === PlaylistSort.Playlist ? null : sort,
-            updatedAt: new Date().toISOString()
-          })
-          .where(eq(playlists.id, playlistId))
-          .run();
+  context.database.db
+    .update(playlists)
+    .set({
+      sort: sort === PlaylistSort.Playlist ? null : sort,
+      updatedAt: new Date().toISOString()
+    })
+    .where(eq(playlists.id, playlistId))
+    .run();
 
-        return readPlaylist(context.database, playlistId, accountId, access);
-      }
-    ),
-    Refusal.PlaylistNotFoundWrite
+  const playlist = readPlaylist(
+    context.database,
+    playlistId,
+    accountId,
+    access
   );
+  const result: ReadPlaylistResult =
+    playlist === null
+      ? {
+          outcome: PlaylistOutcome.NotFound,
+          refusal: Refusal.PlaylistNotFoundWrite
+        }
+      : { outcome: PlaylistOutcome.Ok, playlist };
 
   return announcePlaylistChanged(context, result, playlistId);
 }
@@ -415,43 +421,27 @@ function removeCoverFile(root: string, coverPath: string): void {
  * goes with it, track media to the weekly prune, audience read before delete. */
 export function deletePlaylistForAccount(
   context: Pick<AppContext, 'database' | 'events' | 'mediaPaths'>,
-  playlistId: string,
-  accountId: string
+  playlistId: string
 ): PlaylistMutationResult {
-  const entry = playlistEntry<PlaylistMutationResult>(
-    context.database,
+  const accountIds = playlistAudience(context.database, playlistId);
+
+  const deleted = context.database.db
+    .delete(playlists)
+    .where(eq(playlists.id, playlistId))
+    .returning({ coverPath: playlists.coverPath })
+    .get();
+
+  if (deleted !== undefined && deleted.coverPath !== null) {
+    removeCoverFile(context.mediaPaths.root, deleted.coverPath);
+  }
+
+  announce(context, {
+    kind: ChangeKind.PlaylistRemoved,
     playlistId,
-    accountId,
-    AccessNeed.Owner,
-    () => {
-      const accountIds = playlistAudience(context.database, playlistId);
+    accountIds
+  });
 
-      const deleted = context.database.db
-        .delete(playlists)
-        .where(eq(playlists.id, playlistId))
-        .returning({ coverPath: playlists.coverPath })
-        .get();
-
-      if (deleted !== undefined && deleted.coverPath !== null) {
-        removeCoverFile(context.mediaPaths.root, deleted.coverPath);
-      }
-
-      announce(context, {
-        kind: ChangeKind.PlaylistRemoved,
-        playlistId,
-        accountIds
-      });
-
-      return { outcome: PlaylistOutcome.Ok };
-    }
-  );
-
-  return entry.outcome === EntryOutcome.Denied
-    ? {
-        outcome: PlaylistOutcome.NotFound,
-        refusal: Refusal.PlaylistNotFoundManage
-      }
-    : entry.value;
+  return { outcome: PlaylistOutcome.Ok };
 }
 
 /* The same not-found answers every denial and every absence, revealing neither
@@ -459,43 +449,27 @@ export function deletePlaylistForAccount(
 export function removeTrackForAccount(
   context: LiveEventContext,
   playlistId: string,
-  trackId: string,
-  accountId: string
+  trackId: string
 ): PlaylistMutationResult {
-  const entry = playlistEntry<PlaylistMutationResult>(
-    context.database,
+  const outcome = removeAssociation(context.database, {
     playlistId,
-    accountId,
-    AccessNeed.Write,
-    () => {
-      const outcome = removeAssociation(context.database, {
-        playlistId,
-        trackId
-      });
+    trackId
+  });
 
-      // Only Absent is not a successful removal.
-      if (outcome === AssociationOutcome.Absent) {
-        return {
-          outcome: PlaylistOutcome.NotFound,
-          refusal: Refusal.PlaylistNotFoundTrack
-        };
-      }
+  // Only Absent is not a successful removal.
+  if (outcome === AssociationOutcome.Absent) {
+    return {
+      outcome: PlaylistOutcome.NotFound,
+      refusal: Refusal.PlaylistNotFoundTrack
+    };
+  }
 
-      announce(context, {
-        kind: ChangeKind.TracksChangedForPlaylists,
-        playlistIds: [playlistId]
-      });
+  announce(context, {
+    kind: ChangeKind.TracksChangedForPlaylists,
+    playlistIds: [playlistId]
+  });
 
-      return { outcome: PlaylistOutcome.Ok };
-    }
-  );
-
-  return entry.outcome === EntryOutcome.Denied
-    ? {
-        outcome: PlaylistOutcome.NotFound,
-        refusal: Refusal.PlaylistNotFoundTrack
-      }
-    : entry.value;
+  return { outcome: PlaylistOutcome.Ok };
 }
 
 export interface ListPlaylistTracksQuery {

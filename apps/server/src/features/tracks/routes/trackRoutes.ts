@@ -1,8 +1,17 @@
 import type { FastifyInstance } from 'fastify';
 
-import { AddTrackInputSchema, endpoints } from '@playliberty/contracts';
+import {
+  AddTrackInputSchema,
+  RoleAction,
+  endpoints
+} from '@playliberty/contracts';
 import { YoutubeSourceKind } from '@playliberty/youtube';
 
+import {
+  RoleEntryOutcome,
+  roleEntry,
+  trackRoleEntry
+} from '../../../shared/access/entry/entry.js';
 import type { AppContext } from '../../../shared/context.js';
 import { exhaust } from '../../../shared/exhaust.js';
 import {
@@ -10,10 +19,15 @@ import {
   sendUnprocessable,
   sendValidationFailed
 } from '../../../shared/problem.js';
-import { Refusal, sendRefusal } from '../../../shared/refusal.js';
+import {
+  Refusal,
+  sendRefusal,
+  sendRoleEntryRefusal
+} from '../../../shared/refusal.js';
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 import { resolveSourceUrl } from '../../../shared/resolveSourceUrl.js';
 
+import { readRequestRole } from '../../accounts/roleGuard.js';
 import { addTrackToPlaylists } from '../addTrackToPlaylists.js';
 import {
   fetchTrackWholeForAccount,
@@ -39,6 +53,16 @@ export function registerTrackRoutes(
   context: AppContext
 ): void {
   registerEndpoint(app, endpoints.addTrack, async (request, reply) => {
+    const entry = await roleEntry(
+      RoleAction.CurateTrack,
+      () => readRequestRole(context, request),
+      () => null
+    );
+
+    if (entry.outcome !== RoleEntryOutcome.Granted) {
+      return sendRoleEntryRefusal(reply, entry, Refusal.TrackNotFound);
+    }
+
     const parsed = parseBody(AddTrackInputSchema, request.body);
 
     if (!parsed.success) {
@@ -138,11 +162,20 @@ export function registerTrackRoutes(
     app,
     endpoints.retryTrack,
     async (request, reply) => {
-      const result = retryTrackForAccount(
-        context,
+      const entry = await trackRoleEntry(
+        context.database,
         request.params.trackId,
-        request.account.id
+        request.account.id,
+        RoleAction.CurateTrack,
+        () => readRequestRole(context, request),
+        () => null
       );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry, Refusal.TrackNotFound);
+      }
+
+      const result = retryTrackForAccount(context, request.params.trackId);
 
       if (result.outcome === RetryTrackOutcome.NotFound) {
         return sendRefusal(reply, result.refusal);
@@ -164,11 +197,20 @@ export function registerTrackRoutes(
     app,
     endpoints.fetchTrackWhole,
     async (request, reply) => {
-      const result = fetchTrackWholeForAccount(
-        context,
+      const entry = await trackRoleEntry(
+        context.database,
         request.params.trackId,
-        request.account.id
+        request.account.id,
+        RoleAction.CurateTrack,
+        () => readRequestRole(context, request),
+        () => null
       );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry, Refusal.TrackNotFound);
+      }
+
+      const result = fetchTrackWholeForAccount(context, request.params.trackId);
 
       if (result.outcome === FetchWholeOutcome.NotFound) {
         return sendRefusal(reply, result.refusal);

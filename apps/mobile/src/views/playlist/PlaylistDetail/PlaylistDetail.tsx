@@ -29,6 +29,7 @@ import {
   useAccountDirectory,
   useAddTrack,
   useCancelSyncPlaylist,
+  useCurrentAccount,
   useDeletePlaylist,
   useFetchTrackWhole,
   useLatestSyncRun,
@@ -49,7 +50,8 @@ import {
   AddTrackOutcome,
   PlaylistSort,
   PlaylistSyncStatus,
-  SyncRunStatus
+  SyncRunStatus,
+  UserRole
 } from '@playliberty/contracts';
 import {
   cannotPlayNotice,
@@ -62,7 +64,10 @@ import {
   type PlaylistActionKey,
   type TrackActionKey,
   UNDO_WINDOW_MS,
+  canSyncPlaylist,
   canWritePlaylist,
+  lockedPlaylistActionsFor,
+  lockedTrackActionsFor,
   playlistActionsFor,
   trackActionsFor
 } from '@playliberty/library';
@@ -103,7 +108,9 @@ import {
   startAtTrack
 } from '../../../player/startPlayback/startPlayback';
 import CoverSheet from '../../library/CoverSheet/CoverSheet';
-import PlaylistActionsSheet from '../../library/PlaylistActionsSheet';
+import PlaylistActionsSheet, {
+  type PlaylistActionRow
+} from '../../library/PlaylistActionsSheet';
 import RenameSheet from '../../library/RenameSheet/RenameSheet';
 import ShareSheet from '../../library/ShareSheet/ShareSheet';
 import { holdLeftPlaylistNotice } from '../../track/leftPlaylistNotice';
@@ -120,7 +127,9 @@ import PlaylistIdentity, {
 } from '../PlaylistIdentity/PlaylistIdentity';
 import PlaylistNotFound from '../PlaylistNotFound';
 import SyncBand from '../SyncBand/SyncBand';
-import TrackActionsSheet from '../TrackActionsSheet/TrackActionsSheet';
+import TrackActionsSheet, {
+  type TrackActionRow
+} from '../TrackActionsSheet/TrackActionsSheet';
 import TrackListSkeleton from '../TrackListSkeleton';
 import TrackRow from '../TrackRow/TrackRow';
 import { claimsPull, commitsPull } from './pullDismiss/pullDismiss';
@@ -173,6 +182,7 @@ export default function PlaylistDetail({
   const headerEdge = useRef(0);
   const playlist = usePlaylist(playlistId);
   const playlists = usePlaylists();
+  const me = useCurrentAccount();
   const [filter, setFilter] = useState<TrackFilterState | null>(null);
   const currentId = usePlayerStore(state => state.currentId);
   const isPlaying = usePlayerStore(state => state.isPlaying);
@@ -752,6 +762,10 @@ export default function PlaylistDetail({
   }
 
   const data = playlist.data;
+  const role = me.data?.role ?? UserRole.Demo;
+  const memberCanWrite = canWritePlaylist(data, UserRole.Member);
+  const canWrite = canWritePlaylist(data, role);
+  const canSync = canSyncPlaylist(data, role);
   const ownerName = ownerNameFrom(directory.data ?? [], data.ownerAccountId);
   const syncing =
     latestRun.data?.status === SyncRunStatus.Running &&
@@ -763,24 +777,53 @@ export default function PlaylistDetail({
     actionTargetId === null
       ? null
       : (tracks.items.find(entry => entry.track.id === actionTargetId) ?? null);
-  const actions =
+  const allowedTrackActions =
     actionTarget === null
       ? []
       : trackActionsFor(
           actionTarget.track,
-          canWritePlaylist(data),
+          memberCanWrite,
           data.skipNonMusic,
-          busyTrackId === actionTarget.track.id
+          busyTrackId === actionTarget.track.id,
+          role
         );
+  const lockedTrackActions =
+    actionTarget === null
+      ? []
+      : lockedTrackActionsFor(
+          actionTarget.track,
+          memberCanWrite,
+          data.skipNonMusic,
+          false,
+          role
+        );
+  const actions: readonly TrackActionRow[] = [
+    ...allowedTrackActions,
+    ...lockedTrackActions.map(action => ({ ...action, disabled: true }))
+  ];
+  const trackLockedReason =
+    lockedTrackActions.length === 0 ? null : t('demo.trackReason');
 
   const problemMessage = (error: Error, fallback: string): string =>
     problemDetail(t, error instanceof ApiError ? error.problem : null) ??
     fallback;
 
   /* The state line's cell is the detail's sync; the menu does not repeat it. */
-  const headerActions = playlistActionsFor(data, { includePin: false }).filter(
-    action => action.key !== 'sync'
+  const allowedHeaderActions = playlistActionsFor(data, {
+    includePin: false,
+    role
+  }).filter(action => action.key !== 'sync');
+  const lockedHeaderActions = lockedPlaylistActionsFor(
+    data,
+    { includePin: false },
+    role
   );
+  const headerActions: readonly PlaylistActionRow[] = [
+    ...allowedHeaderActions,
+    ...lockedHeaderActions.map(action => ({ ...action, disabled: true }))
+  ];
+  const headerLockedReason =
+    lockedHeaderActions.length === 0 ? null : t('demo.manageReason');
 
   const chooseSort = (value: PlaylistSort): void => {
     sort.mutate(value, {
@@ -807,7 +850,7 @@ export default function PlaylistDetail({
       ? []
       : playlists.data.items
           .slice(0, playlists.data.limit)
-          .filter(canWritePlaylist);
+          .filter(item => canWritePlaylist(item, role));
   const addTruncated =
     playlists.data !== undefined && playlists.data.total > playlists.data.limit;
   const addProblem = addTrack.isError
@@ -820,7 +863,7 @@ export default function PlaylistDetail({
   const pageInset = tokenLength('space-4');
   const dialOffset = playerOffset + pageInset;
   const floatingOffset =
-    (canWritePlaylist(data) ? actionDialSize + tokenLength('space-3') : 0) +
+    (memberCanWrite || canSync ? actionDialSize + tokenLength('space-3') : 0) +
     dialOffset;
 
   const openAdd = (): void => {
@@ -902,7 +945,7 @@ export default function PlaylistDetail({
         counts={bandCounts}
         remoteRemoved={tracks.remoteRemoved ?? 0}
         now={now}
-        canWrite={canWritePlaylist(data)}
+        canWrite={canWrite}
         syncing={syncInFlight}
         onSync={() => {
           sync.mutate(data.id);
@@ -912,8 +955,7 @@ export default function PlaylistDetail({
           retryFailed.mutate();
         }}
         onCancel={
-          canWritePlaylist(data) &&
-          latestRun.data?.status === SyncRunStatus.Running
+          canSync && latestRun.data?.status === SyncRunStatus.Running
             ? cancelRunningSync
             : undefined
         }
@@ -1120,7 +1162,7 @@ export default function PlaylistDetail({
       testID="detail-skip"
       label={t('skipSetting.label')}
       checked={data.skipNonMusic}
-      disabled={!canWritePlaylist(data) || skipSetting.isPending}
+      disabled={!canWrite || skipSetting.isPending}
       onChange={chooseSkip}
     />
   );
@@ -1134,7 +1176,8 @@ export default function PlaylistDetail({
     starting,
     shuffled: listShuffled,
     playing: isQueue && currentId !== null && isPlaying,
-    onSync: canWritePlaylist(data) ? syncFromDial : undefined,
+    onSync: canSync ? syncFromDial : undefined,
+    role,
     onPlay: queueEmpty
       ? undefined
       : () => {
@@ -1195,7 +1238,7 @@ export default function PlaylistDetail({
             {showControls ? (
               <PlaylistControls
                 sort={data.sort}
-                canEdit={canWritePlaylist(data)}
+                canEdit={canWrite}
                 shuffled={listShuffled}
                 saving={sort.isPending}
                 counts={tracks.counts}
@@ -1220,7 +1263,7 @@ export default function PlaylistDetail({
               data.lastSyncedAt === null ? (
                 <PlaylistEmpty
                   onSync={
-                    canWritePlaylist(data)
+                    canSync
                       ? () => {
                           sync.mutate(data.id);
                         }
@@ -1318,7 +1361,7 @@ export default function PlaylistDetail({
           }, 50);
         }}
       />
-      {canWritePlaylist(data) ? (
+      {memberCanWrite || canSync ? (
         <ActionDial
           label={t('detail.fabActions')}
           testID="detail-fab"
@@ -1328,6 +1371,8 @@ export default function PlaylistDetail({
               testID: 'detail-add-track',
               label: t('detail.addTrack'),
               icon: 'add',
+              detail: canWrite ? undefined : t('demo.addReason'),
+              disabled: !canWrite,
               onPress: openAdd
             },
             {
@@ -1362,6 +1407,7 @@ export default function PlaylistDetail({
       <TrackActionsSheet
         trackTitle={actionTarget?.track.title ?? null}
         actions={actions}
+        lockedReason={trackLockedReason}
         onSelect={chooseTrackAction}
         onClose={() => setActionTargetId(null)}
         onExited={() => deferred.startAll()}
@@ -1370,6 +1416,7 @@ export default function PlaylistDetail({
         playlistName={headerOpen ? data.name : null}
         actions={headerActions}
         problem={headerProblem}
+        lockedReason={headerLockedReason}
         summary={band}
         extra={skipControl}
         onSelect={chooseHeaderAction}

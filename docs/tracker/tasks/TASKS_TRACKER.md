@@ -100,7 +100,8 @@ Feature-scoped ticket sets live in a folder named for their spec or their audit:
 - [`32-release-the-android-app/TICKETS.md`](32-release-the-android-app/TICKETS.md).
 - [`33-refresh-mobile-access/TICKETS.md`](33-refresh-mobile-access/TICKETS.md).
 - [`34-cancel-a-sync/TICKETS.md`](34-cancel-a-sync/TICKETS.md).
-- [`35-client-crash-reports/TICKETS.md`](35-client-crash-reports/TICKETS.md).
+- [`35-fetch-roles-from-pangolin/TICKETS.md`](35-fetch-roles-from-pangolin/TICKETS.md).
+- [`36-client-crash-reports/TICKETS.md`](36-client-crash-reports/TICKETS.md).
 - [`mobile-ui-audit-1/TICKETS.md`](mobile-ui-audit-1/TICKETS.md): the mobile UI audit's 19 tickets, from issue
   [`105`](../issues/105-the-mobile-apps-ui-misses-its-contract.md).
 - [`mobile-ui-audit-2/TICKETS.md`](mobile-ui-audit-2/TICKETS.md): the second mobile UI audit's 12 tickets, from issue
@@ -124,9 +125,10 @@ Feature-scoped ticket sets live in a folder named for their spec or their audit:
 
 ## Conventions
 
-- One file per ticket, named `NN-slug.md`, numbered in creation order.
+- One file per ticket, named `NN-slug.md`. A top-level ticket is numbered in creation order; a feature set numbers from `01` in dependency order, blockers first; an audit or review set numbers by severity.
 - The table above links every ticket reference to its file, so a reader lands on the ticket from any row.
-- Each ticket declares its blocking edges: which tickets must land before it can start. A ticket with no edges can start immediately.
+- Each ticket declares its blocking edges: which tickets must land before it can start. A ticket with no edges can start immediately; the frontier is every ticket whose blockers are resolved.
 - Each ticket is a tracer bullet: it reaches a working end state on its own, however thin, rather than being a layer of a larger change.
 - A ticket ends with its verification while it is open: the command or check that proves it is done. A resolved ticket records its outcome and a pointer instead.
+- A ticket the product no longer needs is marked **superseded** rather than deleted, so the decision it recorded stays readable.
 - Resolve a ticket by recording the outcome in the ticket, then updating its row here. Do not delete it.

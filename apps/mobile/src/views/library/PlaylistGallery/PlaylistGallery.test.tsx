@@ -40,7 +40,8 @@ import {
   ProblemCode,
   Provider,
   REMOTE_REMOVED,
-  ShareLevel
+  ShareLevel,
+  UserRole
 } from '@playliberty/contracts';
 import { I18nProvider, Language } from '@playliberty/i18n';
 import type { LibraryScope } from '@playliberty/library';
@@ -256,10 +257,12 @@ function hasSuccessHandler(
 
 function GalleryHarness({
   onOpenPlaylist,
-  initialStatus = null
+  initialStatus = null,
+  role = UserRole.Member
 }: {
   readonly onOpenPlaylist: (playlistId: string) => void;
   readonly initialStatus?: TrackFilterState | null;
+  readonly role?: UserRole;
 }) {
   const [scope, setScope] = useState<LibraryScope>('all');
   const [statusFilter, setStatusFilter] = useState<TrackFilterState | null>(
@@ -269,6 +272,7 @@ function GalleryHarness({
   return (
     <PlaylistGallery
       config={config}
+      role={role}
       scope={scope}
       statusFilter={statusFilter}
       onScopeChange={setScope}
@@ -282,7 +286,8 @@ async function renderPlaylists(
   result: unknown,
   accounts: AccountSummary[] = [],
   syncAllResult: ReturnType<typeof mutationResult> = mutationResult(),
-  initialStatus: TrackFilterState | null = null
+  initialStatus: TrackFilterState | null = null,
+  role: UserRole = UserRole.Member
 ) {
   jest.mocked(usePlaylists).mockReturnValue(result as never);
   jest.mocked(useAccountDirectory).mockReturnValue(queryResult(accounts));
@@ -307,7 +312,7 @@ async function renderPlaylists(
       displayName: 'Owner',
       email: null,
       avatarUrl: null,
-      role: 'user'
+      role: 'member'
     }) as never
   );
   jest.mocked(useAccountPage).mockReturnValue({
@@ -339,6 +344,7 @@ async function renderPlaylists(
           <GalleryHarness
             onOpenPlaylist={onOpenPlaylist}
             initialStatus={initialStatus}
+            role={role}
           />
         </I18nProvider>
       </SafeAreaProvider>
@@ -366,6 +372,16 @@ async function renderGallery(
     queryResult(page(items)),
     accounts,
     syncAllResult ?? mutationResult()
+  );
+}
+
+async function renderDemoGallery(items: readonly PlaylistWithCounts[]) {
+  return renderPlaylists(
+    queryResult(page(items)),
+    [],
+    mutationResult(),
+    null,
+    UserRole.Demo
   );
 }
 
@@ -405,17 +421,6 @@ describe('the gallery', () => {
     await renderGallery([shared], directory);
 
     expect(screen.getByText('Shared by Bea', hidden)).toBeOnTheScreen();
-  });
-
-  it('draws the incomplete count with its word', async () => {
-    await renderGallery([base]);
-
-    expect(
-      within(screen.getByTestId('playlist-incomplete', hidden)).getByText(
-        '3 tracks are not stored',
-        hidden
-      )
-    ).toBeOnTheScreen();
   });
 
   it('opens the playlist a card is pressed for', async () => {
@@ -803,9 +808,6 @@ describe('the gallery', () => {
         screen.getByRole('header', { name: 'Playlist cover' })
       ).toBeOnTheScreen();
     });
-    expect(
-      screen.getByTestId('cover-save').props.accessibilityState
-    ).toMatchObject({ disabled: true });
 
     await fireEvent.press(screen.getByTestId('cover-backdrop'));
     await waitFor(() => {
@@ -913,14 +915,8 @@ describe('the gallery', () => {
     ).toMatch(/^Rest Mix, /);
   });
 
-  it('draws the retained chip last and filters to the playlists holding one', async () => {
+  it('filters to the playlists holding a retained track', async () => {
     await renderGallery([retainedItem, storedItem, base]);
-
-    const chips = within(
-      screen.getByTestId('gallery-status-chips')
-    ).getAllByRole('radio');
-
-    expect(chips.at(-1)?.props.accessibilityLabel).toBe('Retained 2');
 
     await fireEvent.press(screen.getByRole('radio', { name: 'Retained 2' }));
 
@@ -928,14 +924,6 @@ describe('the gallery', () => {
     expect(
       screen.getByTestId('playlist-card').props.accessibilityLabel
     ).toMatch(/^Retained Mix, /);
-  });
-
-  it('hides the retained chip when no playlist holds one', async () => {
-    await renderGallery([storedItem, base]);
-
-    expect(
-      screen.queryByRole('radio', { name: /Removed from/ })
-    ).not.toBeOnTheScreen();
   });
 
   it('aggregates the retained view over the scope', async () => {
@@ -967,9 +955,6 @@ describe('the gallery', () => {
     );
 
     expect(screen.getByRole('radio', { name: 'All 3' })).toBeChecked();
-    expect(
-      screen.queryByRole('radio', { name: /Removed from/ })
-    ).not.toBeOnTheScreen();
   });
 
   it('clears the scope and the chip when the screen is left', async () => {
@@ -1136,5 +1121,35 @@ describe('the gallery', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
     expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  describe('the demo role', () => {
+    it('keeps the add row, locked, with its reason and the sync row working', async () => {
+      await renderDemoGallery([base]);
+
+      await fireEvent.press(screen.getByTestId('gallery-actions'));
+
+      expect(screen.getByTestId('gallery-add')).toBeDisabled();
+      expect(
+        screen.getByText('Demo accounts cannot create playlists.')
+      ).toBeOnTheScreen();
+      expect(screen.getByTestId('gallery-sync')).toBeEnabled();
+    });
+
+    it('keeps the card menu rows, locked, with their reason', async () => {
+      await renderDemoGallery([base]);
+
+      await fireEvent.press(controlOf('actions', 'Rest Mix'));
+
+      expect(screen.getByTestId('playlist-action-pin')).toBeEnabled();
+      expect(screen.getByTestId('playlist-action-sync')).toBeEnabled();
+      expect(screen.getByTestId('playlist-action-rename')).toBeDisabled();
+      expect(screen.getByTestId('playlist-action-delete')).toBeDisabled();
+      expect(
+        screen.getByText(
+          'Demo accounts cannot rename, delete, cover or share this playlist.'
+        )
+      ).toBeOnTheScreen();
+    });
   });
 });

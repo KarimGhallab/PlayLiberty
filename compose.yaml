@@ -5,13 +5,18 @@ services:
       dockerfile: apps/server/Containerfile
     image: localhost/playliberty-server:dev
     environment:
+      NODE_ENV: development
+      DEV_USER_ROLE: ${DEV_USER_ROLE:-admin}
       LOG_LEVEL: debug
-      ADMIN_PANGOLIN_USER_IDS: ${ADMIN_PANGOLIN_USER_IDS:-}
       HOST: 0.0.0.0
       ALLOW_NON_LOOPBACK_BIND: 'true'
-      # The server image runs NODE_ENV=production, so the assertion is required.
       # The web service below sends the same value. Development only.
       EDGE_ASSERTION: dev-edge
+      PANGOLIN_API_URL: ${PANGOLIN_API_URL:-}
+      PANGOLIN_API_KEY: ${PANGOLIN_API_KEY:-}
+      PANGOLIN_ORG_ID: ${PANGOLIN_ORG_ID:-}
+      PANGOLIN_RESOURCE_ID: ${PANGOLIN_RESOURCE_ID:-}
+      MOBILE_REDIRECT_URIS: ${MOBILE_REDIRECT_URIS:-}
     # Development only: a published loopback port. Production publishes none.
     ports:
       - '127.0.0.1:8080:8080'

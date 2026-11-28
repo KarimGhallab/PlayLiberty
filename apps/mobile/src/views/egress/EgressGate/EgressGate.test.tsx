@@ -147,7 +147,7 @@ describe('the egress gate', () => {
 
   it('answers not-found to a normal account without reading the pool', async () => {
     useCurrentAccountMock.mockReturnValue(
-      accountResult({ ...admin, role: UserRole.User })
+      accountResult({ ...admin, role: UserRole.Member })
     );
 
     await renderGate();

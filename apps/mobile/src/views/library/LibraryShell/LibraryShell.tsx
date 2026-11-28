@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { ApiError, useCurrentAccount } from '@playliberty/api-client';
-import { UserRole } from '@playliberty/contracts';
+import { RoleAction, roleAllows } from '@playliberty/contracts';
 import { problemDetail, useI18n } from '@playliberty/i18n';
 
 import { useCoveredScreen } from '../../../shared/a11y/useCoveredScreen';
@@ -73,7 +73,11 @@ export default function LibraryShell() {
       <LibraryScreen
         account={account ?? null}
         config={config}
-        isAdmin={account?.role === UserRole.Admin}
+        isAdmin={
+          account !== null &&
+          account !== undefined &&
+          roleAllows(account.role, RoleAction.ManageEgress)
+        }
         onOpenAccount={() => setAccountOpen(true)}
         onOpenEgress={() => {
           router.push('/egress');

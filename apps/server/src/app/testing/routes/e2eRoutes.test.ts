@@ -21,6 +21,7 @@ describe('the e2e routes', () => {
       url: '/api/v1/__e2e__/reset',
       headers: {
         'remote-user': account.pangolinUserId,
+        'remote-user-id': account.pangolinUserId,
         'x-playliberty-client': 'test'
       }
     });
@@ -41,6 +42,7 @@ describe('the e2e routes', () => {
       url: '/api/v1/__e2e__/reset',
       headers: {
         'remote-user': account.pangolinUserId,
+        'remote-user-id': account.pangolinUserId,
         'x-playliberty-edge': 'the-edge-secret',
         'x-playliberty-client': 'test'
       }

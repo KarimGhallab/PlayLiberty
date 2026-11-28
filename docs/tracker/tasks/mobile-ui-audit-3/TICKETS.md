@@ -1,8 +1,6 @@
 # mobile-ui-audit-3
 
-Tickets for [issue 107](../../issues/107-five-gaps-remain-in-the-mobile-ui.md), the third mobile UI audit.
-One file per ticket, numbered by severity, each declaring its blocking edges. Every ticket is an issue ticket: it
-repairs what already ships.
+Tickets for [issue 107](../../issues/107-five-gaps-remain-in-the-mobile-ui.md), the third mobile UI audit. Every ticket is an issue ticket: it repairs what already ships.
 
 | Ticket                                                                                                                                | Status   | Blocked by | Blocks |
 | ------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------- | ------ |
@@ -14,6 +12,4 @@ repairs what already ships.
 
 ## Conventions
 
-- One file per ticket, numbered by severity; every ticket can start immediately.
-- A ticket with no blockers can start immediately.
-- Resolve a ticket by recording the outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). Tickets are numbered by severity.

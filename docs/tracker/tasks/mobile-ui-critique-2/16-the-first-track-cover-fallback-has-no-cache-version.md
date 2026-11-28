@@ -19,6 +19,3 @@ covered.
 
 `PlaylistCard.test.tsx` pins the fallback URL with its version and a second first track; the web `PlaylistHeader` and
 `CoverDialog` tests moved to the versioned URL.
-
-The root build, lint and unit run follows in the batch for this
-session.

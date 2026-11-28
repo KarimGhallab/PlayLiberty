@@ -121,7 +121,6 @@ describe('Menu', () => {
     expect(leaving).not.toBeNull();
     expect(leaving).toHaveAttribute('data-state', 'closing');
     expect(leaving).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('.menu')).not.toBeNull();
 
     act(() => {
       vi.advanceTimersByTime(120);

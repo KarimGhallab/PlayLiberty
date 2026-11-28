@@ -1,8 +1,6 @@
 # 12: Sort and filter the track list
 
-Tickets for [`12-sort-and-filter-the-track-list`](../../specs/12-sort-and-filter-the-track-list.md). One file
-per ticket, numbered in dependency order, each declaring its blocking edges. The server tickets are verifiable
-through the API; the web tickets through the screen and its tests. One set, `01` to `06`, with the journey last.
+Tickets for [`12-sort-and-filter-the-track-list`](../../specs/12-sort-and-filter-the-track-list.md). The server tickets are verifiable through the API; the web tickets through the screen and its tests. One set, `01` to `06`, with the journey last.
 
 | Ticket                                                                                  | Status   | Blocked by                                                                            | Blocks                                                                                |
 | --------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -15,8 +13,4 @@ through the API; the web tickets through the screen and its tests. One set, `01`
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- The server tickets are tracer bullets through the contract, the database, the service and its tests. The web
-  tickets are tracer bullets through the screen, its read, its store and its tests.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). The server tickets are tracer bullets through the contract, the database, the service and its tests; the web tickets through the screen, its read, its store and its tests.

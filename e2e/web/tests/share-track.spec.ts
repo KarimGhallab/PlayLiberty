@@ -24,6 +24,7 @@ const PARTNER = {
 };
 const PARTNER_HEADERS = {
   'Remote-User': PARTNER.id,
+  'Remote-User-Id': PARTNER.id,
   'Remote-Name': PARTNER.name,
   'Remote-Email': PARTNER.email
 };
@@ -98,7 +99,7 @@ async function trackIdOf(
   videoId: string
 ): Promise<string> {
   const response = await request.get(`/api/v1/playlists/${playlistId}/tracks`, {
-    headers: { 'Remote-User': 'dev-user' }
+    headers: { 'Remote-User': 'dev-user', 'Remote-User-Id': 'dev-user' }
   });
   expect(response.ok()).toBe(true);
   const body = (await response.json()) as {

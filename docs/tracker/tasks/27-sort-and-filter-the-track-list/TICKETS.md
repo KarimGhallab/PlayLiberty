@@ -1,7 +1,6 @@
 # 27: Sort and filter the track list on mobile
 
-Tickets for [`27-sort-and-filter-the-track-list`](../../specs/27-sort-and-filter-the-track-list.md). One file per
-ticket, numbered in dependency order, each declaring its blocking edges.
+Tickets for [`27-sort-and-filter-the-track-list`](../../specs/27-sort-and-filter-the-track-list.md).
 
 Spec [`22`](../../specs/22-read-a-playlist.md) already landed the detail's sort sheet with its three radios and
 refusal notice, the six chips with whole-playlist counts, the filter as the read's state parameter, the
@@ -20,7 +19,4 @@ band they were cut against.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the screen and the behaviour it adds, demoable on its own.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the screen and the behaviour it adds.

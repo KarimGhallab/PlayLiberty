@@ -44,7 +44,17 @@ export const CLEAN_INSTANCE: CleanInstance = {
       displayName: 'CI Partner',
       email: 'ci-partner@playliberty.test',
       avatarUrl: null,
-      role: UserRole.User,
+      role: UserRole.Member,
+      createdAt: AT,
+      updatedAt: AT
+    },
+    {
+      id: 'f0000000-0000-4000-8000-000000000003',
+      pangolinUserId: 'ci-demo',
+      displayName: 'CI Demo',
+      email: 'ci-demo@playliberty.test',
+      avatarUrl: null,
+      role: UserRole.Demo,
       createdAt: AT,
       updatedAt: AT
     }

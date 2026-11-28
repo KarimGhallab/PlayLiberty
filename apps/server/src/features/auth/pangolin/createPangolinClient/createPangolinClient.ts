@@ -11,5 +11,7 @@ export function createPangolinClient(config: Config): IPangolinClient | null {
     return new PangolinClient(config.pangolin);
   }
 
-  return config.runtime === 'development' ? new LocalPangolinClient() : null;
+  return config.runtime === 'development'
+    ? new LocalPangolinClient(config.devUserRole)
+    : null;
 }

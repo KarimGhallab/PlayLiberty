@@ -28,13 +28,9 @@ playback, the notification and the lock screen are spec `24`'s.
 
 - **One player over one queue, in the app, never on the server.** No route accepts a position, a play or a skip, and
   the app sends none. `expo-audio` is the player and Zustand holds the queue.
-- **The queue holds track ids, not stream addresses.** An address is derived at the moment the track is reached, so a
-  revoked share, a re-granted share and a changed edge all take effect on the next track.
 - **The queue is one playlist at a time, built from the track that was pressed.** Playing another playlist replaces
   it. A bare track's queue holds one track and no playlist context. `Decided here:` a queue that accumulated across
   playlists would need an interface to explain it, and the product has none.
-- **The order the queue was built with is re-applied over every refetch.** A known track keeps its place, a new one
-  is appended, and one the read no longer returns is dropped.
 - **The bar is an overlay above the bottom inset, and it is absent at rest.** It carries the artwork, the title, the
   playlist name (absent for a bare track), previous, play-pause, next, the seek bar, the elapsed and duration, and
   the queue control. Every screen that scrolls pays its height as bottom padding. `Decided here:` the web's bar rule,
@@ -55,21 +51,18 @@ playback, the notification and the lock screen are spec `24`'s.
   a chord to a device without a keyboard.
 - **The OS media controls are spec `24`'s, and they read the same state as the bar.** There is no second copy of the
   current track, the position or the play state.
-- **A track is playable when its stored file exists, and the server says so.** The app does not probe and does not
-  guess from a duration; the play layer is present exactly when the status says there is something to play.
 - **A queue entry whose file has gone is dropped when it is reached, and playback continues.** A track that fails to
   load mid-stream behaves the same way. `Decided here:` a queue that stops on an error is a session over, and the
   listener cannot say which track did it.
 - **A refusal is handled by kind.** A `404` drops the track and advances; a `401` is the shell's signed-out state and
   is never drawn as a broken track.
-- **Nothing is prefetched, and one track plays at a time.** No overlap, no crossfade, no gapless join.
 - **Audio focus is the app's.** A call, another app's audio or an unplugged headset pauses; playback resumes only if
   the app was playing when focus was lost. `Decided here:` the platform's focus contract, kept rather than fought,
   because the alternative is talking over a call.
 - **The queue is memory-only.** A relaunch starts with no player. This is spec `19`'s divergence from the web's
   `sessionStorage` record and is not re-decided here.
-- **Inherited decisions are referenced, not restated:** the queue's build and merge rules, the playable rule, the
-  seek's range request, the no-prefetch rule and the one-track rule are
+- **Inherited decisions are referenced, not restated:** the queue's build, merge and address rules, the playable
+  rule, the seek's range request, the no-prefetch rule and the one-track rule are
   [`07-play-stored-audio`](07-play-stored-audio.md)'s; the shuffle's order is
   [`24-shuffle-starts-playback`](../tasks/24-shuffle-starts-playback-and-the-list-mirrors-the-queue.md)'s; the saved
   sort's order is [`12-sort-and-filter-the-track-list`](12-sort-and-filter-the-track-list.md)'s; the bare-track

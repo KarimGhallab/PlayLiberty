@@ -1,7 +1,6 @@
 # removed-source-view
 
-Tickets for [issue 109](../../issues/109-the-filter-cannot-show-the-tracks-a-removal-left-behind.md), the retained view
-in the track filter. One file per ticket, numbered by layer, each declaring its blocking edges.
+Tickets for [issue 109](../../issues/109-the-filter-cannot-show-the-tracks-a-removal-left-behind.md), the retained view in the track filter. Tickets are numbered by layer.
 
 | Ticket                                                                                        | Status   | Blocked by | Blocks |
 | --------------------------------------------------------------------------------------------- | -------- | ---------- | ------ |
@@ -11,8 +10,7 @@ in the track filter. One file per ticket, numbered by layer, each declaring its 
 
 ## Conventions
 
-- `01` owns everything both clients share: the token, the copy, the design record sentence, the contract and the
-  server. `02` and `03` are independent once it lands.
-- The decision behind every choice is recorded on the issue, with the rejected alternatives, so a later reader does not
-  have to rediscover why the tone is plum or why the chip sits last.
-- Resolve a ticket by recording the outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions).
+
+- `01` owns everything both clients share: the token, the copy, the design record sentence, the contract and the server. `02` and `03` are independent once it lands.
+- The decision behind every choice is recorded on the issue, with the rejected alternatives, so a later reader does not have to rediscover why the tone is plum or why the chip sits last.

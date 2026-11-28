@@ -82,6 +82,7 @@ const WRITER: Person = {
 function personHeaders(person: Person): Record<string, string> {
   return {
     'Remote-User': person.id,
+    'Remote-User-Id': person.id,
     'Remote-Name': person.name,
     'Remote-Email': person.email,
     'X-PlayLiberty-Client': 'web'

@@ -33,6 +33,8 @@ export interface PlaylistTileHeaderProps {
   shuffled?: boolean;
   /* The overflow's items, already gated by access. Empty for a reader. */
   menu: readonly PlaylistAction[];
+  /* The reason the menu's locked rows cannot run, or null. */
+  menuNote?: string | null;
   onOpen: () => void;
   /* Whether this item's start control is waiting on its queue read. */
   playbackStarting?: boolean;
@@ -52,6 +54,7 @@ export default function PlaylistTileHeader({
   onShuffle,
   shuffled = false,
   menu,
+  menuNote = null,
   onOpen,
   playbackStarting = false,
   startingControl = 'play'
@@ -79,6 +82,7 @@ export default function PlaylistTileHeader({
     playbackStarting,
     startingControl,
     menu,
+    menuNote,
     showSyncTime: true
   });
 

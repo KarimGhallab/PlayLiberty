@@ -19,6 +19,7 @@ import {
   seedPlaylist,
   seedStoredTrack
 } from '../../../app/testing/fixtures.js';
+import { TestPangolinClient } from '../../../app/testing/testPangolin.js';
 
 import type { DatabaseHandle } from '../../../platform/database/client.js';
 import { shares } from '../../../platform/database/schema.js';
@@ -51,6 +52,7 @@ function get(url: string, account: SeededAccount) {
     url,
     headers: {
       'remote-user': account.pangolinUserId,
+      'remote-user-id': account.pangolinUserId,
       'remote-name': account.displayName
     }
   });
@@ -70,6 +72,7 @@ function post(
     url,
     headers: {
       'remote-user': account.pangolinUserId,
+      'remote-user-id': account.pangolinUserId,
       'remote-name': account.displayName,
       'x-playliberty-client': 'test'
     },
@@ -99,6 +102,7 @@ function revoke(
 
   const headers: Record<string, string> = {
     'remote-user': account.pangolinUserId,
+    'remote-user-id': account.pangolinUserId,
     'remote-name': account.displayName
   };
 
@@ -375,5 +379,27 @@ describe('DELETE /playlists/:id/shares/:accountId', () => {
     }
 
     expect(countShares(playlistId)).toBe(2);
+  });
+});
+
+describe('the demo role ceiling', () => {
+  it('refuses granting and revoking a share without changing the playlist', async () => {
+    context = await createTestContext(
+      {},
+      { pangolin: new TestPangolinClient({ 'demo-user': UserRole.Demo }) }
+    );
+    const demo = seedAccount(database(), {
+      displayName: 'Demo',
+      pangolinUserId: 'demo-user'
+    });
+    const target = seedAccount(database(), { displayName: 'Bea' });
+    const playlistId = seedPlaylist(database(), demo.accountId).playlistId;
+
+    const granted = await grant(playlistId, demo, target.accountId, 'read');
+    const revoked = await revoke(playlistId, demo, target.accountId);
+
+    expect(granted.statusCode).toBe(403);
+    expect(revoked.statusCode).toBe(403);
+    expect(countShares(playlistId)).toBe(0);
   });
 });

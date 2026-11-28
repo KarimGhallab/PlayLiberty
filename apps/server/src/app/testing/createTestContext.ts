@@ -20,6 +20,7 @@ import {
   ensureMediaDirectories
 } from '../../platform/media/mediaPaths.js';
 import { buildApp } from '../buildApp.js';
+import { TestPangolinClient } from './testPangolin.js';
 
 export interface TestContext {
   app: FastifyInstance;
@@ -46,8 +47,9 @@ export interface TestContextOptions {
   /* A logger to read the audit lines; absent, the app builds one, silenced by
    * config. */
   loggerInstance?: FastifyServerOptions['loggerInstance'];
-  /* The token issuer: a test passes a fake so no Pangolin instance is needed. */
-  pangolin?: IPangolinClient;
+  /* The token issuer and role source: a test passes a fake, or null to model an
+   * instance with no Integration API. */
+  pangolin?: IPangolinClient | null;
   /* The credential clock: a test moves it to reach expiry, the rate limit's
    * window and the lifetimes without waiting. */
   now?: () => number;
@@ -64,6 +66,10 @@ export async function createTestContext(
     LOG_LEVEL: 'silent',
     MEDIA_ROOT: join(directory, 'media'),
     DATABASE_PATH: join(directory, 'playliberty.db'),
+    PANGOLIN_API_URL: 'https://pangolin.test/v1',
+    PANGOLIN_API_KEY: 'test-key',
+    PANGOLIN_ORG_ID: '1',
+    PANGOLIN_RESOURCE_ID: '1',
     ...env
   });
   const database = createDatabase(config.databasePath);
@@ -85,7 +91,10 @@ export async function createTestContext(
       startBackgroundJobs: options.startBackgroundJobs ?? false,
       sseHeartbeatMs: options.sseHeartbeatMs,
       loggerInstance: options.loggerInstance,
-      pangolin: options.pangolin,
+      pangolin:
+        options.pangolin === undefined
+          ? new TestPangolinClient()
+          : options.pangolin,
       now: options.now,
       events
     });

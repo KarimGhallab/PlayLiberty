@@ -13,11 +13,17 @@ import {
 
 export interface EmptyGalleryProps {
   readonly onAdd: () => void;
+  readonly disabled?: boolean;
+  readonly reason?: string | null;
 }
 
 /* A different body from the playlist's empty state: that one syncs a playlist
  * that exists, this one has nothing to sync. */
-export default function EmptyGallery({ onAdd }: EmptyGalleryProps) {
+export default function EmptyGallery({
+  onAdd,
+  disabled = false,
+  reason = null
+}: EmptyGalleryProps) {
   const { t } = useI18n();
   const scale = useTextScale();
 
@@ -36,13 +42,20 @@ export default function EmptyGallery({ onAdd }: EmptyGalleryProps) {
       <Pressable
         testID="empty-add"
         accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         style={({ pressed }) => [
           styles.action,
+          disabled && styles.actionDisabled,
           pressed && styles.actionPressed
         ]}
         onPress={onAdd}>
-        <Text style={styles.actionLabel}>{t('library.add')}</Text>
+        <Text
+          style={[styles.actionLabel, disabled && styles.actionLabelDisabled]}>
+          {t('library.add')}
+        </Text>
       </Pressable>
+      {reason === null ? null : <Text style={styles.reason}>{reason}</Text>}
     </View>
   );
 }
@@ -84,5 +97,19 @@ const styles = StyleSheet.create({
     fontFamily,
     fontSize: tokenLength('text-md'),
     fontWeight: tokenWeight('weight-medium')
+  },
+  actionDisabled: {
+    backgroundColor: tokenColor('surface-raised'),
+    borderWidth: 1,
+    borderColor: tokenColor('line')
+  },
+  actionLabelDisabled: {
+    color: tokenColor('control-disabled-fg')
+  },
+  reason: {
+    color: tokenColor('emphasis'),
+    fontFamily,
+    fontSize: tokenLength('text-xs'),
+    textAlign: 'center'
   }
 });

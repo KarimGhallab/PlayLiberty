@@ -1,8 +1,6 @@
 # 23: Play stored audio on mobile
 
-Tickets for [`23-play-stored-audio`](../../specs/23-play-stored-audio.md). One file per ticket, numbered in dependency
-order, each declaring its blocking edges. The queue, the shuffle, the row press and the player store's source order
-already exist from [`22-read-a-playlist`](../22-read-a-playlist/TICKETS.md); these tickets carry the bar, the
+Tickets for [`23-play-stored-audio`](../../specs/23-play-stored-audio.md). The queue, the shuffle, the row press and the player store's source order already exist from [`22-read-a-playlist`](../22-read-a-playlist/TICKETS.md); these tickets carry the bar, the
 transport, the seek, the queue sheet, the failure paths, the refetch and audio focus.
 
 | Ticket                                                                                        | Status   | Blocked by                                         | Blocks                                                                                                                                                                                                                                                |
@@ -18,11 +16,7 @@ transport, the seek, the queue sheet, the failure paths, the refetch and audio f
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the store, the player and the surface it draws, demoable
-  on its own.
-- The bar, the transport, the seek, the queue sheet, the failure paths, the refetch and audio focus are this spec's.
-  Background playback, the notification and the lock screen are [`24`](../../specs/24-play-in-the-background.md)'s.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the store, the player and the surface it draws.
+
+- The bar, the transport, the seek, the queue sheet, the failure paths, the refetch and audio focus are this spec's. Background playback, the notification and the lock screen are [`24`](../../specs/24-play-in-the-background.md)'s.
 - No ticket adds a volume rail, a mute toggle, a keyboard chord or a second playback path.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.

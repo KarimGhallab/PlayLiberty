@@ -42,7 +42,11 @@ function post(url: string) {
   return context.app.inject({
     method: 'POST',
     url: '/api/v1/playlists',
-    headers: { 'remote-user': USER, 'x-playliberty-client': 'test' },
+    headers: {
+      'remote-user': USER,
+      'remote-user-id': USER,
+      'x-playliberty-client': 'test'
+    },
     payload: { url }
   });
 }
@@ -55,7 +59,11 @@ function postSync(playlistId: string) {
   return context.app.inject({
     method: 'POST',
     url: `/api/v1/playlists/${playlistId}/sync`,
-    headers: { 'remote-user': USER, 'x-playliberty-client': 'test' }
+    headers: {
+      'remote-user': USER,
+      'remote-user-id': USER,
+      'x-playliberty-client': 'test'
+    }
   });
 }
 
@@ -67,7 +75,7 @@ function get(url: string) {
   return context.app.inject({
     method: 'GET',
     url,
-    headers: { 'remote-user': USER }
+    headers: { 'remote-user': USER, 'remote-user-id': USER }
   });
 }
 

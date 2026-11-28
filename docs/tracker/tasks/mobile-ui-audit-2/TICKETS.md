@@ -1,8 +1,6 @@
 # mobile-ui-audit-2
 
-Tickets for [issue 106](../../issues/106-the-mobile-ui-still-misses-its-contract.md), the second mobile UI audit.
-One file per ticket, numbered by severity, each declaring its blocking edges. Every ticket is an issue ticket: it
-repairs what already ships.
+Tickets for [issue 106](../../issues/106-the-mobile-ui-still-misses-its-contract.md), the second mobile UI audit. Every ticket is an issue ticket: it repairs what already ships.
 
 | Ticket                                                                                                | Status   | Blocked by | Blocks |
 | ----------------------------------------------------------------------------------------------------- | -------- | ---------- | ------ |
@@ -21,7 +19,4 @@ repairs what already ships.
 
 ## Conventions
 
-- One file per ticket, numbered by severity; every ticket can start immediately.
-- A ticket with no blockers can start immediately.
-- `07` merges the two action dial findings, because one structural change fixes both.
-- Resolve a ticket by recording the outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). Tickets are numbered by severity. `07` merges the two action dial findings, because one structural change fixes both.

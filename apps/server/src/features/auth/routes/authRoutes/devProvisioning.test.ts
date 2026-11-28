@@ -31,6 +31,7 @@ describe('development provisioning', () => {
       url: `/provision?code_challenge=${challenge}&code_challenge_method=S256&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`,
       headers: {
         'remote-user': 'dev-user',
+        'remote-user-id': 'dev-user',
         'x-playliberty-edge': 'dev-edge'
       }
     });

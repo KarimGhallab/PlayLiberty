@@ -49,6 +49,19 @@
       background: var(--accent-hover);
       border-color: var(--accent-hover);
     }
+
+    &:disabled {
+      color: var(--control-disabled-fg);
+      background: var(--control-disabled-bg);
+      border-color: var(--line);
+      cursor: not-allowed;
+    }
+  }
+
+  &__reason {
+    margin: 0;
+    color: var(--emphasis);
+    font-size: var(--text-xs);
   }
 
   &__action-icon {

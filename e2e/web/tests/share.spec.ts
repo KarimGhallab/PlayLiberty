@@ -33,6 +33,7 @@ test('an owner grants and revokes a share with another account', async ({
     {
       headers: {
         'Remote-User': PARTNER.id,
+        'Remote-User-Id': PARTNER.id,
         'Remote-Name': PARTNER.name,
         'Remote-Email': PARTNER.email
       }

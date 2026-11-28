@@ -76,52 +76,40 @@ export function grantShareForAccount(
   targetAccountId: string,
   level: ShareLevel
 ): GrantShareResult {
-  const entry = playlistEntry(
-    context.database,
-    playlistId,
-    accountId,
-    AccessNeed.Owner,
-    (): GrantShareResult => {
-      if (targetAccountId === accountId) {
-        return { outcome: 'refused', refusal: Refusal.SelfShare };
-      }
+  if (targetAccountId === accountId) {
+    return { outcome: 'refused', refusal: Refusal.SelfShare };
+  }
 
-      const target = context.database.db
-        .select()
-        .from(accounts)
-        .where(eq(accounts.id, targetAccountId))
-        .get();
+  const target = context.database.db
+    .select()
+    .from(accounts)
+    .where(eq(accounts.id, targetAccountId))
+    .get();
 
-      if (target === undefined) {
-        return { outcome: 'refused', refusal: Refusal.AccountNotFound };
-      }
+  if (target === undefined) {
+    return { outcome: 'refused', refusal: Refusal.AccountNotFound };
+  }
 
-      const share = context.database.db
-        .insert(shares)
-        .values({ playlistId, accountId: targetAccountId, level })
-        .onConflictDoUpdate({
-          target: [shares.playlistId, shares.accountId],
-          set: { level }
-        })
-        .returning()
-        .get();
+  const share = context.database.db
+    .insert(shares)
+    .values({ playlistId, accountId: targetAccountId, level })
+    .onConflictDoUpdate({
+      target: [shares.playlistId, shares.accountId],
+      set: { level }
+    })
+    .returning()
+    .get();
 
-      if (share === undefined) {
-        throw new Error('The granted share could not be read back.');
-      }
+  if (share === undefined) {
+    throw new Error('The granted share could not be read back.');
+  }
 
-      announce(context, { kind: ChangeKind.PlaylistChanged, playlistId });
+  announce(context, { kind: ChangeKind.PlaylistChanged, playlistId });
 
-      return {
-        outcome: 'ok',
-        share: toShareView(share, target)
-      };
-    }
-  );
-
-  return entry.outcome === EntryOutcome.Granted
-    ? entry.value
-    : { outcome: 'refused', refusal: Refusal.PlaylistNotFoundManage };
+  return {
+    outcome: 'ok',
+    share: toShareView(share, target)
+  };
 }
 
 /* A collaborator and a stranger get one not-found. The delete is idempotent, so
@@ -129,37 +117,24 @@ export function grantShareForAccount(
 export function revokeShareForAccount(
   context: LiveEventContext,
   playlistId: string,
-  accountId: string,
   targetAccountId: string
 ): ShareRevokeResult {
-  const entry = playlistEntry(
-    context.database,
+  context.database.db
+    .delete(shares)
+    .where(
+      and(
+        eq(shares.playlistId, playlistId),
+        eq(shares.accountId, targetAccountId)
+      )
+    )
+    .run();
+
+  announce(context, {
+    kind: ChangeKind.PlaylistRemoved,
     playlistId,
-    accountId,
-    AccessNeed.Owner,
-    (): ShareRevokeResult => {
-      context.database.db
-        .delete(shares)
-        .where(
-          and(
-            eq(shares.playlistId, playlistId),
-            eq(shares.accountId, targetAccountId)
-          )
-        )
-        .run();
+    accountIds: [targetAccountId]
+  });
+  announce(context, { kind: ChangeKind.PlaylistChanged, playlistId });
 
-      announce(context, {
-        kind: ChangeKind.PlaylistRemoved,
-        playlistId,
-        accountIds: [targetAccountId]
-      });
-      announce(context, { kind: ChangeKind.PlaylistChanged, playlistId });
-
-      return { outcome: 'ok' };
-    }
-  );
-
-  return entry.outcome === EntryOutcome.Granted
-    ? entry.value
-    : { outcome: 'refused', refusal: Refusal.PlaylistNotFoundManage };
+  return { outcome: 'ok' };
 }

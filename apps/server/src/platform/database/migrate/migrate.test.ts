@@ -1,7 +1,17 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { DatabaseHandle } from '../client.js';
@@ -70,6 +80,84 @@ describe('runMigrations', () => {
     expect(
       names(database, `select name from pragma_table_info('track')`)
     ).toEqual(expect.arrayContaining(['skip_non_music', 'thumbnail_url']));
+
+    database.sqlite.close();
+  });
+
+  it('migrates a stored user role to member once', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'playliberty-migration-'));
+    directory = root;
+    const drizzleDir = fileURLToPath(
+      new URL('../../../../drizzle', import.meta.url)
+    );
+    const before = join(root, 'before');
+    const beforeMeta = join(before, 'meta');
+    await mkdir(beforeMeta, { recursive: true });
+
+    const journalSource = JSON.parse(
+      await readFile(join(drizzleDir, 'meta/_journal.json'), 'utf8')
+    ) as { entries: unknown[] };
+    const files = (await readdir(drizzleDir))
+      .filter(name => /^000[0-9]_.*\.sql$/.test(name))
+      .sort();
+
+    for (const file of files) {
+      await copyFile(join(drizzleDir, file), join(before, file));
+    }
+
+    await writeFile(
+      join(beforeMeta, '_journal.json'),
+      JSON.stringify({
+        ...journalSource,
+        entries: journalSource.entries.slice(0, 10)
+      })
+    );
+
+    const database = createDatabase(join(root, 'playliberty.db'));
+    migrate(database.db, { migrationsFolder: before });
+    database.sqlite
+      .prepare(
+        `insert into account
+          (id, pangolin_user_id, display_name, email, avatar_url, role, created_at, updated_at)
+         values (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        'account-1',
+        'pangolin-1',
+        'Ada',
+        null,
+        null,
+        'user',
+        '2026-01-01T00:00:00.000Z',
+        '2026-01-01T00:00:00.000Z'
+      );
+
+    runMigrations(database);
+
+    const roleRow = database.sqlite
+      .prepare('select role from account where id = ?')
+      .get('account-1') as { role: string };
+    const firstCount = (
+      database.sqlite
+        .prepare('select count(*) as value from __drizzle_migrations')
+        .get() as { value: number }
+    ).value;
+
+    expect(roleRow.role).toBe('member');
+
+    runMigrations(database);
+
+    const secondRoleRow = database.sqlite
+      .prepare('select role from account where id = ?')
+      .get('account-1') as { role: string };
+    const secondCount = (
+      database.sqlite
+        .prepare('select count(*) as value from __drizzle_migrations')
+        .get() as { value: number }
+    ).value;
+
+    expect(secondRoleRow.role).toBe('member');
+    expect(secondCount).toBe(firstCount);
 
     database.sqlite.close();
   });

@@ -144,7 +144,7 @@ export function seedAccount(
       displayName,
       email: options.email ?? null,
       avatarUrl: null,
-      role: options.role ?? UserRole.User
+      role: options.role ?? UserRole.Member
     })
     .run();
 

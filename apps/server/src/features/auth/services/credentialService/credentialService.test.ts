@@ -23,6 +23,13 @@ class FakePangolin implements IPangolinClient {
   }
 
   async deleteResourceAccessToken(): Promise<void> {}
+
+  async readOrgUser() {
+    return {
+      roles: [{ roleId: 'test', name: 'Member', isAdmin: false }],
+      isAdmin: false
+    };
+  }
 }
 
 describe('issueMobileSession', () => {

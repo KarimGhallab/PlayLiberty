@@ -12,4 +12,4 @@
 
 Tests: three server header tests cover a supplied id on success, the same on an error, and a generated id; the transport test covers the id on `ApiError`; the token adapter test covers the failure hook and the successful renewal; three trail tests cover the breadcrumb, the request-id bound and the absent-id case. The emulator log-grep acceptance was not run.
 
-See [`35-client-crash-reports`](../../specs/35-client-crash-reports.md).
+See [`36-client-crash-reports`](../../specs/36-client-crash-reports.md).

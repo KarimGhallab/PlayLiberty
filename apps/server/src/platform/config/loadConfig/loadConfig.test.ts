@@ -7,17 +7,23 @@ const required = {
   DATABASE_PATH: '/db.sqlite'
 };
 
+const pangolin = {
+  PANGOLIN_API_URL: 'https://pangolin.example/v1',
+  PANGOLIN_API_KEY: 'the-key',
+  PANGOLIN_ORG_ID: '1'
+};
+
 describe('loadConfig', () => {
-  it('parses overrides and the admin list', () => {
+  it('parses overrides and the development role', () => {
     const config = loadConfig({
       NODE_ENV: 'test',
       ...required,
-      ADMIN_PANGOLIN_USER_IDS: 'alpha, beta',
+      DEV_USER_ROLE: 'demo',
       DOWNLOAD_CONCURRENCY: '3',
       PRUNE_CRON: '0 5 * * 1'
     });
 
-    expect(config.adminPangolinUserIds).toEqual(['alpha', 'beta']);
+    expect(config.devUserRole).toBe('demo');
     expect(config.download.concurrency).toBe(3);
   });
 
@@ -60,7 +66,8 @@ describe('loadConfig', () => {
     const production = loadConfig({
       NODE_ENV: 'production',
       ...required,
-      EDGE_ASSERTION: 'the-edge-secret'
+      EDGE_ASSERTION: 'the-edge-secret',
+      ...pangolin
     });
 
     expect(production.mobileRedirectUris).toEqual([]);
@@ -91,7 +98,8 @@ describe('loadConfig', () => {
     const config = loadConfig({
       NODE_ENV: 'production',
       ...required,
-      EDGE_ASSERTION: 'the-edge-secret'
+      EDGE_ASSERTION: 'the-edge-secret',
+      ...pangolin
     });
 
     expect(config.edgeAssertion).toBe('the-edge-secret');
@@ -101,7 +109,8 @@ describe('loadConfig', () => {
     const config = loadConfig({
       NODE_ENV: 'staging',
       ...required,
-      EDGE_ASSERTION: 'the-edge-secret'
+      EDGE_ASSERTION: 'the-edge-secret',
+      ...pangolin
     });
 
     expect(config.runtime).toBe('production');
@@ -158,16 +167,18 @@ describe('loadConfig', () => {
       NODE_ENV: 'test',
       ...required,
       PANGOLIN_API_URL: 'https://api.example.com/v1',
+      PANGOLIN_API_KEY: 'the-key',
+      PANGOLIN_ORG_ID: '7',
       PANGOLIN_RESOURCE_ID: '12',
-      PANGOLIN_INTEGRATION_API_KEY: 'the-key',
       MOBILE_REDIRECT_URIS:
         'dev.playliberty.app://provision, https://example.com/auth/callback'
     });
 
     expect(config.pangolin).toEqual({
       apiUrl: 'https://api.example.com/v1',
-      resourceId: 12,
-      apiKey: 'the-key'
+      orgId: '7',
+      apiKey: 'the-key',
+      resourceId: 12
     });
     expect(config.mobileRedirectUris).toEqual([
       'dev.playliberty.app://provision',
@@ -228,5 +239,40 @@ describe('loadConfig', () => {
         PANGOLIN_API_URL: 'https://api.example.com/v1'
       })
     ).toThrow(/PANGOLIN_API_URL/);
+  });
+
+  it('enables mobile without the role source in development and test', () => {
+    const config = loadConfig({
+      NODE_ENV: 'test',
+      ...required,
+      PANGOLIN_RESOURCE_ID: '1'
+    });
+
+    expect(config.pangolin).toBeNull();
+    expect(config.mobileResourceId).toBe(1);
+  });
+
+  it('requires the role source in production', () => {
+    expect(() =>
+      loadConfig({
+        NODE_ENV: 'production',
+        ...required,
+        EDGE_ASSERTION: 'the-edge-secret'
+      })
+    ).toThrow(/PANGOLIN_API_URL/);
+
+    const config = loadConfig({
+      NODE_ENV: 'production',
+      ...required,
+      EDGE_ASSERTION: 'the-edge-secret',
+      ...pangolin
+    });
+
+    expect(config.pangolin).toEqual({
+      apiUrl: 'https://pangolin.example/v1',
+      orgId: '1',
+      apiKey: 'the-key',
+      resourceId: null
+    });
   });
 });

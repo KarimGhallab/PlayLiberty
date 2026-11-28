@@ -15,8 +15,9 @@ describe('createPangolinClient', () => {
         ...REQUIRED,
         EDGE_ASSERTION: 'the-edge-secret',
         PANGOLIN_API_URL: 'https://pangolin.example/v1',
-        PANGOLIN_RESOURCE_ID: '1',
-        PANGOLIN_INTEGRATION_API_KEY: 'the-key'
+        PANGOLIN_API_KEY: 'the-key',
+        PANGOLIN_ORG_ID: '1',
+        PANGOLIN_RESOURCE_ID: '1'
       })
     );
 
@@ -35,18 +36,9 @@ describe('createPangolinClient', () => {
     expect(client).toBeInstanceOf(LocalPangolinClient);
   });
 
-  it('gives test and production no issuer without Pangolin', () => {
+  it('gives test no issuer without Pangolin', () => {
     expect(
       createPangolinClient(loadConfig({ NODE_ENV: 'test', ...REQUIRED }))
-    ).toBeNull();
-    expect(
-      createPangolinClient(
-        loadConfig({
-          NODE_ENV: 'production',
-          ...REQUIRED,
-          EDGE_ASSERTION: 'the-edge-secret'
-        })
-      )
     ).toBeNull();
   });
 });

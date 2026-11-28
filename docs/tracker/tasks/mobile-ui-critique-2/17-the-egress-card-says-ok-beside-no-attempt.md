@@ -22,5 +22,3 @@ Verified on the emulator at 1.0: the card reads the new labels, the first press 
 01-FR-634, and Cancel restores `Switch` (`/tmp/opencode/t17/egress.png`, `switch-ask.png`, `switch-cancel.png`). The
 confirm itself was not pressed on the live agent; `EgressScreen.test.tsx` asserts the confirm calls the switch and the
 ask alone does not. The tests' fact labels and switch presses moved accordingly, and a Cancel test was added.
-
-The root build, lint and unit run follows in the batch for this session.

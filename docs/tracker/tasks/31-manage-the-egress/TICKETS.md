@@ -1,7 +1,6 @@
 # 31: Manage the egress on mobile
 
-Tickets for [`31-manage-the-egress`](../../specs/31-manage-the-egress.md). One file per ticket, numbered in
-dependency order, each declaring its blocking edges.
+Tickets for [`31-manage-the-egress`](../../specs/31-manage-the-egress.md).
 
 The `/egress` route stub and the admin's door in the library header already ship from `21`. This set adds the shared
 country lookup, the pool read behind the route's guard, the two actions, and the journey. The door stays in the
@@ -16,6 +15,4 @@ library header; ticket `04` corrects spec `31`'s account-sheet sentences to matc
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions).

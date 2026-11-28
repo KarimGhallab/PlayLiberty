@@ -222,7 +222,7 @@ const ACCOUNT_ONE: AccountSummary = {
 const CURRENT_ACCOUNT: Account = {
   ...ACCOUNT_ONE,
   email: 'you@example.com',
-  role: UserRole.User
+  role: UserRole.Member
 };
 
 const ACCOUNT_TWO: AccountSummary = {

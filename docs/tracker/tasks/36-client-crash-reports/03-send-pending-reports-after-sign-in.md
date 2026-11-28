@@ -10,4 +10,4 @@
 
 `clientReportRuntime` builds the store, install id and uploader once. The root layout's `ReportUpload` drains when the session becomes signed in and when the app returns to the foreground; it draws nothing and swallows failures. Nine uploader tests cover the session gate, the 2xx delete, network retry, persistent 5xx, 401 and 403, 400 and 413, and the single drain. The full mobile and server suites pass.
 
-See [`35-client-crash-reports`](../../specs/35-client-crash-reports.md).
+See [`36-client-crash-reports`](../../specs/36-client-crash-reports.md).

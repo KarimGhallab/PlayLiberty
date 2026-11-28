@@ -22,7 +22,10 @@ describe('csrf guard', () => {
     const response = await context.app.inject({
       method: 'POST',
       url: '/api/v1/playlists',
-      headers: { 'remote-user': 'account-1' },
+      headers: {
+        'remote-user': 'account-1',
+        'remote-user-id': 'account-1'
+      },
       payload: playlistPayload
     });
 
@@ -41,7 +44,11 @@ describe('csrf guard', () => {
     const response = await context.app.inject({
       method: 'POST',
       url: '/api/v1/playlists',
-      headers: { 'remote-user': 'account-1', 'x-playliberty-client': 'test' },
+      headers: {
+        'remote-user': 'account-1',
+        'remote-user-id': 'account-1',
+        'x-playliberty-client': 'test'
+      },
       payload: playlistPayload
     });
 
@@ -56,6 +63,7 @@ describe('csrf guard', () => {
       url: '/api/v1/playlists',
       headers: {
         'remote-user': 'account-1',
+        'remote-user-id': 'account-1',
         'x-playliberty-client': 'test',
         'sec-fetch-site': 'cross-site'
       },
@@ -76,6 +84,7 @@ describe('csrf guard', () => {
       url: '/api/v1/playlists',
       headers: {
         'remote-user': 'account-1',
+        'remote-user-id': 'account-1',
         'x-playliberty-client': 'test',
         origin: 'https://evil.example.com'
       },

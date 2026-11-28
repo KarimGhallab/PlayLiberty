@@ -10,6 +10,4 @@ Tickets for [`32-release-the-android-app`](../../specs/32-release-the-android-ap
 
 ## Conventions
 
-- One file per ticket, numbered in dependency order, blockers first.
-- The release is a local, human-run procedure. No CI job signs and no cloud build is used.
-- Resolve a ticket by recording the outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). The release is a local, human-run procedure; no CI job signs and no cloud build is used.

@@ -44,24 +44,15 @@ export async function setPlaylistCoverForAccount(
   image: Buffer,
   crop: CoverCrop | null = null
 ): Promise<SetPlaylistCoverResult> {
-  const entry = playlistEntry(
-    context.database,
-    playlistId,
-    accountId,
-    AccessNeed.Write,
-    () =>
-      context.database.db
-        .select()
-        .from(playlists)
-        .where(eq(playlists.id, playlistId))
-        .get() ?? null
-  );
+  const previous = context.database.db
+    .select()
+    .from(playlists)
+    .where(eq(playlists.id, playlistId))
+    .get();
 
-  if (entry.outcome === EntryOutcome.Denied || entry.value === null) {
+  if (previous === undefined) {
     return { outcome: 'refused', refusal: Refusal.PlaylistNotFoundWrite };
   }
-
-  const previous = entry.value;
 
   let normalized: Buffer;
 
@@ -124,27 +115,19 @@ export async function setPlaylistCoverForAccount(
 
 export async function removePlaylistCoverForAccount(
   context: AppContext,
-  playlistId: string,
-  accountId: string
+  playlistId: string
 ): Promise<RemovePlaylistCoverResult> {
-  const entry = playlistEntry(
-    context.database,
-    playlistId,
-    accountId,
-    AccessNeed.Write,
-    () =>
-      context.database.db
-        .select({ coverPath: playlists.coverPath })
-        .from(playlists)
-        .where(eq(playlists.id, playlistId))
-        .get() ?? null
-  );
+  const playlist = context.database.db
+    .select({ coverPath: playlists.coverPath })
+    .from(playlists)
+    .where(eq(playlists.id, playlistId))
+    .get();
 
-  if (entry.outcome === EntryOutcome.Denied || entry.value === null) {
+  if (playlist === undefined) {
     return { outcome: 'refused', refusal: Refusal.PlaylistNotFoundWrite };
   }
 
-  const coverPath = entry.value.coverPath;
+  const coverPath = playlist.coverPath;
 
   /* No cover is the state the caller asked for, so the delete is a no-op and
    * publishes nothing. */

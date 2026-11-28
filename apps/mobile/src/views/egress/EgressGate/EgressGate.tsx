@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useCurrentAccount } from '@playliberty/api-client';
-import { UserRole } from '@playliberty/contracts';
+import { RoleAction, roleAllows } from '@playliberty/contracts';
 import { useI18n } from '@playliberty/i18n';
 
 import NotFound from '../../../shared/components/NotFound/NotFound';
@@ -61,7 +61,10 @@ export default function EgressGate() {
     );
   }
 
-  if (account.data?.role !== UserRole.Admin) {
+  if (
+    account.data === undefined ||
+    !roleAllows(account.data.role, RoleAction.ManageEgress)
+  ) {
     return <NotFound onBack={back} />;
   }
 

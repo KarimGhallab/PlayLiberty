@@ -12,4 +12,4 @@
 
 The module is autolinked from `modules/`; no separate app config plugin is needed. `expo-modules-autolinking search` lists `application-exit`, and `:application-exit:compileDebugKotlin` succeeds. Tests cover the JS mapping, the clean exit, the ABI, the device facts and the native-exit report. The forced native-crash emulator acceptance was not run.
 
-See [`35-client-crash-reports`](../../specs/35-client-crash-reports.md).
+See [`36-client-crash-reports`](../../specs/36-client-crash-reports.md).

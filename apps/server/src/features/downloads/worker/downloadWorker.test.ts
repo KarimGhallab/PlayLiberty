@@ -232,7 +232,10 @@ describe('the download worker', () => {
     const response = await context.app.inject({
       method: 'GET',
       url: `/api/v1/tracks/${seeded.trackId}/stream`,
-      headers: { 'remote-user': seeded.pangolinUserId }
+      headers: {
+        'remote-user': seeded.pangolinUserId,
+        'remote-user-id': seeded.pangolinUserId
+      }
     });
     expect(response.statusCode).toBe(200);
     expect(response.body).toBe('downloaded-audio');
@@ -384,6 +387,7 @@ describe('the download worker', () => {
       url: `/api/v1/tracks/${seeded.trackId}/fetch-whole`,
       headers: {
         'remote-user': seeded.pangolinUserId,
+        'remote-user-id': seeded.pangolinUserId,
         'x-playliberty-client': 'test'
       },
       payload: {}
@@ -437,7 +441,7 @@ describe('the download worker', () => {
     const response = await context.app.inject({
       method: 'GET',
       url: `/api/v1/tracks/${seeded.trackId}/stream`,
-      headers: { 'remote-user': 'owner-2' }
+      headers: { 'remote-user': 'owner-2', 'remote-user-id': 'owner-2' }
     });
     expect(response.statusCode).toBe(200);
     expect(response.body).toBe('downloaded-audio');

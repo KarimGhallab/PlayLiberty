@@ -29,7 +29,7 @@ const account: Account = {
   displayName: 'Milloser',
   email: 'milloser@example.test',
   avatarUrl: null,
-  role: UserRole.User
+  role: UserRole.Member
 };
 
 async function renderSheet(
@@ -87,10 +87,16 @@ describe('the account sheet', () => {
     expect(screen.getByText('Admin')).toBeOnTheScreen();
   });
 
-  it('does not mark a normal account', async () => {
+  it('marks a member', async () => {
     await renderSheet();
 
-    expect(screen.queryByText('Admin')).not.toBeOnTheScreen();
+    expect(screen.getByText('Member')).toBeOnTheScreen();
+  });
+
+  it('marks a demo', async () => {
+    await renderSheet({ account: { ...account, role: UserRole.Demo } });
+
+    expect(screen.getByText('Demo')).toBeOnTheScreen();
   });
 
   it('names its heading', async () => {

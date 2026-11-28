@@ -19,4 +19,4 @@ request ids and player context; the JS stack mapped to its source file and line;
 `android.support.v4.media.session.IMediaControllerCallback.onPlaybackStateChanged`; and a native address mapped to
 `facebook::react::RawPropsParser::prepare<...>()` with its source line.
 
-See [`35-client-crash-reports`](../../specs/35-client-crash-reports.md).
+See [`36-client-crash-reports`](../../specs/36-client-crash-reports.md).

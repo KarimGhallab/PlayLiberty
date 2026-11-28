@@ -1,12 +1,22 @@
 import type { FastifyInstance } from 'fastify';
 
-import { ProblemCode, endpoints } from '@playliberty/contracts';
+import { ProblemCode, RoleAction, endpoints } from '@playliberty/contracts';
 
+import {
+  AccessNeed,
+  RoleEntryOutcome,
+  playlistRoleEntry
+} from '../../../../shared/access/entry/entry.js';
 import type { AppContext } from '../../../../shared/context.js';
 import { sendProblem, sendUnprocessable } from '../../../../shared/problem.js';
-import { sendRefusal } from '../../../../shared/refusal.js';
+import {
+  Refusal,
+  sendRefusal,
+  sendRoleEntryRefusal
+} from '../../../../shared/refusal.js';
 import { registerEndpoint } from '../../../../shared/registerEndpoint.js';
 
+import { readRequestRole } from '../../../accounts/roleGuard.js';
 import {
   readPlaylistCoverForAccount,
   removePlaylistCoverForAccount,
@@ -48,6 +58,20 @@ export function registerCoverRoutes(
     Params: { playlistId: string };
     Querystring: Record<string, unknown>;
   }>(app, endpoints.setPlaylistCover, async (request, reply) => {
+    const entry = await playlistRoleEntry(
+      context.database,
+      request.params.playlistId,
+      request.account.id,
+      AccessNeed.Write,
+      RoleAction.ManagePlaylist,
+      () => readRequestRole(context, request),
+      () => null
+    );
+
+    if (entry.outcome !== RoleEntryOutcome.Granted) {
+      return sendRoleEntryRefusal(reply, entry, Refusal.PlaylistNotFoundWrite);
+    }
+
     if (!isAcceptedCoverType(request.headers['content-type'])) {
       return sendProblem(reply, {
         status: 415,
@@ -116,10 +140,27 @@ export function registerCoverRoutes(
     app,
     endpoints.removePlaylistCover,
     async (request, reply) => {
+      const entry = await playlistRoleEntry(
+        context.database,
+        request.params.playlistId,
+        request.account.id,
+        AccessNeed.Write,
+        RoleAction.ManagePlaylist,
+        () => readRequestRole(context, request),
+        () => null
+      );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(
+          reply,
+          entry,
+          Refusal.PlaylistNotFoundWrite
+        );
+      }
+
       const result = await removePlaylistCoverForAccount(
         context,
-        request.params.playlistId,
-        request.account.id
+        request.params.playlistId
       );
 
       if (result.outcome === 'refused') {

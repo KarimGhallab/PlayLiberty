@@ -19,12 +19,14 @@ import {
   useUpdatePin
 } from '@playliberty/api-client';
 import type { Playlist } from '@playliberty/contracts';
-import { PlaylistSyncStatus } from '@playliberty/contracts';
+import { PlaylistSyncStatus, UserRole } from '@playliberty/contracts';
 import type { MessageKey, Messages } from '@playliberty/i18n';
 import { useI18n } from '@playliberty/i18n';
 import {
   type PlaylistActionKey,
+  type PlaylistAction as SharedPlaylistAction,
   deleteIntentFor,
+  lockedPlaylistActionsFor,
   playlistActionsFor
 } from '@playliberty/library';
 import type { PendingAction } from '@playliberty/library';
@@ -62,6 +64,8 @@ export interface PlaylistActionsOptions {
   readonly pin?: {
     readonly onRefused: (error: Error) => void;
   };
+  /* The reader's role; a demo keeps the member surface with writes locked. */
+  readonly role?: UserRole;
 }
 
 export interface PlaylistActions {
@@ -75,6 +79,8 @@ export interface PlaylistActions {
   readonly syncNow: (playlistId: string) => void;
   /** Whether this playlist's sync is in flight. */
   readonly syncing: (playlistId: string) => boolean;
+  /** The reason the menu's locked rows cannot run, or null. */
+  readonly menuNoteFor: (playlist: Playlist | undefined) => string | null;
 }
 
 export function usePlaylistActions(
@@ -92,6 +98,9 @@ export function usePlaylistActions(
   const [coverTarget, setCoverTarget] = useState<Playlist | null>(null);
   const [coverOpen, setCoverOpen] = useState(false);
 
+  const role = options.role ?? UserRole.Member;
+  const includePin = options.pin !== undefined;
+
   const menuFor = (
     playlist: Playlist | undefined
   ): readonly PlaylistAction[] => {
@@ -101,11 +110,28 @@ export function usePlaylistActions(
 
     /*
      * The shared list decides which actions exist; this module owns the glyph
-     * and the control each key draws.
+     * and the control each key draws. A demo keeps the member rows in place,
+     * disabled, so the ceiling is legible.
      */
-    return playlistActionsFor(playlist, {
-      includePin: options.pin !== undefined
-    }).map(action => {
+    const allowed = playlistActionsFor(playlist, { includePin, role });
+    const locked = lockedPlaylistActionsFor(playlist, { includePin }, role);
+    const entries = [
+      ...allowed.map(action => ({ action, locked: false })),
+      ...locked.map(action => ({ action, locked: true }))
+    ];
+
+    return entries.map(({ action, locked: isLocked }) => {
+      const control = actionFor(action, playlist, isLocked);
+      return control;
+    });
+  };
+
+  const actionFor = (
+    action: SharedPlaylistAction,
+    playlist: Playlist,
+    isLocked: boolean
+  ): PlaylistAction => {
+    const control = ((): PlaylistAction => {
       switch (action.key) {
         case 'pin':
           return {
@@ -176,7 +202,11 @@ export function usePlaylistActions(
               })
           };
       }
-    });
+    })();
+
+    return isLocked
+      ? { ...control, disabled: true, onSelect: () => undefined }
+      : control;
   };
 
   /*
@@ -246,6 +276,16 @@ export function usePlaylistActions(
     menuFor,
     dialogs,
     syncNow: playlistId => sync.mutate(playlistId),
-    syncing: playlistId => sync.isPending && sync.variables === playlistId
+    syncing: playlistId => sync.isPending && sync.variables === playlistId,
+    menuNoteFor: playlist => {
+      if (playlist === undefined) {
+        return null;
+      }
+
+      return lockedPlaylistActionsFor(playlist, { includePin }, role).length ===
+        0
+        ? null
+        : t('demo.manageReason');
+    }
   };
 }

@@ -1,9 +1,33 @@
 import { count } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { UserRole } from '@playliberty/contracts';
+
+import type {
+  IPangolinClient,
+  MintedResourceAccessToken,
+  OrgUser
+} from '../../../shared/pangolin.js';
+
 import { accounts } from '../../../platform/database/schema.js';
 import type { TestContext } from '../../testing/createTestContext.js';
 import { createTestContext } from '../../testing/createTestContext.js';
+import { recordingLogger } from '../../testing/recordingLogger.js';
+import { TestPangolinClient } from '../../testing/testPangolin.js';
+
+class FailingPangolinClient implements IPangolinClient {
+  async mintResourceAccessToken(): Promise<MintedResourceAccessToken> {
+    return { id: 'token', secret: 'secret' };
+  }
+
+  async deleteResourceAccessToken(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  async readOrgUser(): Promise<OrgUser> {
+    throw new Error('Pangolin is down');
+  }
+}
 
 let context: TestContext | undefined;
 
@@ -29,6 +53,7 @@ describe('the identity hook', () => {
     context = await createTestContext();
     const headers = {
       'remote-user': 'pangolin-user-1',
+      'remote-user-id': 'pangolin-record-1',
       'remote-name': 'Ada',
       'remote-email': 'ada@example.com'
     };
@@ -39,7 +64,7 @@ describe('the identity hook', () => {
       headers
     });
     expect(first.statusCode).toBe(200);
-    expect(first.json()).toMatchObject({ displayName: 'Ada', role: 'user' });
+    expect(first.json()).toMatchObject({ displayName: 'Ada', role: 'member' });
 
     const second = await context.app.inject({
       method: 'GET',
@@ -59,6 +84,7 @@ describe('the identity hook', () => {
     context = await createTestContext();
     const first = {
       'remote-user': 'pangolin-user-1',
+      'remote-user-id': 'pangolin-record-1',
       'remote-name': 'Ada'
     };
 
@@ -83,10 +109,97 @@ describe('the identity hook', () => {
     });
   });
 
-  it('grants the admin role from the configured list', async () => {
-    context = await createTestContext({
-      ADMIN_PANGOLIN_USER_IDS: 'pangolin-user-1'
+  it.each([
+    {
+      title: 'an Admin with the flag',
+      roles: [{ roleId: 'a', name: 'Admin', isAdmin: true }],
+      expected: 'admin'
+    },
+    {
+      title: 'an Admin without the flag',
+      roles: [{ roleId: 'a', name: 'Admin', isAdmin: false }],
+      expected: 'demo'
+    },
+    {
+      title: 'a flagged role with another name',
+      roles: [{ roleId: 'a', name: 'Owner', isAdmin: true }],
+      expected: 'demo'
+    },
+    {
+      title: 'a Member',
+      roles: [{ roleId: 'm', name: 'Member', isAdmin: false }],
+      expected: 'member'
+    },
+    {
+      title: 'a Demo',
+      roles: [{ roleId: 'd', name: 'Demo', isAdmin: false }],
+      expected: 'demo'
+    },
+    {
+      title: 'an unknown role',
+      roles: [{ roleId: 'x', name: 'Owner', isAdmin: false }],
+      expected: 'demo'
+    },
+    {
+      title: 'no role',
+      roles: [],
+      expected: 'demo'
+    }
+  ])('maps $title', async ({ roles, expected }) => {
+    context = await createTestContext(
+      {},
+      {
+        pangolin: new TestPangolinClient({}).withRoles(
+          'pangolin-record-1',
+          roles
+        )
+      }
+    );
+
+    const response = await context.app.inject({
+      method: 'GET',
+      url: '/api/v1/me',
+      headers: {
+        'remote-user': 'pangolin-user-1',
+        'remote-user-id': 'pangolin-record-1'
+      }
     });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().role).toBe(expected);
+  });
+
+  it('writes the observed role and audits one change', async () => {
+    const { logger, lines } = recordingLogger();
+    context = await createTestContext(
+      {},
+      {
+        loggerInstance: logger,
+        pangolin: new TestPangolinClient({
+          'pangolin-record-1': UserRole.Admin
+        })
+      }
+    );
+    const headers = {
+      'remote-user': 'pangolin-user-1',
+      'remote-user-id': 'pangolin-record-1'
+    };
+
+    await context.app.inject({ method: 'GET', url: '/api/v1/me', headers });
+    await context.app.inject({ method: 'GET', url: '/api/v1/me', headers });
+
+    const stored = context.database.db
+      .select({ role: accounts.role })
+      .from(accounts)
+      .get();
+    expect(stored?.role).toBe(UserRole.Admin);
+    expect(lines.filter(line => line.action === 'role_assigned')).toHaveLength(
+      1
+    );
+  });
+
+  it('answers 503 when the role read has no record id', async () => {
+    context = await createTestContext();
 
     const response = await context.app.inject({
       method: 'GET',
@@ -94,7 +207,75 @@ describe('the identity hook', () => {
       headers: { 'remote-user': 'pangolin-user-1' }
     });
 
-    expect(response.json().role).toBe('admin');
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({
+      code: 'role_source_unavailable'
+    });
+  });
+
+  it('answers 503 when the role read fails', async () => {
+    context = await createTestContext(
+      {},
+      { pangolin: new FailingPangolinClient() }
+    );
+
+    const response = await context.app.inject({
+      method: 'GET',
+      url: '/api/v1/me',
+      headers: {
+        'remote-user': 'pangolin-user-1',
+        'remote-user-id': 'pangolin-record-1'
+      }
+    });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({
+      code: 'role_source_unavailable'
+    });
+  });
+
+  it('answers 503 when the role source is not configured', async () => {
+    context = await createTestContext({}, { pangolin: null });
+
+    const response = await context.app.inject({
+      method: 'GET',
+      url: '/api/v1/me',
+      headers: {
+        'remote-user': 'pangolin-user-1',
+        'remote-user-id': 'pangolin-record-1'
+      }
+    });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({
+      code: 'role_source_unavailable'
+    });
+  });
+
+  it('answers 503 when Pangolin names more than one known role', async () => {
+    context = await createTestContext(
+      {},
+      {
+        pangolin: new TestPangolinClient({}).withRoles('pangolin-record-1', [
+          { roleId: 'admin', name: 'Admin', isAdmin: true },
+          { roleId: 'member', name: 'Member', isAdmin: false }
+        ])
+      }
+    );
+
+    const response = await context.app.inject({
+      method: 'GET',
+      url: '/api/v1/me',
+      headers: {
+        'remote-user': 'pangolin-user-1',
+        'remote-user-id': 'pangolin-record-1'
+      }
+    });
+
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({
+      code: 'role_source_unavailable'
+    });
   });
 
   it('exempts the health endpoints from authentication', async () => {
@@ -144,6 +325,7 @@ describe('the identity hook', () => {
       url: '/api/v1/me',
       headers: {
         'remote-user': 'pangolin-user-1',
+        'remote-user-id': 'pangolin-record-1',
         'remote-name': 'Ada',
         'x-playliberty-edge': 'the-edge-secret'
       }
@@ -169,7 +351,10 @@ describe('the identity hook', () => {
   );
 
   it('lets the refresh POST through without identity', async () => {
-    context = await createTestContext({ EDGE_ASSERTION: 'the-edge-secret' });
+    context = await createTestContext(
+      { EDGE_ASSERTION: 'the-edge-secret' },
+      { pangolin: null }
+    );
 
     const response = await context.app.inject({
       method: 'POST',

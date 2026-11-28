@@ -19,5 +19,3 @@ unmounted row; the add sheet opens with the current playlist first, which is the
 
 The 200-row check is the ticket's test alternative: `AddTrackSheet.test.tsx` renders 200 playlists and
 `ShareAccountPicker.test.tsx` 200 accounts, and both assert the mounted checkbox/row count is above zero and below 200.
-
-The root build, lint and unit run follows in the batch for this session.

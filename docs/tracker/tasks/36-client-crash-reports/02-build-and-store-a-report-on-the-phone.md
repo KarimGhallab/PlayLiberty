@@ -12,4 +12,4 @@
 
 Tests: four builder tests cover the full contract shape, redaction, the bounds and fingerprint stability; three store tests cover the pending bound and read/delete; two install tests cover creation, storage and replacement of a non-UUID; two device tests cover the live fields and the placeholders. The full mobile suite passes.
 
-See [`35-client-crash-reports`](../../specs/35-client-crash-reports.md).
+See [`36-client-crash-reports`](../../specs/36-client-crash-reports.md).

@@ -148,7 +148,7 @@ export const endpoints = {
     method: HttpMethod.Get,
     path: '/me',
     response: AccountSchema,
-    errors: READ_ERRORS
+    errors: [ProblemCode.RoleSourceUnavailable, ...READ_ERRORS]
   }),
   /* The app's provisioning entry, behind SSO: it answers a redirect to the app,
    * so it has no body. */
@@ -198,13 +198,18 @@ export const endpoints = {
     method: HttpMethod.Get,
     path: '/egress',
     response: EgressReadSchema,
-    errors: [ProblemCode.NotFound, ...READ_ERRORS]
+    errors: [
+      ProblemCode.RoleSourceUnavailable,
+      ProblemCode.NotFound,
+      ...READ_ERRORS
+    ]
   }),
   switchEgress: defineEndpoint({
     method: HttpMethod.Post,
     path: '/egress/:name/switch',
     response: EgressReadSchema,
     errors: [
+      ProblemCode.RoleSourceUnavailable,
       ProblemCode.NotFound,
       ProblemCode.EgressSwitchFailed,
       ...WRITE_ERRORS
@@ -214,7 +219,11 @@ export const endpoints = {
     method: HttpMethod.Post,
     path: '/egress/check',
     response: EgressReadSchema,
-    errors: [ProblemCode.NotFound, ...WRITE_ERRORS]
+    errors: [
+      ProblemCode.RoleSourceUnavailable,
+      ProblemCode.NotFound,
+      ...WRITE_ERRORS
+    ]
   }),
   createPlaylist: defineEndpoint({
     method: HttpMethod.Post,

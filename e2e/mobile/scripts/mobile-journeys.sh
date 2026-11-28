@@ -13,6 +13,7 @@ web_port=5295
 metro_port=8096
 work="$root/e2e/mobile/.mobile"
 scenario="$work/scenario.json"
+role_file="$work/pangolin-roles.json"
 archive="$root/e2e/mobile/.mobile-runs"
 runs_kept=3
 harness_env="$root/apps/mobile/.env.development.local"
@@ -58,6 +59,7 @@ rotate_work() {
   fi
 
   mkdir -p "$work/media"
+  printf '{"dev-user":"admin"}\n' > "$role_file"
 
   count=$(find "$archive" -mindepth 1 -maxdepth 1 -type d | wc -l)
 
@@ -161,7 +163,8 @@ env \
   MEDIA_ROOT="$work/media" \
   DATABASE_PATH="$work/playliberty.db" \
   E2E_FAKE_SCRIPT="$scenario" \
-  ADMIN_PANGOLIN_USER_IDS=dev-user \
+  E2E_PANGOLIN_ROLES="$role_file" \
+  PANGOLIN_RESOURCE_ID=1 \
   MOBILE_REDIRECT_URIS='dev.playliberty.app://provision,exp+playliberty://provision' \
   PRUNE_CRON='0 0 1 1 *' \
   DOWNLOAD_SLEEP_REQUESTS=0 \
@@ -169,6 +172,7 @@ env \
 server_pid=$!
 
 VITE_API_TARGET="http://127.0.0.1:$server_port" \
+  VITE_NO_OPEN=1 \
   pnpm --filter @playliberty/web exec vite --mode e2e \
   --port "$web_port" --strictPort --host 127.0.0.1 \
   > "$work/web.log" 2>&1 &
@@ -288,8 +292,44 @@ if [ "$app_loaded" = 0 ]; then
   exit 1
 fi
 
-# Extra arguments name flows, so a single journey runs against the same stack.
 # The egress journeys run with the fake agent; export MAESTRO_EXCLUDE_TAGS=egress
 # to skip them by hand.
+write_role() {
+  printf '{"dev-user":"%s"}\n' "$1" > "$role_file.tmp"
+  mv "$role_file.tmp" "$role_file"
+}
+
+run_flows() {
+  local include="$1"
+  shift
+
+  E2E_RUN_DIR="$work" \
+    MAESTRO_INCLUDE_TAGS="$include" \
+    pnpm --filter @playliberty/e2e-mobile exec node scripts/run-maestro.mjs "$@"
+}
+
+if [ "$#" -gt 0 ]; then
+  write_role "${E2E_ROLE:-admin}"
+  E2E_RUN_DIR="$work" \
+    pnpm --filter @playliberty/e2e-mobile exec node scripts/run-maestro.mjs "$@"
+  exit 0
+fi
+
+status=0
+
+write_role admin
 E2E_RUN_DIR="$work" \
-  pnpm --filter @playliberty/e2e-mobile exec node scripts/run-maestro.mjs "$@"
+  MAESTRO_EXCLUDE_TAGS="${MAESTRO_EXCLUDE_TAGS:+$MAESTRO_EXCLUDE_TAGS,}role-member,role-demo" \
+  pnpm --filter @playliberty/e2e-mobile exec node scripts/run-maestro.mjs flows ||
+  status=$?
+
+write_role member
+run_flows role-member flows || status=$?
+
+write_role demo
+E2E_WEB_URL="http://127.0.0.1:$web_port" \
+  E2E_SCENARIO="$scenario" \
+  node e2e/mobile/scripts/prepare-shared-playlist.mjs || status=$?
+run_flows role-demo flows || status=$?
+
+exit "$status"

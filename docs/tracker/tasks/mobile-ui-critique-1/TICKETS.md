@@ -1,8 +1,6 @@
 # mobile-ui-critique-1
 
-Tickets for [issue 108](../../issues/108-a-design-critique-scores-the-mobile-app-26-40.md), the first design critique of
-the mobile client. One file per ticket, numbered by severity, each declaring its blocking edges. Every ticket is an
-issue ticket: it repairs or sharpens what already ships. The critique's 26/40 report is archived at
+Tickets for [issue 108](../../issues/108-a-design-critique-scores-the-mobile-app-26-40.md), the first design critique of the mobile client. Every ticket is an issue ticket: it repairs or sharpens what already ships. The critique's 26/40 report is archived at
 `.impeccable/critique/2026-11-03T14-25-35Z__apps-mobile.md`.
 
 | Ticket                                                                                                          | Severity | Status   | Blocked by | Blocks |
@@ -28,11 +26,8 @@ issue ticket: it repairs or sharpens what already ships. The critique's 26/40 re
 
 ## Conventions
 
-- One file per ticket, numbered by severity; every ticket without a blocker can start immediately.
-- `01`, `03`, `12` and `16` are `ready-for-human` for one reason each: a font file, a product word, a record decision
-  and a brand spelling. The agent may not install a package, so the font arrives from the human.
-- `04` waits on `03`: collapsing the card to one target must carry the count the card shows, so the name is completed
-  first.
-- The shell is settled. No ticket here redesigns the pill bar, the dial or the sheets; the direction recorded on
-  issue 108 is "keep the shell, deepen the state".
-- Resolve a ticket by recording the outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). Tickets are numbered by severity.
+
+- `01`, `03`, `12` and `16` are `ready-for-human` for one reason each: a font file, a product word, a record decision and a brand spelling. The agent may not install a package, so the font arrives from the human.
+- `04` waits on `03`: collapsing the card to one target must carry the count the card shows, so the name is completed first.
+- The shell is settled. No ticket here redesigns the pill bar, the dial or the sheets; the direction recorded on issue 108 is "keep the shell, deepen the state".

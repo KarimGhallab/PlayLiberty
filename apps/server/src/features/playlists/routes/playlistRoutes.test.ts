@@ -17,11 +17,18 @@ import {
   ShareLevel,
   TrackFileStatus,
   TrackSourceStatus,
+  UserRole,
   createPageSchema
 } from '@playliberty/contracts';
 
 import type { TestContext } from '../../../app/testing/createTestContext.js';
 import { createTestContext } from '../../../app/testing/createTestContext.js';
+import {
+  TEST_SOURCE_ID,
+  createFakeYoutube,
+  testEntry,
+  testSource
+} from '../../../app/testing/fakeYoutube.js';
 import {
   associate,
   seedAccount,
@@ -30,6 +37,7 @@ import {
   seedShare,
   seedTrack
 } from '../../../app/testing/fixtures.js';
+import { TestPangolinClient } from '../../../app/testing/testPangolin.js';
 
 import type { DatabaseHandle } from '../../../platform/database/client.js';
 import {
@@ -125,7 +133,10 @@ function get(url: string, pangolinUserId: string) {
   return context.app.inject({
     method: 'GET',
     url,
-    headers: { 'remote-user': pangolinUserId }
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
+    }
   });
 }
 
@@ -141,7 +152,11 @@ function patch(
   return context.app.inject({
     method: 'PATCH',
     url,
-    headers: { 'remote-user': pangolinUserId, 'x-playliberty-client': 'test' },
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
+      'x-playliberty-client': 'test'
+    },
     payload
   });
 }
@@ -154,7 +169,11 @@ function del(url: string, pangolinUserId: string) {
   return context.app.inject({
     method: 'DELETE',
     url,
-    headers: { 'remote-user': pangolinUserId, 'x-playliberty-client': 'test' }
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
+      'x-playliberty-client': 'test'
+    }
   });
 }
 
@@ -3047,5 +3066,132 @@ describe('DELETE /playlists/:id/tracks/:trackId', () => {
     );
     expect(stream.statusCode).toBe(200);
     expect(stream.body).toBe('the-audio');
+  });
+});
+
+describe('the demo role ceiling', () => {
+  it('refuses a create from a pasted source and writes no playlist', async () => {
+    context = await createTestContext(
+      {},
+      { pangolin: new TestPangolinClient({ 'demo-user': UserRole.Demo }) }
+    );
+    seedAccount(context.database, { pangolinUserId: 'demo-user' });
+
+    const response = await context.app.inject({
+      method: 'POST',
+      url: '/api/v1/playlists',
+      headers: {
+        'remote-user': 'demo-user',
+        'remote-user-id': 'demo-user',
+        'x-playliberty-client': 'test'
+      },
+      payload: { url: 'https://www.youtube.com/playlist?list=PLdemo' }
+    });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toMatchObject({
+      code: 'forbidden',
+      detail: expect.stringContaining('demo')
+    });
+    expect(context.database.db.select().from(playlists).all()).toEqual([]);
+  });
+
+  it('refuses rename and delete without changing the row', async () => {
+    context = await createTestContext(
+      {},
+      { pangolin: new TestPangolinClient({ 'demo-user': UserRole.Demo }) }
+    );
+    const demo = seedAccount(context.database, { pangolinUserId: 'demo-user' });
+    const { playlistId } = seedPlaylist(context.database, demo.accountId, {
+      name: 'Demo playlist'
+    });
+
+    const renamed = await patch(
+      `/api/v1/playlists/${playlistId}`,
+      'demo-user',
+      {
+        name: 'Changed'
+      }
+    );
+    const deleted = await del(`/api/v1/playlists/${playlistId}`, 'demo-user');
+
+    expect(renamed.statusCode).toBe(403);
+    expect(deleted.statusCode).toBe(403);
+    expect(selectPlaylist(playlistId)?.name).toBe('Demo playlist');
+  });
+
+  it('refuses removing a track without changing the association', async () => {
+    context = await createTestContext(
+      {},
+      { pangolin: new TestPangolinClient({ 'demo-user': UserRole.Demo }) }
+    );
+    const demo = seedAccount(context.database, { pangolinUserId: 'demo-user' });
+    const { playlistId } = seedPlaylist(context.database, demo.accountId);
+    const { trackId } = seedTrack(context.database);
+    addTrack(context.database, playlistId, trackId);
+
+    const response = await del(
+      `/api/v1/playlists/${playlistId}/tracks/${trackId}`,
+      'demo-user'
+    );
+
+    expect(response.statusCode).toBe(403);
+    expect(countAssociations(context.database, playlistId)).toBe(1);
+  });
+
+  it('syncs an owned playlist but still answers not-found on a read share', async () => {
+    context = await createTestContext(
+      {},
+      {
+        pangolin: new TestPangolinClient({ 'demo-user': UserRole.Demo }),
+        youtube: createFakeYoutube(testSource([testEntry('demo1')]))
+      }
+    );
+    const demo = seedAccount(context.database, { pangolinUserId: 'demo-user' });
+    const owner = seedAccount(context.database, { displayName: 'Other owner' });
+    const owned = seedPlaylist(context.database, demo.accountId, {
+      sourcePlaylistId: TEST_SOURCE_ID,
+      sourceUrl: 'https://www.youtube.com/playlist?list=PL1234567890abcdef'
+    });
+    const shared = seedPlaylist(context.database, owner.accountId);
+    seedShare(context.database, shared.playlistId, demo.accountId, {
+      level: ShareLevel.Read
+    });
+    const writeShared = seedPlaylist(context.database, owner.accountId);
+    seedShare(context.database, writeShared.playlistId, demo.accountId, {
+      level: ShareLevel.Write
+    });
+
+    const ownedResponse = await context.app.inject({
+      method: 'POST',
+      url: `/api/v1/playlists/${owned.playlistId}/sync`,
+      headers: {
+        'remote-user': 'demo-user',
+        'remote-user-id': 'demo-user',
+        'x-playliberty-client': 'test'
+      }
+    });
+    const sharedResponse = await context.app.inject({
+      method: 'POST',
+      url: `/api/v1/playlists/${shared.playlistId}/sync`,
+      headers: {
+        'remote-user': 'demo-user',
+        'remote-user-id': 'demo-user',
+        'x-playliberty-client': 'test'
+      }
+    });
+    const writeSharedResponse = await context.app.inject({
+      method: 'POST',
+      url: `/api/v1/playlists/${writeShared.playlistId}/sync`,
+      headers: {
+        'remote-user': 'demo-user',
+        'remote-user-id': 'demo-user',
+        'x-playliberty-client': 'test'
+      }
+    });
+
+    expect(ownedResponse.statusCode).toBe(202);
+    expect(writeSharedResponse.statusCode).toBe(202);
+    expect(sharedResponse.statusCode).toBe(404);
   });
 });

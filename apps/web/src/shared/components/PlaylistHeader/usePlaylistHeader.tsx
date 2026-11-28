@@ -70,6 +70,8 @@ export interface PlaylistHeaderSeam {
   onShuffle?: () => void;
   shuffled?: boolean;
   menu?: readonly PlaylistAction[];
+  /* The reason the menu's locked rows cannot run, or null. */
+  menuNote?: string | null;
   /* The cover as a blurred ground behind the header. */
   ground?: boolean;
   /* The elapsed sync time beside the state. */
@@ -135,6 +137,7 @@ export function usePlaylistHeader({
   onShuffle,
   shuffled = false,
   menu = [],
+  menuNote = null,
   ground = false,
   showSyncTime = false,
   now = new Date(),
@@ -350,6 +353,7 @@ export function usePlaylistHeader({
           onClose={() => setMenuOpen(false)}
           className={styles.playlistHeader__menu}
           itemClassName={styles.playlistHeader__menuItem}
+          note={menuNote ?? undefined}
           divided
         />
       </span>

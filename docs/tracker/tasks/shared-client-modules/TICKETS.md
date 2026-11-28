@@ -1,6 +1,6 @@
 # Cross-client shared modules
 
-Tickets for the architecture review of 3 November 2026. One file per ticket, numbered in dependency order. The set moves the modules that `apps/web` and `apps/mobile` each own into two new packages and three existing ones.
+Tickets for the architecture review of 3 November 2026. The set moves the modules that `apps/web` and `apps/mobile` each own into two new packages and three existing ones.
 
 The second review, of 6 November 2026, adds tickets 09 to 13 for duplicated logic that stayed in the clients.
 
@@ -24,9 +24,8 @@ The packages: `@playliberty/api-client` (new) holds the API protocol and every r
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions).
+
 - Tickets `05` to `08` can run in parallel with `02` and `03`, because they touch different modules.
 - Tickets `09` to `13` have no blockers and can run in parallel.
-- A ticket is done when its acceptance criteria hold and its verification passes. Record the outcome in the ticket, then update its row here. Do not delete it.
 - The report behind this set lives outside the repository. Its line numbers are evidence for the first draft, not a specification.

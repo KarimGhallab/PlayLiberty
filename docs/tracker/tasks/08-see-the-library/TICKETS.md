@@ -1,8 +1,6 @@
 # 08: See the library
 
-Tickets for [`08-see-the-library`](../../specs/08-see-the-library.md). One file per ticket, numbered in
-dependency order, each declaring its blocking edges. This spec is the web client's, and the server routes it
-reads already exist, so every ticket is verifiable through the component and the two reads it makes.
+Tickets for [`08-see-the-library`](../../specs/08-see-the-library.md). This spec is the web client's, and the server routes it reads already exist, so every ticket is verifiable through the component and the two reads it makes.
 
 | Ticket                                                                                      | Status   | Blocked by                                           | Blocks                                                                                            |
 | ------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -13,8 +11,4 @@ reads already exist, so every ticket is verifiable through the component and the
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the component and the reads it makes, demoable on its own.
-- The playlist header built in ticket 01 is the shared component; the playlist detail and the player bar reuse it rather than drawing a second item.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the component and the reads it makes. The playlist header built in ticket 01 is the shared component; the playlist detail and the player bar reuse it rather than drawing a second item.

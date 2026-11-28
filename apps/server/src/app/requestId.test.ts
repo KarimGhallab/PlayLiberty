@@ -33,6 +33,7 @@ describe('the request id header', () => {
       url: '/api/v1/me',
       headers: {
         'remote-user': 'account-1',
+        'remote-user-id': 'account-1',
         'remote-name': 'Ada',
         'x-request-id': 'request-1'
       }

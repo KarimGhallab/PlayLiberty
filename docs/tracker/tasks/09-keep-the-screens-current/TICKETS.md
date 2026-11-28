@@ -19,12 +19,7 @@ names.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the server, the transport and the screen, demoable on
-  its own. Ticket 01 is the largest because it lands the transport every later ticket rides on.
-- An event is an invalidation hint and never data: the client refetches, so TanStack Query stays the single
-  owner of server state and no server value is copied into a store.
-- The real wire is covered end to end, because MSW cannot fake an `EventSource`; the unit seam is an injected
-  `EventSource` port.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the server, the transport and the screen; ticket 01 lands the transport every later ticket rides on.
+
+- An event is an invalidation hint and never data: the client refetches, so TanStack Query stays the single owner of server state and no server value is copied into a store.
+- The real wire is covered end to end, because MSW cannot fake an `EventSource`; the unit seam is an injected `EventSource` port.

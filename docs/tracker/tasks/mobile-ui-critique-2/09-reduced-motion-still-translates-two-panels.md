@@ -25,5 +25,3 @@ confirms the capture reached the gesture. Both scales were restored to 1.
 `PlayerBar.test.tsx` drives a move and a committed release under reduced motion and asserts the deck stays at 0 and the
 queue advances; `Sheet.test.tsx` drives a move and a dismissing release and asserts the panel's translate is unchanged
 while `onRequestClose` fires.
-
-The root build, lint and unit run follows in the batch for this session.

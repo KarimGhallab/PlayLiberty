@@ -8,7 +8,7 @@ import type {
   GlobalHandler,
   RejectionTracker,
   RejectionTrackingOptions
-} from './installGlobalFailureCapture';
+} from '../types';
 import { installGlobalFailureCapture } from './installGlobalFailureCapture';
 
 function reporter(): jest.Mocked<IClientFailureReporter> {

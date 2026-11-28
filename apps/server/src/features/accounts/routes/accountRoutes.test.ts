@@ -29,6 +29,7 @@ function provision(
 
   const headers: Record<string, string> = {
     'remote-user': pangolinUserId,
+    'remote-user-id': pangolinUserId,
     'remote-name': displayName
   };
 

@@ -10,7 +10,8 @@ import {
   LiveEventType,
   PlaylistSchema,
   ProblemSchema,
-  ShareLevel
+  ShareLevel,
+  UserRole
 } from '@playliberty/contracts';
 
 import type { TestContext } from '../../../../app/testing/createTestContext.js';
@@ -22,6 +23,7 @@ import {
   seedShare,
   seedTrack
 } from '../../../../app/testing/fixtures.js';
+import { TestPangolinClient } from '../../../../app/testing/testPangolin.js';
 
 import type { DatabaseHandle } from '../../../../platform/database/client.js';
 import { playlists } from '../../../../platform/database/schema.js';
@@ -57,6 +59,7 @@ function upload(
     url: `/api/v1/playlists/${playlistId}/cover${query}`,
     headers: {
       'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
       'x-playliberty-client': 'test',
       'content-type': contentType
     },
@@ -72,7 +75,10 @@ function get(url: string, pangolinUserId: string) {
   return context.app.inject({
     method: 'GET',
     url,
-    headers: { 'remote-user': pangolinUserId }
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
+    }
   });
 }
 
@@ -86,6 +92,7 @@ function del(url: string, pangolinUserId: string) {
     url,
     headers: {
       'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
       'x-playliberty-client': 'test'
     }
   });
@@ -105,6 +112,7 @@ function patch(
     url,
     headers: {
       'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId,
       'x-playliberty-client': 'test'
     },
     payload
@@ -1103,5 +1111,35 @@ describe('choosing the stored region', () => {
 
     expect(served.statusCode).toBe(200);
     expect(served.rawPayload.equals(existing)).toBe(true);
+  });
+});
+
+describe('the demo role ceiling', () => {
+  it('refuses setting and removing a cover without changing it', async () => {
+    context = await createTestContext(
+      {},
+      { pangolin: new TestPangolinClient({ 'demo-user': UserRole.Demo }) }
+    );
+    const demo = seedAccount(database(), { pangolinUserId: 'demo-user' });
+    const { playlistId } = seedPlaylist(database(), demo.accountId, {
+      coverPath: 'covers/old.webp',
+      coverUpdatedAt: '2026-10-20T12:00:00.000Z'
+    });
+
+    const uploaded = await upload(playlistId, 'demo-user', await image('jpeg'));
+    const removed = await del(
+      `/api/v1/playlists/${playlistId}/cover`,
+      'demo-user'
+    );
+
+    expect(uploaded.statusCode).toBe(403);
+    expect(removed.statusCode).toBe(403);
+    expect(
+      database()
+        .db.select({ coverPath: playlists.coverPath })
+        .from(playlists)
+        .where(eq(playlists.id, playlistId))
+        .get()?.coverPath
+    ).toBe('covers/old.webp');
   });
 });
