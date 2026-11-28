@@ -7,13 +7,10 @@ import {
   AccessNeed,
   RoleEntryOutcome
 } from '../../../../shared/access/entry/entry.js';
+import { sendRoleEntryRefusal } from '../../../../shared/access/roleRefusal.js';
 import type { AppContext } from '../../../../shared/context.js';
 import { sendProblem, sendUnprocessable } from '../../../../shared/problem.js';
-import {
-  Refusal,
-  sendRefusal,
-  sendRoleEntryRefusal
-} from '../../../../shared/refusal.js';
+import { sendRefusal } from '../../../../shared/refusal.js';
 import { registerEndpoint } from '../../../../shared/registerEndpoint.js';
 
 import {
@@ -65,11 +62,11 @@ export function registerCoverRoutes(
       request.account.id,
       AccessNeed.Write,
       RoleAction.ManagePlaylist,
-      () => null
+      grant => grant
     );
 
     if (entry.outcome !== RoleEntryOutcome.Granted) {
-      return sendRoleEntryRefusal(reply, entry, Refusal.PlaylistNotFoundWrite);
+      return sendRoleEntryRefusal(reply, entry);
     }
 
     if (!isAcceptedCoverType(request.headers['content-type'])) {
@@ -99,8 +96,7 @@ export function registerCoverRoutes(
 
     const result = await setPlaylistCoverForAccount(
       context,
-      request.params.playlistId,
-      request.account.id,
+      entry.value,
       request.body,
       crop
     );
@@ -146,21 +142,14 @@ export function registerCoverRoutes(
         request.account.id,
         AccessNeed.Write,
         RoleAction.ManagePlaylist,
-        () => null
+        grant => grant
       );
 
       if (entry.outcome !== RoleEntryOutcome.Granted) {
-        return sendRoleEntryRefusal(
-          reply,
-          entry,
-          Refusal.PlaylistNotFoundWrite
-        );
+        return sendRoleEntryRefusal(reply, entry);
       }
 
-      const result = await removePlaylistCoverForAccount(
-        context,
-        request.params.playlistId
-      );
+      const result = await removePlaylistCoverForAccount(context, entry.value);
 
       if (result.outcome === 'refused') {
         return sendRefusal(reply, result.refusal);

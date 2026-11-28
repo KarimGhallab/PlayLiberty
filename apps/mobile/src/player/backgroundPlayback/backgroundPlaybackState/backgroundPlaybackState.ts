@@ -1,4 +1,8 @@
 import { endpoints } from '@playliberty/contracts';
+import {
+  PlayerCoverFailure,
+  selectPlayerCover
+} from '@playliberty/ui-foundation';
 
 import { mediaAddress } from '../../../api/credentialed/credentialed';
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
@@ -56,28 +60,41 @@ function artworkFor(input: BackgroundTrackInput): {
     return { url: '', headers: {} };
   }
 
-  if (track.thumbnailPath !== null) {
-    const source = mediaAddress(config, endpoints.trackThumbnail, {
-      trackId: track.id
-    });
+  const selection = selectPlayerCover(
+    {
+      coverUpdatedAt,
+      coverTrackId,
+      playingTrackId: track.id,
+      playingTrackHasThumbnail: track.thumbnailPath !== null
+    },
+    PlayerCoverFailure.None
+  );
 
-    return { url: source.uri, headers: source.headers };
-  }
-
-  if (playlistId !== null && coverUpdatedAt !== null) {
+  if (selection.level === 'custom' && playlistId !== null) {
     const source = mediaAddress(config, endpoints.playlistCover, {
       playlistId
     });
 
     return {
-      url: `${source.uri}?v=${encodeURIComponent(coverUpdatedAt)}`,
+      url:
+        selection.version === null
+          ? source.uri
+          : `${source.uri}?v=${encodeURIComponent(selection.version)}`,
       headers: source.headers
     };
   }
 
-  if (coverTrackId !== null) {
+  if (selection.level === 'track' && coverTrackId !== null) {
     const source = mediaAddress(config, endpoints.trackThumbnail, {
       trackId: coverTrackId
+    });
+
+    return { url: source.uri, headers: source.headers };
+  }
+
+  if (selection.level === 'playing' && track.thumbnailPath !== null) {
+    const source = mediaAddress(config, endpoints.trackThumbnail, {
+      trackId: track.id
     });
 
     return { url: source.uri, headers: source.headers };

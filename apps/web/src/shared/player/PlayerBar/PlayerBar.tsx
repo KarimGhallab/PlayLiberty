@@ -54,8 +54,7 @@ export default function PlayerBar() {
   const skipPrevious = usePlayerStore(state => state.skipPrevious);
   const canSkipNext = usePlayerStore(hasNext);
   const touch = useMediaQuery(TOUCH_QUERY);
-  const cover = usePlayerBarCover();
-  const [coverFailed, setCoverFailed] = useState(false);
+  const { source: cover, onError: onCoverError } = usePlayerBarCover();
   const [hoveredShortcut, setHoveredShortcut] = useState<ShortcutSlot | null>(
     null
   );
@@ -71,10 +70,6 @@ export default function PlayerBar() {
   const wasPlayingRef = useRef(false);
   const [dragFraction, setDragFraction] = useState<number | null>(null);
   const { run, endRun } = usePlayPauseMorph(isPlaying);
-
-  useEffect(() => {
-    setCoverFailed(false);
-  }, [cover]);
 
   /* The keyboard transport, on the window so a press reaches it wherever focus
    * sits. Space is the transport's wherever it is not text entry or an open
@@ -324,7 +319,7 @@ export default function PlayerBar() {
       aria-label={t('playerBar.label')}
       data-state={isPlaying ? 'playing' : 'paused'}>
       <span className={styles.playerBar__cover} aria-hidden="true">
-        {cover === null || coverFailed ? (
+        {cover === null ? (
           <span className={styles.playerBar__coverFallback} />
         ) : (
           <img
@@ -332,7 +327,7 @@ export default function PlayerBar() {
             src={cover}
             alt=""
             decoding="async"
-            onError={() => setCoverFailed(true)}
+            onError={onCoverError}
           />
         )}
       </span>

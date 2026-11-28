@@ -72,20 +72,18 @@ describe('the background playback state', () => {
     expect(result.canNext).toBe(true);
   });
 
-  it('uses the track thumbnail, then falls back to the playlist cover', () => {
-    const noThumbnail = state({
-      track: { ...track, thumbnailPath: null },
+  it('takes the playlist custom cover before the playing track', () => {
+    const custom = state({
       coverUpdatedAt: '2026-10-01T00:00:00.000Z'
     });
 
-    expect(noThumbnail.artworkUrl).toBe(
+    expect(custom.artworkUrl).toBe(
       'https://instance.test/api/v1/playlists/playlist-1/cover?v=2026-10-01T00%3A00%3A00.000Z'
     );
+  });
 
-    const coverTrack = state({
-      track: { ...track, thumbnailPath: null },
-      coverTrackId: 'track-9'
-    });
+  it('takes the cover track before the playing track', () => {
+    const coverTrack = state({ coverTrackId: 'track-9' });
 
     expect(coverTrack.artworkUrl).toBe(
       'https://instance.test/api/v1/tracks/track-9/thumbnail'

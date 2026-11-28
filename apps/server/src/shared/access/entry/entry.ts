@@ -4,6 +4,8 @@ import type { PlaylistAccess } from '@playliberty/contracts';
 import { RoleAction, type UserRole, roleAllows } from '@playliberty/contracts';
 
 import type { DatabaseHandle } from '../../../platform/database/client.js';
+import type { PlaylistRefusal } from '../../refusal.js';
+import { Refusal } from '../../refusal.js';
 import { resolvePlaylistAccess } from '../playlistAccess/playlistAccess.js';
 import { AccessNeed, satisfies } from '../rule.js';
 import { canAccountWriteTrack } from '../trackAccess.js';
@@ -18,9 +20,31 @@ export enum EntryOutcome {
   Denied = 'denied'
 }
 
-export type Entry<Result> =
-  | { readonly outcome: EntryOutcome.Granted; readonly value: Result }
-  | { readonly outcome: EntryOutcome.Denied };
+const grantBrand = Symbol('access-grant');
+
+interface GrantBrand {
+  readonly [grantBrand]: true;
+}
+
+/* A grant can only come from this module, so a service cannot be called with a
+ * hand-made permission. The refusal is the need's, for a row that vanished
+ * after the check. */
+export interface PlaylistGrant extends GrantBrand {
+  readonly accountId: string;
+  readonly playlistId: string;
+  readonly access: PlaylistAccess;
+  readonly refusal: PlaylistRefusal;
+}
+
+export interface TrackGrant extends GrantBrand {
+  readonly accountId: string;
+  readonly trackId: string;
+  readonly refusal: Refusal;
+}
+
+export type Entry<GrantType, RefusalType extends Refusal = Refusal> =
+  | { readonly outcome: EntryOutcome.Granted; readonly grant: GrantType }
+  | { readonly outcome: EntryOutcome.Denied; readonly refusal: RefusalType };
 
 export enum RoleEntryOutcome {
   Granted = 'granted',
@@ -35,7 +59,7 @@ export type RoleEntry<Result> =
       readonly value: Result;
       readonly role: UserRole;
     }
-  | { readonly outcome: RoleEntryOutcome.Denied }
+  | { readonly outcome: RoleEntryOutcome.Denied; readonly refusal: Refusal }
   | { readonly outcome: RoleEntryOutcome.Forbidden; readonly role: UserRole }
   | { readonly outcome: RoleEntryOutcome.Unavailable };
 
@@ -64,45 +88,58 @@ export interface Access {
     accountId: string,
     need: AccessNeed,
     action: RoleAction,
-    handler: (access: PlaylistAccess) => Result | Promise<Result>
+    handler: (grant: PlaylistGrant) => Result | Promise<Result>
   ): Promise<RoleEntry<Result>>;
   trackRoleEntry<Result>(
     request: FastifyRequest,
     trackId: string,
     accountId: string,
     action: RoleAction,
-    handler: () => Result | Promise<Result>
+    handler: (grant: TrackGrant) => Result | Promise<Result>
   ): Promise<RoleEntry<Result>>;
 }
 
-/* The handler gets the resolved level, so a view it builds cannot disagree with
- * the check. */
-export function playlistEntry<Result>(
+const REFUSAL_FOR_NEED: Readonly<Record<AccessNeed, PlaylistRefusal>> = {
+  [AccessNeed.Read]: Refusal.PlaylistNotFoundRead,
+  [AccessNeed.Write]: Refusal.PlaylistNotFoundWrite,
+  [AccessNeed.Owner]: Refusal.PlaylistNotFoundManage
+};
+
+export function playlistGrant(
   database: DatabaseHandle,
   playlistId: string,
   accountId: string,
-  need: AccessNeed,
-  handler: (access: PlaylistAccess) => Result
-): Entry<Result> {
+  need: AccessNeed
+): Entry<PlaylistGrant, PlaylistRefusal> {
   const access = resolvePlaylistAccess(database, playlistId, accountId);
+  const refusal = REFUSAL_FOR_NEED[need];
 
   if (access === null || !satisfies(access, need)) {
-    return { outcome: EntryOutcome.Denied };
+    return { outcome: EntryOutcome.Denied, refusal };
   }
 
-  return { outcome: EntryOutcome.Granted, value: handler(access) };
+  return {
+    outcome: EntryOutcome.Granted,
+    grant: { [grantBrand]: true, accountId, playlistId, access, refusal }
+  };
 }
 
 /* A track has no level of its own, so a write is the only need it asks for. */
-export function trackEntry<Result>(
+export function trackGrant(
   database: DatabaseHandle,
   trackId: string,
-  accountId: string,
-  handler: () => Result
-): Entry<Result> {
-  return canAccountWriteTrack(database, trackId, accountId)
-    ? { outcome: EntryOutcome.Granted, value: handler() }
-    : { outcome: EntryOutcome.Denied };
+  accountId: string
+): Entry<TrackGrant> {
+  const refusal = Refusal.TrackNotFound;
+
+  if (!canAccountWriteTrack(database, trackId, accountId)) {
+    return { outcome: EntryOutcome.Denied, refusal };
+  }
+
+  return {
+    outcome: EntryOutcome.Granted,
+    grant: { [grantBrand]: true, accountId, trackId, refusal }
+  };
 }
 
 async function withRole<Result>(
@@ -128,7 +165,7 @@ async function withRole<Result>(
   };
 }
 
-/* The access check runs before the role read. The handler receives the level,
+/* The access check runs before the role read. The handler receives the grant,
  * so the operation cannot ask for a second access decision. */
 export function createEntry({ database, roleSource }: EntryOptions): Access {
   return {
@@ -143,20 +180,28 @@ export function createEntry({ database, roleSource }: EntryOptions): Access {
       action,
       handler
     ) => {
-      const access = resolvePlaylistAccess(database, playlistId, accountId);
+      const entry = playlistGrant(database, playlistId, accountId, need);
 
-      if (access === null || !satisfies(access, need)) {
-        return { outcome: RoleEntryOutcome.Denied };
+      if (entry.outcome === EntryOutcome.Denied) {
+        return {
+          outcome: RoleEntryOutcome.Denied,
+          refusal: entry.refusal
+        };
       }
 
-      return withRole(roleSource, request, action, () => handler(access));
+      return withRole(roleSource, request, action, () => handler(entry.grant));
     },
     trackRoleEntry: async (request, trackId, accountId, action, handler) => {
-      if (!canAccountWriteTrack(database, trackId, accountId)) {
-        return { outcome: RoleEntryOutcome.Denied };
+      const entry = trackGrant(database, trackId, accountId);
+
+      if (entry.outcome === EntryOutcome.Denied) {
+        return {
+          outcome: RoleEntryOutcome.Denied,
+          refusal: entry.refusal
+        };
       }
 
-      return withRole(roleSource, request, action, handler);
+      return withRole(roleSource, request, action, () => handler(entry.grant));
     }
   };
 }

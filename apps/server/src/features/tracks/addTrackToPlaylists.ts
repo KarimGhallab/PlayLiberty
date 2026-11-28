@@ -7,7 +7,7 @@ import type { YoutubeUrlInfo } from '@playliberty/youtube';
 import {
   AccessNeed,
   EntryOutcome,
-  playlistEntry
+  playlistGrant
 } from '../../shared/access/entry/entry.js';
 import type { AppContext } from '../../shared/context.js';
 import { ChangeKind, announce } from '../../shared/events/liveEvents.js';
@@ -36,13 +36,8 @@ export async function addTrackToPlaylists(
   const database = context.database;
   const writable = playlistIds.map(
     playlistId =>
-      playlistEntry(
-        database,
-        playlistId,
-        accountId,
-        AccessNeed.Write,
-        () => true
-      ).outcome === EntryOutcome.Granted
+      playlistGrant(database, playlistId, accountId, AccessNeed.Write)
+        .outcome === EntryOutcome.Granted
   );
 
   /* The source is read before the queue opens, so everything inside is one

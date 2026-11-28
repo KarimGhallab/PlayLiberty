@@ -124,6 +124,8 @@ Feature-scoped ticket sets live in a folder named for their spec or their audit:
   tickets, from the clean-env design of 16 November 2026.
 - [`architecture-review-2026-11-28/TICKETS.md`](architecture-review-2026-11-28/TICKETS.md): the architecture review's
   5 tickets, from 28 November 2026.
+- [`architecture-review-2026-11-28-access-and-cover/TICKETS.md`](architecture-review-2026-11-28-access-and-cover/TICKETS.md):
+  the second architecture review's 2 tickets, from 28 November 2026.
 
 ## Conventions
 

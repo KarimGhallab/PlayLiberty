@@ -14,6 +14,7 @@ import {
 import type { YoutubeUrlInfo } from '@playliberty/youtube';
 import { EgressCircuitOpenError, failureOf } from '@playliberty/youtube';
 
+import type { PlaylistGrant } from '../../../../shared/access/entry/entry.js';
 import type { AppContext } from '../../../../shared/context.js';
 import { ChangeKind, announce } from '../../../../shared/events/liveEvents.js';
 import type { Refused, Succeeded } from '../../../../shared/refusal.js';
@@ -121,16 +122,16 @@ export function startSyncForSource(
 
 export function startSyncForPlaylist(
   context: AppContext,
-  playlistId: string
+  grant: PlaylistGrant
 ): StartSyncResult {
   const playlist = context.database.db
     .select()
     .from(playlists)
-    .where(eq(playlists.id, playlistId))
+    .where(eq(playlists.id, grant.playlistId))
     .get();
 
   if (playlist === undefined) {
-    return { outcome: 'refused', refusal: Refusal.PlaylistNotFoundWrite };
+    return { outcome: 'refused', refusal: grant.refusal };
   }
 
   const started = context.database.unitOfWork(() =>
@@ -152,8 +153,9 @@ export function startSyncForPlaylist(
  * and the reconcile below stops at its next checkpoint instead of overwriting. */
 export function cancelSyncForPlaylist(
   context: AppContext,
-  playlistId: string
+  grant: PlaylistGrant
 ): Succeeded | Refused {
+  const playlistId = grant.playlistId;
   const transitioned = context.database.unitOfWork(() => {
     const running = context.database.db
       .select({ id: syncRuns.id })

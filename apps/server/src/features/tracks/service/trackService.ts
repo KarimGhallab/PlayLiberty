@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import type { Track } from '@playliberty/contracts';
 import { TrackFileStatus } from '@playliberty/contracts';
 
+import type { TrackGrant } from '../../../shared/access/entry/entry.js';
 import type { AppContext } from '../../../shared/context.js';
 import { ChangeKind, announce } from '../../../shared/events/liveEvents.js';
 import { Refusal } from '../../../shared/refusal.js';
@@ -126,9 +127,9 @@ export function toTrackView(row: TrackRow): Track {
  * access to a holding playlist may retry it; absent reads as not-found. */
 export function retryTrackForAccount(
   context: TrackWriteContext,
-  trackId: string
+  grant: TrackGrant
 ): RetryTrackResult {
-  const track = loadTrack(context.database, trackId);
+  const track = loadTrack(context.database, grant.trackId);
 
   if (track === undefined) {
     return {
@@ -171,9 +172,9 @@ export function retryTrackForAccount(
  * across every association, so overwriting it would change every playlist. */
 export function fetchTrackWholeForAccount(
   context: TrackWriteContext,
-  trackId: string
+  grant: TrackGrant
 ): FetchWholeResult {
-  const track = loadTrack(context.database, trackId);
+  const track = loadTrack(context.database, grant.trackId);
 
   if (track === undefined) {
     return {

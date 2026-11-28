@@ -19,6 +19,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { endpoints } from '@playliberty/contracts';
 import { useI18n } from '@playliberty/i18n';
+import {
+  PlayerCoverFailure,
+  nextPlayerCoverFailure,
+  playerCoverKey,
+  selectPlayerCover
+} from '@playliberty/ui-foundation';
+import type {
+  PlayerCoverFields,
+  PlayerCoverSelection
+} from '@playliberty/ui-foundation';
 
 import { useReduceMotion } from '../../shared/a11y/useReduceMotion/useReduceMotion';
 import AppImage from '../../shared/components/AppImage';
@@ -189,34 +199,45 @@ function neighbourView(
   };
 }
 
-/** The playlist's cover chain for the veil, with the track as the bare
- * fallback. The cards' chain is the same; the bar only holds the fields. */
-function coverSource(
+/** The one player chain: the playlist's images, then the playing track. */
+function coverFields(view: BarView): PlayerCoverFields {
+  return {
+    coverUpdatedAt: view.playlistCoverUpdatedAt,
+    coverTrackId: view.playlistCoverTrackId,
+    playingTrackId: view.track.id,
+    playingTrackHasThumbnail: view.track.thumbnailPath !== null
+  };
+}
+
+function coverAddress(
   config: ApiConfig | null,
-  view: BarView
+  view: BarView,
+  selection: PlayerCoverSelection
 ): CredentialedAddress | null {
   if (config === null) {
     return null;
   }
 
-  if (view.playlistId !== null && view.playlistCoverUpdatedAt !== null) {
+  if (selection.level === 'custom' && view.playlistId !== null) {
     const source = mediaAddress(config, endpoints.playlistCover, {
       playlistId: view.playlistId
     });
 
-    return {
-      ...source,
-      uri: `${source.uri}?v=${encodeURIComponent(view.playlistCoverUpdatedAt)}`
-    };
+    return selection.version === null
+      ? source
+      : {
+          ...source,
+          uri: `${source.uri}?v=${encodeURIComponent(selection.version)}`
+        };
   }
 
-  if (view.playlistId !== null && view.playlistCoverTrackId !== null) {
+  if (selection.level === 'track' && view.playlistCoverTrackId !== null) {
     return mediaAddress(config, endpoints.trackThumbnail, {
       trackId: view.playlistCoverTrackId
     });
   }
 
-  if (view.track.thumbnailPath !== null) {
+  if (selection.level === 'playing' && view.track.thumbnailPath !== null) {
     return mediaAddress(config, endpoints.trackThumbnail, {
       trackId: view.track.id
     });
@@ -432,15 +453,18 @@ function BarPage({
   panHandlers
 }: BarPageProps) {
   const { t } = useI18n();
-  const cover = coverSource(config, view);
-  const [coverFailed, setCoverFailed] = useState(false);
+  const fields = coverFields(view);
+  const coverKey = playerCoverKey(fields);
+  const [failure, setFailure] = useState(PlayerCoverFailure.None);
+  const selection = selectPlayerCover(fields, failure);
+  const cover = coverAddress(config, view, selection);
   const base =
     view.playlistId === null
       ? tokenColor('surface-raised')
       : sleeveColor(view.playlistId);
   useEffect(() => {
-    setCoverFailed(false);
-  }, [cover?.uri]);
+    setFailure(PlayerCoverFailure.None);
+  }, [coverKey]);
 
   return (
     <Animated.View
@@ -454,14 +478,18 @@ function BarPage({
         styles.capsule,
         { backgroundColor: base, transform: [{ translateX }] }
       ]}>
-      {cover !== null && !coverFailed ? (
+      {cover !== null ? (
         <>
           <AppImage
             testID="player-cover-veil"
             source={cover}
             resizeMode="cover"
             style={[StyleSheet.absoluteFill, styles.veilImage]}
-            onError={() => setCoverFailed(true)}
+            onError={() =>
+              setFailure(previous =>
+                nextPlayerCoverFailure(selection.level, previous)
+              )
+            }
           />
           <View style={[StyleSheet.absoluteFill, styles.veilScrim]} />
         </>

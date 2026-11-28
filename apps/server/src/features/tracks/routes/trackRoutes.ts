@@ -9,6 +9,7 @@ import { YoutubeSourceKind } from '@playliberty/youtube';
 
 import { createAccess } from '../../../shared/access/createAccess.js';
 import { RoleEntryOutcome } from '../../../shared/access/entry/entry.js';
+import { sendRoleEntryRefusal } from '../../../shared/access/roleRefusal.js';
 import type { AppContext } from '../../../shared/context.js';
 import { exhaust } from '../../../shared/exhaust.js';
 import {
@@ -16,11 +17,7 @@ import {
   sendUnprocessable,
   sendValidationFailed
 } from '../../../shared/problem.js';
-import {
-  Refusal,
-  sendRefusal,
-  sendRoleEntryRefusal
-} from '../../../shared/refusal.js';
+import { Refusal, sendRefusal } from '../../../shared/refusal.js';
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 import { resolveSourceUrl } from '../../../shared/resolveSourceUrl.js';
 
@@ -58,7 +55,7 @@ export function registerTrackRoutes(
     );
 
     if (entry.outcome !== RoleEntryOutcome.Granted) {
-      return sendRoleEntryRefusal(reply, entry, Refusal.TrackNotFound);
+      return sendRoleEntryRefusal(reply, entry);
     }
 
     const parsed = parseBody(AddTrackInputSchema, request.body);
@@ -165,14 +162,14 @@ export function registerTrackRoutes(
         request.params.trackId,
         request.account.id,
         RoleAction.CurateTrack,
-        () => null
+        grant => grant
       );
 
       if (entry.outcome !== RoleEntryOutcome.Granted) {
-        return sendRoleEntryRefusal(reply, entry, Refusal.TrackNotFound);
+        return sendRoleEntryRefusal(reply, entry);
       }
 
-      const result = retryTrackForAccount(context, request.params.trackId);
+      const result = retryTrackForAccount(context, entry.value);
 
       if (result.outcome === RetryTrackOutcome.NotFound) {
         return sendRefusal(reply, result.refusal);
@@ -199,14 +196,14 @@ export function registerTrackRoutes(
         request.params.trackId,
         request.account.id,
         RoleAction.CurateTrack,
-        () => null
+        grant => grant
       );
 
       if (entry.outcome !== RoleEntryOutcome.Granted) {
-        return sendRoleEntryRefusal(reply, entry, Refusal.TrackNotFound);
+        return sendRoleEntryRefusal(reply, entry);
       }
 
-      const result = fetchTrackWholeForAccount(context, request.params.trackId);
+      const result = fetchTrackWholeForAccount(context, entry.value);
 
       if (result.outcome === FetchWholeOutcome.NotFound) {
         return sendRefusal(reply, result.refusal);

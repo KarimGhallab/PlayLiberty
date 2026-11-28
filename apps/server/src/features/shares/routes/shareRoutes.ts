@@ -11,14 +11,11 @@ import {
   AccessNeed,
   RoleEntryOutcome
 } from '../../../shared/access/entry/entry.js';
+import { sendRoleEntryRefusal } from '../../../shared/access/roleRefusal.js';
 import { audit } from '../../../shared/audit.js';
 import type { AppContext } from '../../../shared/context.js';
 import { parseBody, sendValidationFailed } from '../../../shared/problem.js';
-import {
-  Refusal,
-  sendRefusal,
-  sendRoleEntryRefusal
-} from '../../../shared/refusal.js';
+import { sendRefusal } from '../../../shared/refusal.js';
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 
 import {
@@ -61,15 +58,11 @@ export function registerShareRoutes(
         request.account.id,
         AccessNeed.Owner,
         RoleAction.ManagePlaylist,
-        () => null
+        grant => grant
       );
 
       if (entry.outcome !== RoleEntryOutcome.Granted) {
-        return sendRoleEntryRefusal(
-          reply,
-          entry,
-          Refusal.PlaylistNotFoundManage
-        );
+        return sendRoleEntryRefusal(reply, entry);
       }
 
       const parsed = parseBody(SharePlaylistInputSchema, request.body);
@@ -80,8 +73,7 @@ export function registerShareRoutes(
 
       const result = grantShareForAccount(
         context,
-        request.params.playlistId,
-        request.account.id,
+        entry.value,
         parsed.data.accountId,
         parsed.data.level
       );
@@ -112,20 +104,16 @@ export function registerShareRoutes(
         request.account.id,
         AccessNeed.Owner,
         RoleAction.ManagePlaylist,
-        () => null
+        grant => grant
       );
 
       if (entry.outcome !== RoleEntryOutcome.Granted) {
-        return sendRoleEntryRefusal(
-          reply,
-          entry,
-          Refusal.PlaylistNotFoundManage
-        );
+        return sendRoleEntryRefusal(reply, entry);
       }
 
       const result = revokeShareForAccount(
         context,
-        request.params.playlistId,
+        entry.value,
         request.params.accountId
       );
 

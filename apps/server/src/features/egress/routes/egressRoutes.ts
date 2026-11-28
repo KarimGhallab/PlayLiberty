@@ -4,13 +4,10 @@ import { ProblemCode, RoleAction, endpoints } from '@playliberty/contracts';
 
 import { createAccess } from '../../../shared/access/createAccess.js';
 import { RoleEntryOutcome } from '../../../shared/access/entry/entry.js';
+import { sendHiddenRoleEntryRefusal } from '../../../shared/access/roleRefusal.js';
 import type { AppContext } from '../../../shared/context.js';
 import { sendProblem } from '../../../shared/problem.js';
-import {
-  Refusal,
-  sendHiddenRoleEntryRefusal,
-  sendRefusal
-} from '../../../shared/refusal.js';
+import { Refusal, sendRefusal } from '../../../shared/refusal.js';
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 
 import {

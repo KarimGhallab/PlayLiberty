@@ -5,8 +5,9 @@ import type { Share, ShareLevel } from '@playliberty/contracts';
 import {
   AccessNeed,
   EntryOutcome,
-  playlistEntry
+  playlistGrant
 } from '../../shared/access/entry/entry.js';
+import type { PlaylistGrant } from '../../shared/access/entry/entry.js';
 import type { LiveEventContext } from '../../shared/events/liveEvents.js';
 import { ChangeKind, announce } from '../../shared/events/liveEvents.js';
 import type { Refused, Succeeded } from '../../shared/refusal.js';
@@ -40,27 +41,29 @@ export function listSharesForAccount(
   playlistId: string,
   accountId: string
 ): ShareListResult {
-  const entry = playlistEntry(
+  const entry = playlistGrant(
     database,
     playlistId,
     accountId,
-    AccessNeed.Owner,
-    () => {
-      const rows = database.db
-        .select({ share: shares, account: accounts })
-        .from(shares)
-        .innerJoin(accounts, eq(shares.accountId, accounts.id))
-        .where(eq(shares.playlistId, playlistId))
-        .orderBy(asc(accounts.displayName), asc(sql`${accounts}.rowid`))
-        .all();
-
-      return rows.map(row => toShareView(row.share, row.account));
-    }
+    AccessNeed.Owner
   );
 
-  return entry.outcome === EntryOutcome.Granted
-    ? { outcome: 'ok', shares: entry.value }
-    : { outcome: 'refused', refusal: Refusal.PlaylistNotFoundManage };
+  if (entry.outcome === EntryOutcome.Denied) {
+    return { outcome: 'refused', refusal: entry.refusal };
+  }
+
+  const rows = database.db
+    .select({ share: shares, account: accounts })
+    .from(shares)
+    .innerJoin(accounts, eq(shares.accountId, accounts.id))
+    .where(eq(shares.playlistId, entry.grant.playlistId))
+    .orderBy(asc(accounts.displayName), asc(sql`${accounts}.rowid`))
+    .all();
+
+  return {
+    outcome: 'ok',
+    shares: rows.map(row => toShareView(row.share, row.account))
+  };
 }
 
 export type GrantShareResult = { outcome: 'ok'; share: Share } | Refused;
@@ -71,12 +74,13 @@ export type ShareRevokeResult = Succeeded | Refused;
  * first created time stays. Every other refusal is the same not-found. */
 export function grantShareForAccount(
   context: LiveEventContext,
-  playlistId: string,
-  accountId: string,
+  grant: PlaylistGrant,
   targetAccountId: string,
   level: ShareLevel
 ): GrantShareResult {
-  if (targetAccountId === accountId) {
+  const playlistId = grant.playlistId;
+
+  if (targetAccountId === grant.accountId) {
     return { outcome: 'refused', refusal: Refusal.SelfShare };
   }
 
@@ -116,9 +120,10 @@ export function grantShareForAccount(
  * an absent share, even for an unknown account, still succeeds. */
 export function revokeShareForAccount(
   context: LiveEventContext,
-  playlistId: string,
+  grant: PlaylistGrant,
   targetAccountId: string
 ): ShareRevokeResult {
+  const playlistId = grant.playlistId;
   context.database.db
     .delete(shares)
     .where(
