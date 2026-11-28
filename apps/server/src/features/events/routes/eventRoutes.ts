@@ -8,9 +8,8 @@ import { LiveEventType, REQUEST_ID_HEADER } from '@playliberty/contracts';
 import type { AppContext } from '../../../shared/context.js';
 
 /*
- * The live stream, one connection per tab. The route hijacks the reply as
- * `text/event-stream`: `ready`, then a frame per event the bus delivers, with a
- * heartbeat comment so a proxy does not time it out.
+ * The live stream, one connection per tab: the route hijacks the reply as
+ * `text/event-stream`, `ready`, then a frame per event, plus a heartbeat.
  */
 
 export interface EventRouteOptions {

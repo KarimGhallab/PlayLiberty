@@ -62,8 +62,8 @@ beforeEach(() => {
   usePlayerStore.getState().clear();
   playMock.mockClear();
   /*
-   * jsdom's `play` returns undefined, so the element's `.catch` would throw.
-   * The shell mounts the real audio element, so its browser half is supplied.
+   * jsdom's `play` returns undefined, so the element's `.catch` would throw;
+   * the shell mounts the real element, so its browser half is supplied.
    */
   HTMLMediaElement.prototype.play = playMock as unknown as () => Promise<void>;
   HTMLMediaElement.prototype.pause = vi.fn() as unknown as () => void;

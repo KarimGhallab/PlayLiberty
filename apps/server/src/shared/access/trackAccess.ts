@@ -6,8 +6,8 @@ import { playlistReaches } from './playlistAccess/playlistAccess.js';
 import { AccessNeed } from './rule.js';
 
 /*
- * A track is instance-wide, keyed by video id. Reading it is the instance's;
- * only a write, which spends the download capacity, needs a holding playlist.
+ * A track is instance-wide, keyed by video id: reading it is the instance's;
+ * only a write, which spends download capacity, needs a holding playlist.
  */
 
 function trackWriteAllowed(

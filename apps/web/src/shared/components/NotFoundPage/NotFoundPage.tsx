@@ -6,9 +6,8 @@ import { useI18n } from '@playliberty/i18n';
 import styles from './NotFoundPage.module.scss';
 
 /*
- * The page-level 404. The playlist's not-found stays its own list-area state;
- * this one stands in for the whole page, whether the URL is unknown or the
- * egress route is not available to the account.
+ * The page-level 404: the playlist's not-found stays a list-area state, while
+ * this stands in for the whole page, unknown URL or unavailable egress route.
  */
 export default function NotFoundPage() {
   const { t } = useI18n();

@@ -73,7 +73,6 @@ name: A track is removed and restored with Undo
       id: undo-snackbar
     timeout: 15000
 - assertVisible: So What
-# Leave the device in the library.
 - tapOn:
     id: detail-back
 - extendedWaitUntil:

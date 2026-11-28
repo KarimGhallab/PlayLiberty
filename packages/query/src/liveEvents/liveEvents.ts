@@ -7,8 +7,7 @@ import { cacheEffects } from '../cacheEffects/cacheEffects.js';
 
 /*
  * What a live event invalidates. An event is a hint, never data: TanStack Query
- * stays the single owner of server state, and the keys live in `cacheEffects`.
- * `ready` on open invalidates everything, closing a reconnect's gap.
+ * owns server state, the keys live in `cacheEffects`, and `ready` closes a gap.
  */
 export function invalidateForLiveEvent(
   queryClient: QueryClient,

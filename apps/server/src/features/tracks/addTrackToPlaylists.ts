@@ -24,8 +24,8 @@ import { findTrackByVideoId } from './service/trackService.js';
 import type { TrackSeed } from './types.js';
 
 /*
- * One outcome per playlist, in request order. A refusal is empty, else the batch
- * leaks ids; the video resolves once and only a taken playlist creates a track.
+ * One outcome per playlist, in request order. A refusal is empty, else the
+ * batch leaks ids; the video resolves once and only a taken playlist creates.
  */
 export async function addTrackToPlaylists(
   context: AppContext,

@@ -4,7 +4,7 @@ import { ApiError, currentAccountQuery } from '@playliberty/api-client';
 
 /*
  * A 4xx is the server's answer, not a transient fault: a revoked share's `404`
- * must reach the gone state at once. Only a 5xx or an unreached server retries.
+ * must reach the gone state at once. Only a 5xx or no server retries.
  */
 export const queryClient = new QueryClient({
   defaultOptions: {

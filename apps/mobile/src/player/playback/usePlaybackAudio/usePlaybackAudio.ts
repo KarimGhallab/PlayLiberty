@@ -18,9 +18,8 @@ export type SourceResolver = (
   token?: AccessToken
 ) => AudioSource | null;
 
-/* One player for one queue. The store owns the state; this hook is the expo
- * adapter: it loads, plays, seeks and reports, and never writes the playhead
- * while a seek is settling. */
+/* One player for one queue: the store owns the state, this hook the expo
+ * adapter; it never writes the playhead while a seek is settling. */
 
 export function usePlaybackAudio(
   resolveSource: SourceResolver,

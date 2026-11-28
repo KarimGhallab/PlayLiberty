@@ -12,9 +12,8 @@ import { resolveAccount } from '../../../features/accounts/accountService.js';
 import type { AuthAccount } from '../../../features/accounts/types.js';
 
 /*
- * The pipeline's whole job: prove the request came from the edge, read three
- * headers, refuse if absent, and hand them to accounts. It fails closed, so a
- * request without them is a 401. The edge assertion is the proof.
+ * The pipeline proves the edge, reads three headers and hands them to accounts;
+ * it fails closed, so a request without them is a 401.
  */
 declare module 'fastify' {
   interface FastifyRequest {
@@ -23,11 +22,8 @@ declare module 'fastify' {
   }
 }
 
-// Readiness must answer before a caller is known, so it is exempt from both
-// checks. The exchange and refresh POSTs are exempt from identity alone: the
-// app holds only the credential in its body, but the request still has to come
-// through the edge. The exemption names the method, so the same path with
-// another method still fails closed.
+// Readiness runs before a caller is known, so both checks skip it. The exchange
+// and refresh POSTs skip identity alone; the edge check still applies.
 const EXEMPT_PATHS = new Set(['/healthz', '/readyz']);
 const ASSERTION_ONLY_ROUTES = new Set([
   'POST /auth/exchange',

@@ -9,9 +9,8 @@ import {
 
 import type { PlayerPlaylist, PlayerTrack } from '../playerTrack';
 
-/* The one playback module: the queue, the playhead, the seek mailbox and the
- * client-only notices share one snapshot. The audio element sits behind the
- * transport port in `usePlaybackAudio`. */
+/* The one playback module: queue, playhead, seek mailbox and client-only
+ * notices share one snapshot; the audio port is `usePlaybackAudio`. */
 
 export interface PlaybackStore extends PlaybackState<PlayerTrack> {
   readonly playlistName: string | null;

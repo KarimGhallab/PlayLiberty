@@ -31,8 +31,6 @@ export interface BulkSyncStatus {
   readonly count: number;
 }
 
-/* The count the control shows: the frozen batch while it holds, the syncable
- * set otherwise. */
 export function bulkSyncStatus(
   batch: SyncBatch | null,
   items: readonly PlaylistWithCounts[],

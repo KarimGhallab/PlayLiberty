@@ -65,9 +65,8 @@ function ipv4HostOf(endpoint: string): string | null {
 }
 
 /*
- * `wg syncconf` takes the wg-only keys; a Proton file also carries `Address`
- * and `DNS`, which the unit applies once at boot. `wg-quick strip` removes
- * them, and the stripped file is private to this call.
+ * `wg syncconf` takes the wg-only keys; `wg-quick strip` removes `Address` and
+ * `DNS` a Proton file also carries, and the stripped file stays private.
  */
 export async function applyConfig(
   options: WireGuardOptions,

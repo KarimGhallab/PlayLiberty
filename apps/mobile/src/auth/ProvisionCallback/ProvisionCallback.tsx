@@ -20,9 +20,8 @@ import { provisioningFailure } from '../provisioningFailure';
 import { mobileSession } from '../session/session';
 import { startProvisioning } from '../startProvisioning';
 
-/* The app's callback, shared by the scheme route and the HTTPS App Link: it
- * trades the code before returning to the library, so the deep link never lands
- * on the not-found page. */
+/* The app's callback for the scheme route and the HTTPS App Link: it trades the
+ * code before returning to the library, so the deep link never hits not-found. */
 export default function ProvisionCallback() {
   const { t } = useI18n();
   const scale = useTextScale();

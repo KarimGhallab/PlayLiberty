@@ -146,7 +146,6 @@ name: A playlist is shared at read, changed to write, then revoked
     notVisible:
       id: share-sheet
     timeout: 15000
-# Leave the device in the library.
 - tapOn:
     id: detail-back
 - extendedWaitUntil:

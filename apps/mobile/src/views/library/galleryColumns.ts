@@ -6,8 +6,6 @@ export const GALLERY_WIDE_BREAKPOINT = 600;
 
 const GAP = tokenLength('space-3');
 
-/* The gallery's content box: the capped column less the screen's inset on each
- * side. */
 function contentBox(windowWidth: number): number {
   return contentWidth(windowWidth) - tokenLength('space-4') * 2;
 }

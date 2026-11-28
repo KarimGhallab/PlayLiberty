@@ -2512,8 +2512,8 @@ describe('PATCH /playlists/:id/sort', () => {
 });
 
 /*
- * The pin is the account's own placement, so the check is the read need: a read
- * collaborator may pin, and one account's pin never moves another's gallery.
+ * The pin is the account's own placement, so the check is the read need: a
+ * read collaborator may pin, and no pin moves another's gallery.
  */
 describe('PATCH /playlists/:id/pin', () => {
   it('pins for the account and returns the playlist flagged', async () => {

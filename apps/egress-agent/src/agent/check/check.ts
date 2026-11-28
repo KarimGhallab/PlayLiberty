@@ -14,10 +14,8 @@ function messageOf(error: unknown): string {
 }
 
 /*
- * A check is the facts the loaded config reports: the handshake, the exit
- * address, and one listing extraction with what it said when it failed. The
- * server decides the verdict. The handshake is evidence, because a tunnel that
- * has just carried traffic is up even when its last handshake looks old.
+ * A check is the config's facts: handshake, exit address, one listing
+ * extraction. The server decides; a carried tunnel is up despite an old handshake.
  */
 export async function checkActive(deps: CheckDeps): Promise<EgressCheckFacts> {
   const handshake = await deps.readHandshake();

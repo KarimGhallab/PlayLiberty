@@ -7,10 +7,8 @@ import { sendProblem } from './problem.js';
 import type { ProblemInput } from './problem.js';
 
 /*
- * Every refusal the routes answer with a problem document. A feature names the
- * refusal its outcome carries; this table owns the status, the code and the
- * copy, so a route never authors one. A denial and a vanished row name the same
- * refusal on purpose.
+ * Every refusal the routes answer: a feature names one, this table owns the
+ * status, code and copy. A denial and a vanished row share one on purpose.
  */
 export enum Refusal {
   NotFound = 'not_found',
@@ -32,13 +30,11 @@ export enum Refusal {
   SyncRunAbsent = 'sync_run_absent'
 }
 
-/* A refusal is the outcome a feature returns when it will not act. */
 export interface Refused {
   readonly outcome: 'refused';
   readonly refusal: Refusal;
 }
 
-/* The success shape for an outcome with no body of its own. */
 export interface Succeeded {
   readonly outcome: 'ok';
 }

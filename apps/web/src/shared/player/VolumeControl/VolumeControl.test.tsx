@@ -8,8 +8,7 @@ import VolumeControl from './VolumeControl';
 
 /*
  * The window-level key handler is what these tests drive, so the control is
- * mounted once and presses are dispatched on the document. The store is real,
- * because the mute-versus-level rule is what is under test.
+ * mounted once and presses go to the document; the store is real.
  */
 
 function renderControl() {

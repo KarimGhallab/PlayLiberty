@@ -22,7 +22,7 @@ import {
 
 /*
  * Events the playlist and track features publish, observed on the context's
- * bus. Routes run through `inject`, so the real audience is what is tested.
+ * bus. Routes run through `inject`, so the real audience is tested.
  */
 
 const VIDEO_URL = 'https://www.youtube.com/watch?v=bbbbbbbbbbb';

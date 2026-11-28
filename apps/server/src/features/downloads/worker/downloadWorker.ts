@@ -26,9 +26,8 @@ import {
 } from '../../tracks/trackLifecycle/trackLifecycle.js';
 
 /*
- * The queue is the `track` rows: no jobs table, nothing to enqueue, a
- * `pending` row is the work and this is the one thing that acts on it. An
- * interrupted download is left to the startup sweep.
+ * The queue is the `track` rows: no jobs table, a `pending` row is the work,
+ * and this is the one thing that acts on it. A startup sweep handles the rest.
  */
 export interface DownloadWorkerOptions {
   context: WorkerContext;

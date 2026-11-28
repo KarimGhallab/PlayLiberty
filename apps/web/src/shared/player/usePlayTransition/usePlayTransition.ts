@@ -14,8 +14,7 @@ import { queuePlaylistId } from '../types';
 
 /*
  * The one play transition: a press acts on the loaded queue or reads the whole
- * list and starts a new one. A refusal is returned, never drawn, so each screen
- * keeps its own notice.
+ * list and starts a new one. A refusal is returned, never drawn by this hook.
  */
 
 /** How long a refusal stands before it withdraws itself. */
@@ -41,7 +40,6 @@ export interface PlayTransitionRefusal {
 
 type PlaylistIdentity = Pick<Playlist, 'id' | 'name'>;
 
-/* One press: which playlist, with which intent, and the track it names. */
 export interface PlayPress {
   readonly playlist: PlaylistIdentity;
   readonly intent: StartIntent;
@@ -59,11 +57,9 @@ export interface PlayTransition {
   readonly playTrack: (playlist: PlaylistIdentity, trackId: string) => void;
   /* Re-run the press that failed, with the intent it was made with. */
   readonly retry: () => void;
-  /* Whether a press is waiting on its read. */
   readonly starting: boolean;
   /* The press waiting on its read, so the control that was pressed can say so. */
   readonly startingPress: PlayPress | null;
-  /* Whether the last press failed in a way a retry can answer. */
   readonly retryable: boolean;
   readonly refusal: PlayTransitionRefusal | null;
 }

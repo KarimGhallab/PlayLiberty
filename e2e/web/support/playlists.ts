@@ -65,9 +65,8 @@ export async function openHeaderMenu(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'More actions' }).click();
 }
 
-/* Nothing polls: a state the server reaches on its own is read again only when
- * something asks, and a reload is that ask rather than a fixed sleep. The wait
- * is the document, not every resource: the reads land after it. */
+/* Nothing polls: a state the server reaches on its own is read again by a
+ * reload, not a sleep; the wait is the document, and the reads land after it. */
 export async function reloadUntil(
   page: Page,
   locator: Locator,

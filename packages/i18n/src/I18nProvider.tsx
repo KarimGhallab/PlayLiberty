@@ -18,8 +18,7 @@ import type { LanguageStore } from './languageStorage/languageStorage.js';
 import type { Language } from './types.js';
 
 /* The React binding. The client decides what a language change does to its own
- * chrome: the web writes the document's `lang`, and a native client writes
- * nothing. */
+ * chrome: the web writes the document's `lang`, a native client writes nothing. */
 
 export interface I18nValue {
   readonly language: Language;

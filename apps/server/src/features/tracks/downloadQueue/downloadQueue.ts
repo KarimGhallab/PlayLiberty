@@ -10,9 +10,8 @@ import {
 import type { TrackSeed } from '../types.js';
 
 /*
- * The download queue, and the one place a track joins it. The queue is the
- * `pending` rows, so joining is a lifecycle transition; the unit is the
- * operation, waking the worker once at the end, not once per track.
+ * The download queue, the one place a track joins it. The queue is the `pending`
+ * rows, so joining is a lifecycle transition; the unit is the operation.
  */
 export type DownloadQueueContext = Pick<
   AppContext,

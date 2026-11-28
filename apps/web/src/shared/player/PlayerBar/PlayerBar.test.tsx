@@ -21,9 +21,8 @@ import PlayerBar from './PlayerBar';
 const PLAYLIST = 'playlist-1';
 
 /*
- * The bar's identity links resolve against a real router, and the bar is the
- * shell that survives a route change as it does in the app. The two routes are
- * throwaway stubs; preloading makes the first render synchronous.
+ * The bar's identity links resolve against a real router, and the bar survives
+ * a route change as it does in the app; the routes are throwaway stubs.
  */
 async function renderBar(initialEntry = '/') {
   const rootRoute = createRootRoute({

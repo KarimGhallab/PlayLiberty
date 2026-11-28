@@ -17,8 +17,7 @@ import { usePlaylistActions } from './playlistActions';
 
 /*
  * The rule under test is which actions an account may perform, by its access;
- * the dialogs and mutations are the hook's implementation, not this test's
- * seam.
+ * the dialogs and mutations are the hook's implementation, not this seam.
  */
 
 function playlist(overrides: Partial<Playlist> = {}): Playlist {

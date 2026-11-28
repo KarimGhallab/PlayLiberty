@@ -1,6 +1,6 @@
 /*
  * The square the dialog shows, as fractions of the source image. Everything is
- * dimensionless: pan is a fraction of the stage's width, so the math needs no
+ * dimensionless: pan is a fraction of the stage width, so the math needs no
  * layout and stays the same at any rendered size.
  */
 

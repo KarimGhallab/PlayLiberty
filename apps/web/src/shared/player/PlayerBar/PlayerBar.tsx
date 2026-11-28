@@ -19,9 +19,7 @@ import { usePlayerBarCover } from './usePlayerBarCover';
 
 /*
  * The player bar: a floating dock, absent at rest and persistent once playback
- * exists. Its surface is the playing playlist's cover, blurred behind a veil;
- * the transport sits on the dock's centre line on the wide arrangement, and the
- * seek line rides the top edge with a touch-safe target.
+ * exists. Its surface is the playing playlist's cover; the seek line rides top.
  */
 
 enum ShortcutSlot {
@@ -72,8 +70,7 @@ export default function PlayerBar() {
   const { run, endRun } = usePlayPauseMorph(isPlaying);
 
   /* The keyboard transport, on the window so a press reaches it wherever focus
-   * sits. Space is the transport's wherever it is not text entry or an open
-   * modal surface; the arrows keep their control. The store is read at press. */
+   * sits. Space is the transport's except in text entry or an open modal. */
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.metaKey || event.ctrlKey || event.altKey) {
@@ -112,8 +109,7 @@ export default function PlayerBar() {
       }
 
       /* Shift and a letter: no control activates on one, so only text entry and
-       * an open menu or dialog keep it. The store's own actions carry the grace
-       * window and the clamp, exactly as the bar's buttons do. */
+       * an open menu or dialog keep it. The store's actions carry the clamp. */
       if (event.shiftKey) {
         const chord = event.key.toLowerCase();
 

@@ -5,9 +5,8 @@ import { prefersReducedMotion } from '../../useMediaQuery/useMediaQuery';
 import styles from './Menu.module.scss';
 
 /*
- * The one renderer every menu uses: the roles, the divider before a destructive
- * item, the close-then-return-focus contract, and the presence that lets an
- * exit finish. The caller owns the trigger, the open state and its styles.
+ * The one renderer every menu uses: roles, the destructive divider, the
+ * close-then-return-focus contract and exit presence; the caller owns the rest.
  */
 
 /** `--motion-fast`, 120ms: the one place this component names a time. */
@@ -83,9 +82,8 @@ export default function Menu({
     readonly style: CSSProperties;
   } | null>(null);
 
-  /* The panel's right edge stays under the trigger, as the anchored styles
-   * draw it. A short viewport flips it below rather than running it off the
-   * top, and a panel taller than either side scrolls. */
+  /* The panel's right edge stays under the trigger. A short viewport flips it
+   * below rather than off the top, and a taller panel scrolls. */
   useLayoutEffect(() => {
     if (!floating || !open) {
       return;
@@ -164,8 +162,6 @@ export default function Menu({
     return () => window.clearTimeout(exit);
   }, [open, mounted]);
 
-  /* A chosen item closes the menu and puts the keyboard back on the control it
-   * opened from, then runs its action. */
   const select = (item: MenuItem): void => {
     onClose();
     triggerRef.current?.focus();

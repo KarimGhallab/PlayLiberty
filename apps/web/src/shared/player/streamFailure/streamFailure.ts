@@ -9,9 +9,8 @@ import { mediaPath } from '../../api/endpoints/endpoints';
 import { transport } from '../../api/transport';
 
 /*
- * What to do about a stream that failed to load. The element cannot say why, so
- * the route's status gives three answers: gone is dropped, an expired session
- * is not a track fault, anything else is left alone.
+ * What to do about a stream that failed to load; the element cannot say why, so
+ * the route's status decides: gone drops, an expired session is not a fault.
  */
 
 /** The path the stream is read from, relative to the API prefix `send` adds. */

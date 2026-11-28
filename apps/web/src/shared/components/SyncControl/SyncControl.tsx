@@ -4,10 +4,8 @@ import Spinner from '../Spinner/Spinner';
 import styles from './SyncControl.module.scss';
 
 /*
- * The sync action's one shape: the caller's label states the scope, and the
- * glyph rests as a square where a pointer can hover while the words come out on
- * hover, focus, or during the run. The gallery starts a bulk sync with it and
- * the detail starts the current playlist's.
+ * The sync action's one shape: the caller's label states the scope, the glyph
+ * rests as a square, and the words come out on hover, focus or during the run.
  */
 
 interface SyncControlProps {

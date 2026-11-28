@@ -4,7 +4,6 @@
  * about who owns a key.
  */
 
-/* A control a press would activate, or a widget an arrow would navigate. */
 const KEY_OWNING_CONTROL = [
   'button',
   'a[href]',
@@ -20,7 +19,6 @@ const KEY_OWNING_CONTROL = [
   '[aria-haspopup]:not([aria-haspopup="false"])'
 ].join(',');
 
-/* Where a press still edits text. */
 const TYPING = 'input, textarea, select';
 
 /* The surfaces that read their own keys while they are open. */
@@ -41,9 +39,8 @@ function isTyping(target: HTMLElement | null): boolean {
 }
 
 /*
- * Space, the shift chords and the mute key: none of them activates a control,
- * since Enter and the pointer already do, so only text entry and an open menu
- * or dialog may keep the press.
+ * Space, the shift chords and the mute key: none activates a control, since
+ * Enter and the pointer do, so only text entry or an open menu may keep it.
  */
 export function ownsGlobalKey(event: KeyboardEvent): boolean {
   if (event.defaultPrevented) {

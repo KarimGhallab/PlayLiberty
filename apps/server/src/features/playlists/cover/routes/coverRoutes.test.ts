@@ -944,8 +944,7 @@ describe('choosing the stored region', () => {
     const { playlistId } = seedPlaylist(database(), owner.accountId);
 
     /* Stored 900x300, shown 300x900 after the quarter turn: the left band
-     * becomes the top third. A crop measured before the turn would keep a
-     * 900x100 strip instead of a 300x300 region. */
+     * becomes the top third. A crop before the turn would keep a 900x100 strip. */
     const playlist = PlaylistSchema.parse(
       (
         await upload(

@@ -50,7 +50,6 @@ tags:
     visible:
       id: egress-active-02-CH-264
     timeout: 30000
-# Leave the console for the library.
 - tapOn:
     id: screen-back
 - extendedWaitUntil:

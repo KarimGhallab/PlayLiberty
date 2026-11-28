@@ -5,9 +5,8 @@ import {
 } from '@playliberty/player';
 
 /*
- * The player state, shared by the store, the persistence and the components.
- * The queue is client state that never reaches the database and names the
- * playlist it was built from, or nothing for a track started on its own.
+ * The player state, shared by the store, persistence and components. The queue
+ * is client state, never persisted, naming its playlist or nothing.
  */
 
 export interface PlayerTrack extends PlaybackTrack {
@@ -41,7 +40,6 @@ export interface PersistedPlayerState {
   /* The order last heard, as ids into `sourceQueue`; empty while unshuffled,
    * where the source order is the order. */
   readonly orderIds: readonly string[];
-  /* Whether that order is a shuffle rather than the playlist's own. */
   readonly shuffle: boolean;
   /* Held as an id, not an index: a refetch merges by id and a drop shifts every
    * index after it, so an index would point at the wrong track. */
@@ -64,7 +62,6 @@ export interface PlayerState extends PlaybackState<PlayerTrack> {
     startTrackId: string,
     shuffle?: boolean
   ) => void;
-  /* Start one track on its own; the queue carries no playlist context. */
   readonly startBareTrack: (track: BareTrack) => void;
   readonly applyRefetch: (
     playlistId: string,
@@ -74,7 +71,7 @@ export interface PlayerState extends PlaybackState<PlayerTrack> {
   readonly remove: (id: string) => void;
   /*
    * Remove a track that cannot be played. A current track continues on the one
-   * after it, or stops at the end; a track that is not current is only removed.
+   * after it, or stops at the end; a non-current track is only removed.
    */
   readonly dropAndAdvance: (id: string) => void;
   /* Step one place forward over the queue as it stands, or nothing at the end

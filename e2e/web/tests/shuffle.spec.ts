@@ -6,8 +6,7 @@ import { expect, test } from '../support/test';
 
 /*
  * The shuffle as an order the transport walks and the list that shows it. The
- * failing track can never be queued, so the list order is a thing to assert
- * rather than a re-print of the queue.
+ * failing track can never be queued, so the list order is not a queue re-print.
  */
 
 const SOURCE = 'E2Eshuffle1';

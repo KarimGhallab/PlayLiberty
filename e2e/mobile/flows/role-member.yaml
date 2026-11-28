@@ -79,7 +79,6 @@ tags:
     notVisible:
       id: playlist-actions-sheet
     timeout: 15000
-# Sync is the header's own control on the detail, not a menu row.
 - assertVisible:
     id: detail-sync-control
     enabled: true

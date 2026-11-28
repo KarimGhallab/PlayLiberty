@@ -7,9 +7,8 @@ import {
 import { seekFractionPatch, seekPatch } from '../seek/seek.js';
 import type { SeekPatch } from '../seek/seek.js';
 
-/* The queue and the playhead both clients share. The transport is not here: a
- * client applies `seekTo`, reports status through `setPosition`, and settles
- * the seek, so a stale tick cannot replace the chosen target. */
+/* The queue and the playhead both clients share; the client owns the transport,
+ * so a stale tick cannot replace the seek target `seekTo` chose. */
 
 export interface PlaybackTrack {
   readonly id: string;

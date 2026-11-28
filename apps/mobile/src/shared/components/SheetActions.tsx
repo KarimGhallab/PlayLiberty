@@ -17,7 +17,6 @@ import Spinner from './Spinner';
 export interface SheetActionsProps {
   readonly testIDPrefix: string;
   readonly busy: boolean;
-  /* Whether the primary action has everything it needs. */
   readonly canSubmit: boolean;
   readonly addLabel: string;
   readonly addingLabel: string;

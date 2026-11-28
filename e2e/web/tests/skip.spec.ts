@@ -7,8 +7,7 @@ import { expect, test } from '../support/test';
 
 /*
  * Journey: the skip-non-music setting. The switch round-trips and survives a
- * reload, and a track keeps the value it was born with when its playlist
- * changes, because the write is not retroactive.
+ * reload, and a track keeps its born value because the write is not retroactive.
  */
 
 const OWNER = 'dev-user';

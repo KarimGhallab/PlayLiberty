@@ -7,8 +7,7 @@ import { expect, test } from '../support/test';
 
 /*
  * Journey: a track link, one account to another. The dev proxy fixes the
- * browser's identity, so the recipient is a second context whose requests carry
- * the partner's edge headers, exactly as a first request would create them.
+ * browser's identity, so the recipient is a second context carrying partner headers.
  */
 
 const SOURCE = 'E2EshareTrack01';

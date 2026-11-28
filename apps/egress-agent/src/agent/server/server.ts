@@ -38,9 +38,8 @@ import {
   UnknownConfigError
 } from '../switch/switch.js';
 
-/* The socket is the gate: only the owner may connect, so the pod's uid is the
- * only peer that can reach it. Node has no SO_PEERCRED, and the kernel already
- * enforces this at connect time. */
+/* The socket is the gate: only the pod's uid may connect, and the kernel
+ * enforces it at connect time; Node has no SO_PEERCRED. */
 const SOCKET_MODE = 0o600;
 const MAX_BODY_BYTES = 4096;
 

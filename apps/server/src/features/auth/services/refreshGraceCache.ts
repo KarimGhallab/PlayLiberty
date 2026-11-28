@@ -1,8 +1,7 @@
 import type { MobileToken } from '@playliberty/contracts';
 
-/* A lost response and a race replay the token just consumed, so its pair is
- * held briefly. The entry names that token, so an older token cannot claim it.
- * Process-local: a restart turning a race into reuse is the safe side. */
+/* A lost response replays the token just consumed, so its pair is held briefly;
+ * the entry names that token. Process-local: a restart fails safe. */
 
 export const REFRESH_GRACE_MS = 30_000;
 

@@ -14,10 +14,8 @@ import {
 import { expect, test } from '../support/test';
 
 /*
- * Journey: a playlist cover. The browser is the dev account; a partner owns the
- * shared playlists and sets their first cover through the API, so the share and
- * the access level are the server's facts. The upload itself always goes
- * through the dialog and the real file input.
+ * Journey: a playlist cover. The browser is the dev account while a partner owns
+ * the shared playlists; the upload always goes through the dialog and real input.
  */
 
 const API = `http://127.0.0.1:${SERVER_PORT}/api/v1`;

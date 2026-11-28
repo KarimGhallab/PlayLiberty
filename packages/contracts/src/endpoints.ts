@@ -184,9 +184,8 @@ export const endpoints = {
       ...VALIDATED_WRITE_ERRORS
     ]
   }),
-  /* Sign-out ends the family behind the edge: the access token authenticates,
-   * the body names the refresh token, and the answer is empty whether or not
-   * anything was revoked. */
+  /* Sign-out ends the family behind the edge: the access token authenticates, the
+   * body names the refresh token, and the answer is empty whatever was revoked. */
   revokeSession: defineCommandEndpoint({
     method: HttpMethod.Post,
     path: '/session/revoke',

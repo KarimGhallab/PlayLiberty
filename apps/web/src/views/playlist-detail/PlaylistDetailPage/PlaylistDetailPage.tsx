@@ -111,7 +111,7 @@ import TrackListSkeleton from './TrackListSkeleton/TrackListSkeleton';
 
 /*
  * A list this long swaps its order slower than a frame, so the skeleton stands
- * in front of the exchange; a shorter one lands before the skeleton could paint.
+ * in front of the exchange; a shorter one lands before it could paint.
  */
 const REORDER_HOLD_ROWS = 50;
 
@@ -783,10 +783,8 @@ export default function PlaylistDetailPage() {
               onPress={() => actions.syncNow(playlistId)}
             />
           ) : null}
-          {/*
-           * The labelled button above the phone breakpoint, the floating action
-           * below it, one at a time; absent for a reader, like any control.
-           */}
+          {/* The labelled button above the phone breakpoint, the floating action
+           * below it, one at a time; absent for a reader, like any control. */}
           {memberCanWrite && !isMobile ? (
             <div className={styles.playlistDetail__addWrap}>
               <button
@@ -1029,7 +1027,7 @@ export default function PlaylistDetailPage() {
                   ).map(association => {
                     /*
                      * A non-current row is told `playing: false`; the global
-                     * `isPlaying` would re-render every row on a play or a pause.
+                     * `isPlaying` would re-render every row on a play or pause.
                      */
                     const isCurrent = association.track.id === currentId;
 

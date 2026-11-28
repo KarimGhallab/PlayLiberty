@@ -3,8 +3,7 @@ import { expect, test } from '../support/test';
 
 /*
  * Journey 2: the sync a create starts. The create answers before the reconcile
- * finishes, but the fake settles at once, so `Syncing` is asserted only as "not
- * the settled state".
+ * finishes, but the fake settles at once, so `Syncing` means "not settled".
  */
 
 const PLAYLIST_ID = 'E2Esyncplaylist';

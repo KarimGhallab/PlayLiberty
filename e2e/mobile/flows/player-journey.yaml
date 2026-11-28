@@ -52,7 +52,6 @@ name: The player crosses a queue and a navigation
     visible:
       id: player-bar
     timeout: 15000
-# Advance once in the bar.
 - tapOn:
     id: player-next
     waitToSettleTimeoutMs: 0
@@ -76,7 +75,6 @@ name: The player crosses a queue and a navigation
       id: player-title
       text: Kind Of Blue
     timeout: 15000
-# Leave the detail; the bar stays over the gallery.
 - tapOn:
     id: detail-back
 - extendedWaitUntil:

@@ -16,9 +16,8 @@ import {
 } from '@playliberty/youtube';
 
 /*
- * The E2E adapter, the only seam an E2E test fakes: YouTube is external and
- * non-deterministic, so a browser cannot sync against it. A test loads it
- * only under `NODE_ENV=test`, and downloads copy committed media.
+ * The E2E adapter, the only seam a test fakes: YouTube is non-deterministic, so
+ * a test loads it only under `NODE_ENV=test`, with committed media.
  */
 
 interface ScenarioEntry {

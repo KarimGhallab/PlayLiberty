@@ -10,9 +10,8 @@ import { addPlaylist } from '../support/playlists';
 import { expect, test } from '../support/test';
 
 /*
- * Journeys through the library: adding a playlist and reading the gallery it
- * lands in. The items are the server's, carrying the source's own title and
- * count, which the client never knew before the request.
+ * Journeys through the library: adding a playlist and reading the gallery. The
+ * items are the server's, carrying the source's own title and count.
  */
 
 const PLAYLIST_ID = 'E2Eplaylist1';
@@ -89,8 +88,8 @@ test('the gallery marks what is not stored', async ({ page }) => {
 });
 
 /*
- * The bar is chrome and a menu is the fresher tier, so a card partway down puts
- * the panel's foot in the bar's band and the press proves it was not swallowed.
+ * The bar is chrome and a menu the fresher tier, so a card partway down puts the
+ * panel's foot in the bar's band and the press proves it was not swallowed.
  */
 test('a playlist’s action menu covers the docked bar', async ({ page }) => {
   /* Short enough that the first card's panel reaches the bar's band. */

@@ -12,9 +12,8 @@ import type {
 import type { Messages } from '../en.js';
 
 /*
- * Hand-rolled rather than `Intl`: Hermes proxies the platform ICU, so
- * `Intl.NumberFormat` output varies by Android version and there is no
- * `Intl.RelativeTimeFormat`. One decision is one string on both clients.
+ * Hand-rolled rather than `Intl`: Hermes proxies the platform ICU, so output
+ * varies by Android version and `Intl.RelativeTimeFormat` is missing.
  */
 
 const SECOND_IN_MILLISECONDS = 1000;
@@ -26,8 +25,7 @@ function toMilliseconds(value: number | Date): number {
   return value instanceof Date ? value.getTime() : value;
 }
 
-/**
- * A future timestamp reads `just now`, so clock skew never shows a negative
+/** A future timestamp reads `just now`, so clock skew never shows a negative
  * age. The ladder boundaries live here; the catalog holds only the words.
  */
 export function formatRelativeTime(
@@ -96,8 +94,7 @@ const SYNC_STATE_KEYS: Record<PlaylistSyncStatus, MessageKey<Messages>> = {
   [PlaylistSyncStatus.Blocked]: 'syncState.blocked'
 };
 
-/**
- * The word survives a tone that cannot be seen. A never-synced playlist still
+/** The word survives a tone that cannot be seen. A never-synced playlist still
  * reads `Up to date`; `formatLastSynced` carries that state.
  */
 export function syncStateLabel(
@@ -107,10 +104,8 @@ export function syncStateLabel(
   return t(SYNC_STATE_KEYS[status]);
 }
 
-/**
- * The two facts a row states, in order: what the file is, then what the source
- * is. Null means the fact is the default and stays unsaid. A stored track
- * whose source was removed is `retained`, a word no other state can carry.
+/** The two facts a row states, in order: what the file is, then what the source
+ * is. Null means the default and stays unsaid; a removed source reads `retained`.
  */
 export interface TrackStateFacts {
   readonly file: string | null;
@@ -188,8 +183,7 @@ function pad(value: number): string {
   return value.toString().padStart(2, '0');
 }
 
-/**
- * `M:SS`, padded to `H:MM:SS` past an hour so the hour column lines up. It
+/** `M:SS`, padded to `H:MM:SS` past an hour so the hour column lines up. It
  * reads the same in every language, so it takes no translator.
  */
 export function formatDuration(seconds: number): string {

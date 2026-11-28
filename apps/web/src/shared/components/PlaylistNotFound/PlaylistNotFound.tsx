@@ -6,9 +6,8 @@ import { useI18n } from '@playliberty/i18n';
 import styles from './PlaylistNotFound.module.scss';
 
 /*
- * The not-found state: the list area's own state when the playlist query answers
- * 404. A playlist that does not exist and one the account cannot see share one
- * status, so the copy names neither. The heading is the page's own `h1`.
+ * The not-found state: the list area's state when the playlist query answers
+ * 404. Missing and invisible share one status, so the copy names neither.
  */
 export default function PlaylistNotFound() {
   const { t } = useI18n();

@@ -16,8 +16,7 @@ import { SeekDirection, currentTrack } from '../types';
 
 /*
  * The one audio element, in the shell so playback survives a route change, and
- * the only component that touches it. Exactly one track is reachable at a time:
- * a new id replaces the source, nothing is prefetched.
+ * the only component that touches it. A new id replaces the source.
  */
 
 export default function PlayerAudio() {
@@ -140,7 +139,7 @@ export default function PlayerAudio() {
 
   /*
    * The resume seek waits for metadata: `currentTime` set before the browser
-   * knows the duration is silently dropped, and the track starts at zero.
+   * knows the duration is dropped, and the track starts at zero.
    */
   useEffect(() => {
     const audio = audioRef.current;

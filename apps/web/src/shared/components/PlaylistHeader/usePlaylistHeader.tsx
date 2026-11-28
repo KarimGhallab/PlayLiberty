@@ -38,8 +38,7 @@ import { playlistDoorProps } from './playlistDoor/playlistDoor';
 
 /*
  * The header's shared seam: cover state, identity block and menu model, built
- * once so the arrangements cannot drift. Each control is drawn only when the
- * caller offers its callback.
+ * once so the arrangements cannot drift. Each control waits for its callback.
  */
 
 /* Which start control a press belongs to, so only it shows the in-flight
@@ -92,16 +91,12 @@ export interface PlaylistHeaderSeam {
    * together, false where the page heading already names it. */
   namedPlay?: boolean;
   playbackFailed?: boolean;
-  /* Whether this header's play or shuffle is the press waiting on its read. */
   playbackStarting?: boolean;
-  /* Whether any start for this playlist is waiting: every start control waits. */
   playbackBusy?: boolean;
-  /* Which start control the in-flight press belongs to. */
   startingControl?: PlaybackStartControl;
   onRetryPlayback?: () => void;
 }
 
-/* The seam plus the arrangement's own choice of where the panel may paint. */
 interface PlaylistHeaderOptions extends PlaylistHeaderSeam {
   /* A card hero whose cover clips: the panel leaves the picture instead of
    * being cropped by it. */

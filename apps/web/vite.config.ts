@@ -15,9 +15,7 @@ export default defineConfig(({ mode }) => {
     'http://127.0.0.1:8080';
 
   /* The dev server stands in for the Pangolin edge, the only injector of the
-   * Remote-* headers. It is local and unauthenticated: never expose it. The user
-   * id must be a real Pangolin user, because the Integration API binds the mobile
-   * token to it. */
+   * Remote-* headers: local and unauthenticated, never expose it. */
   const devIdentity: Readonly<Record<string, string>> = {
     'Remote-User':
       env.DEV_REMOTE_USER ?? process.env.DEV_REMOTE_USER ?? 'dev-user',

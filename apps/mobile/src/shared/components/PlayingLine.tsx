@@ -13,8 +13,6 @@ export interface PlayingLineProps {
   readonly playing: boolean;
 }
 
-/* The playing queue's mark: an amber rule that enters from its start with the
- * queue and withdraws when it pauses or another playlist takes over. */
 export default function PlayingLine({ playing }: PlayingLineProps) {
   const reduceMotion = useReduceMotion();
   const reveal = useRef(new Animated.Value(playing ? 1 : 0)).current;

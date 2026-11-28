@@ -13,9 +13,8 @@ import {
 import { expect, test } from '../support/test';
 
 /*
- * The tab never asked for this create, so the only way the library gains the
- * item is the pushed event. The title is the source's own, never fetched by the
- * tab, so a pass means the refetch happened rather than a re-render.
+ * The tab never asked for this create, so only the pushed event can put the item
+ * in the library; the title proves a refetch rather than a re-render.
  */
 
 const SOURCE = 'E2Elive0001';

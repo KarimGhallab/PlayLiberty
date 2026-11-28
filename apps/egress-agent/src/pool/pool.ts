@@ -10,9 +10,8 @@ export function endpointOf(content: string): string | null {
   return ENDPOINT_PATTERN.exec(content)?.[1] ?? null;
 }
 
-/* The file stem is the name, and the `NN-` prefix is the round-robin order:
- * Proton's comment lines are not a contract. A config with no endpoint is
- * reported with a null rather than dropped, so a broken file stays visible. */
+/* The file stem is the name and the `NN-` prefix the order: Proton's comments
+ * are no contract; a config with no endpoint is reported, not dropped. */
 export async function readPool(
   directory: string
 ): Promise<EgressAgentConfig[]> {

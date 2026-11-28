@@ -49,7 +49,6 @@
     transform: scaleX(1);
   }
 
-  /* The tile and the row clip their line in this box. */
   &__line {
     position: absolute;
     inset: 0;
@@ -987,8 +986,6 @@
     padding: var(--space-4);
   }
 
-  /* The tile arrangement: the cover above the identity, the mark, the shuffle
-   * and the overflow in a row under it, the play on the cover's corner. */
   &[data-arrangement='tile'] {
     display: grid;
     grid-template-areas:

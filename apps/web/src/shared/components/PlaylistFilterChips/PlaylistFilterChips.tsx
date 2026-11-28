@@ -31,7 +31,6 @@ interface PlaylistFilterChipsProps {
   provider: Provider;
   active: TrackFilterState | null;
   disabled?: boolean;
-  /* Whether a status with no tracks is drawn. */
   showEmpty?: boolean;
   /* The word for All where another All on screen counts playlists. */
   allLabelKey?: MessageKey<Messages>;
@@ -44,7 +43,6 @@ interface Chip {
   readonly tone: ChipTone;
 }
 
-/* The app maps the shared tone name to its own chip class. */
 const CHIP_TONES: Readonly<Record<TrackTone, ChipTone>> = {
   [TrackTone.Pending]: 'pending',
   [TrackTone.Downloading]: 'downloading',

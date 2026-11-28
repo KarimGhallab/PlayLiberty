@@ -23,8 +23,8 @@ import PlaylistDetailPage from './views/playlist-detail/PlaylistDetailPage/Playl
 import TrackPage from './views/track/TrackPage/TrackPage';
 
 /*
- * The bar and the audio element are siblings of the outlet, not children of a
- * route, so playback survives navigation. Exported for the shell test.
+ * The bar and the audio element are siblings of the outlet, not route children,
+ * so playback survives navigation. Exported for the shell test.
  */
 export function AppShell() {
   /* One connection for the tab, held across navigation rather than reopened. */

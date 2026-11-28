@@ -11,9 +11,8 @@ import type { EndpointDeclaration } from '@playliberty/contracts';
 import { HttpMethod } from '@playliberty/contracts';
 
 /*
- * One registration for every route: the method and the path come from the
- * endpoint declaration, so a path is written once and the transport cannot
- * drift from the contract. The handler keeps its own request and reply types.
+ * One registration for every route: method and path come from the endpoint
+ * declaration, so a path is written once and the transport cannot drift.
  */
 
 type EndpointHandler<Route extends RouteGenericInterface> = RouteHandlerMethod<

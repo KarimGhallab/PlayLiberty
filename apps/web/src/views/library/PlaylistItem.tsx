@@ -31,9 +31,7 @@ interface PlaylistItemProps {
   onPlay: () => void;
   /* Start this playlist, shuffled, or turn its shuffle off. */
   onShuffle: () => void;
-  /* Whether this item's start control is waiting on its queue read. */
   playbackStarting: boolean;
-  /* Which of the two start controls was pressed. */
   startingControl: PlaybackStartControl;
 }
 

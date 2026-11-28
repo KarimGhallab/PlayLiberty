@@ -8,9 +8,8 @@ import styles from './Dialog/Dialog.module.scss';
 import Spinner from './Spinner/Spinner';
 
 /*
- * `RenamePlaylistInputSchema` is the client's own half of the check: an empty or
- * over-long name never leaves the browser. `problem` and the schema's message
- * share one slot, since a person sees one field and one thing wrong.
+ * `RenamePlaylistInputSchema` is the client's half of the check: an empty or
+ * over-long name never leaves the browser. `problem` shares its one error slot.
  */
 
 interface RenamePlaylistDialogProps {

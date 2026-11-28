@@ -10,9 +10,8 @@ import Spinner from '../../../shared/components/Spinner/Spinner';
 import styles from './AddPlaylistDialog.module.scss';
 
 /*
- * The schema is the client's half of the check and the server's is the other: a
- * URL the server refuses comes back as a problem in the same slot, so the one
- * field shows one thing wrong with it.
+ * The schema is the client's half of the check: a URL the server refuses comes
+ * back as a problem in the same slot, so one field shows one thing wrong.
  */
 
 interface AddPlaylistDialogProps {

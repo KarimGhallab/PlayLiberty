@@ -107,7 +107,6 @@ name: A video is added to two playlists, then removed and restored
       id: undo-snackbar
     timeout: 15000
 - assertVisible: Freddie Freeloader
-# Leave the device in the library.
 - tapOn:
     id: detail-back
 - extendedWaitUntil:

@@ -201,8 +201,8 @@ describe('what a read share grants', () => {
       (await get(`/api/v1/playlists/${playlistId}/tracks`, reader)).statusCode
     ).toBe(200);
 
-    // Stream refuses track_not_stored because no bytes are on disk here. Being
-    // neither track_not_found nor forbidden shows the read share reached it.
+    // The stream returns the stored bytes: the file is on disk, and the read
+    // share reached it.
     const stream = await get(`/api/v1/tracks/${stored.trackId}/stream`, reader);
     expect(stream.statusCode).toBe(200);
     expect(stream.body).toBe('the-audio');

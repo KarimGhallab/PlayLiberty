@@ -27,8 +27,7 @@ interface GrantBrand {
 }
 
 /* A grant can only come from this module, so a service cannot be called with a
- * hand-made permission. The refusal is the need's, for a row that vanished
- * after the check. */
+ * hand-made permission. The refusal is the need's, for a vanished row. */
 export interface PlaylistGrant extends GrantBrand {
   readonly accountId: string;
   readonly playlistId: string;

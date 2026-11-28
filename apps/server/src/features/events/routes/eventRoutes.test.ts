@@ -44,7 +44,7 @@ afterEach(async () => {
 
 /*
  * A reader for an event stream's frames: a blank line separates them, and a
- * comment frame the heartbeat: `nextEvent` skips it, `nextFrame` returns it.
+ * comment frame is the heartbeat, which `nextEvent` skips.
  */
 class SseReader {
   private _buffer = '';

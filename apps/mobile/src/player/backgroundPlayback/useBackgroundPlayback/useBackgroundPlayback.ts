@@ -13,8 +13,8 @@ import {
 } from '../backgroundPlaybackState/backgroundPlaybackState';
 
 /*
- * The bridge between the player store and the Android media service: a press
- * starts it, state mirrors into it, commands return to the same store actions.
+ * The player store's bridge to the Android media service: a press starts it,
+ * state mirrors into it, commands return to the same store actions.
  */
 export function useBackgroundPlayback(
   config: ApiConfig | null,

@@ -5,8 +5,7 @@ import { e2eInstanceIndices, instancePaths } from './paths';
 
 /*
  * `better-sqlite3` does not create its directory, so each instance's data
- * directory must exist before boot. The scenario directory is created once,
- * and cleaning each file keeps a run from reading a previous answer.
+ * directory exists before boot; cleaning each scenario file stops stale answers.
  */
 export default async function globalSetup(): Promise<void> {
   await Promise.all(

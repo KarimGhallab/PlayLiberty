@@ -41,7 +41,6 @@ tags:
       id: egress-action-03-US-480
     direction: DOWN
     timeout: 30000
-# The refused exit never gains the active mark.
 - assertNotVisible:
     id: egress-active-03-US-480
 - tapOn:

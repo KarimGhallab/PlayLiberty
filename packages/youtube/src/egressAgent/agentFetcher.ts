@@ -9,9 +9,8 @@ import type {
 } from '../types.js';
 
 /*
- * Both source calls through the egress agent. The server owns the download
- * options and hands them to the agent per request; the stored-file contract
- * (remux, probe, rename) stays on this side of the socket.
+ * Both source calls go through the egress agent, which receives the download
+ * options per request; the stored-file contract (remux, probe, rename) stays here.
  */
 export class EgressAgentFetcher implements ISourceFetcher {
   constructor(

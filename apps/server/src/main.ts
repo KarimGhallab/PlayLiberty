@@ -16,7 +16,7 @@ import {
 
 /*
  * The one seam an end-to-end run fakes: a dynamic import behind the test
- * harness and a scenario path, so production never carries or reaches the fake.
+ * harness and a scenario path, so production never carries the fake.
  */
 async function createYoutubeOverride(
   runtime: Runtime,

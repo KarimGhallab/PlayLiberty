@@ -3,9 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /*
- * `tsc` copies `.ts` and nothing else, so the fake's fixtures would be missing
- * from the output. Only the E2E build needs them, because the production build
- * omits the test harness.
+ * `tsc` copies `.ts` only, so the fake's fixtures would be missing. Only the
+ * E2E build needs them; production omits the test harness.
  */
 
 const here = dirname(fileURLToPath(import.meta.url));

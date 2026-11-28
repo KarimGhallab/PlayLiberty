@@ -7,8 +7,7 @@ import { usePlaylistHeader } from './usePlaylistHeader';
 
 /*
  * The card arrangement: the cover as a square block above the identity, the
- * actions on the cover's scrim. The detail draws it as its hero, the library as
- * one item of its grid, and `item` is the whole of the difference.
+ * actions on its scrim. `item` is the whole of the difference from the hero.
  */
 
 export type PlaylistCardHeaderProps = Omit<

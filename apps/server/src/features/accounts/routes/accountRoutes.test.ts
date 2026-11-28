@@ -16,7 +16,7 @@ afterEach(async () => {
 
 /*
  * Accounts are provisioned through the identity hook, as the app does, so the
- * directory lists rows the app really made. The name is always sent.
+ * directory lists rows the app made. The name is always sent.
  */
 function provision(
   pangolinUserId: string,

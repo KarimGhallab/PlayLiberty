@@ -34,19 +34,16 @@ export interface IClientReportStore {
   save(report: ClientReport): Promise<void>;
 }
 
-/* The drain side: the runtime reads the queue and removes what it sent. */
 export interface IReportQueue {
   pending(): Promise<ClientReport[]>;
   remove(id: string): Promise<void>;
 }
 
-/* The session as diagnostics sees it: a gate and a sign-out notification. */
 export interface SessionSource {
   usable(): Promise<boolean>;
   subscribe(listener: (signedIn: boolean) => void): () => void;
 }
 
-/* The one method the global capture adapter needs. */
 export interface IClientFailureReporter {
   capture(error: unknown, kind: ClientReportKind): Promise<void>;
 }

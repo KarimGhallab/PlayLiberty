@@ -127,7 +127,6 @@ name: The detail arranges the list and returns to the whole of it
     visible:
       id: track-row
     timeout: 15000
-# Leave the device in the library.
 - tapOn:
     id: detail-back
 - extendedWaitUntil:

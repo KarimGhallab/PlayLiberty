@@ -5,16 +5,14 @@ import styles from './ReadFailure.module.scss';
 
 /*
  * A blocking read that failed, and the one way back: the sentence the problem
- * maps to (the server's own `detail` for a code this client does not know), and a
- * retry that refetches the read that failed, never a reload.
+ * maps to, and a retry that refetches the failed read, never a reload.
  */
 
 interface ReadFailureProps {
   /** The fallback sentence, shown when the error maps to no problem sentence. */
   readonly message: string;
-  /**
-   * The failed read's error; its problem is what the sentence is read from when
-   * it is an `ApiError`.
+  /** The failed read's error; its problem feeds the sentence when it is an
+   * `ApiError`.
    */
   readonly error: unknown;
   /** Refetch the read that failed. Never a reload: the one read, one press. */

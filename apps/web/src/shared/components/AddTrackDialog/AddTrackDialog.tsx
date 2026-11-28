@@ -10,9 +10,8 @@ import Spinner from '../Spinner/Spinner';
 import styles from './AddTrackDialog.module.scss';
 
 /*
- * The add-a-track dialog: one request for the whole batch, resolving the video
- * once and answering one outcome per chosen playlist. A refusal names the
- * playlists and no cause, so the batch cannot enumerate other accounts'.
+ * The add-a-track dialog: one request for the whole batch, one outcome per
+ * chosen playlist. A refusal names the playlists and no cause.
  */
 
 interface AddTrackDialogProps {

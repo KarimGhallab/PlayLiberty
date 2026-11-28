@@ -100,9 +100,8 @@ export const TrackFileStatusCountsSchema = z.object({
   [TrackFileStatus.Unavailable]: nonNegative
 });
 
-/* The playlist read plus file-status counts over the whole playlist, never the
- * page's rows; their sum is `trackCount`. `remoteRemoved` is the retained
- * overlay on `stored`, so it is counted beside the buckets. */
+/* File-status counts over the whole playlist, never the page's rows, summing to
+ * `trackCount`; `remoteRemoved` is the retained overlay, counted beside them. */
 export const PlaylistWithCountsSchema = PlaylistSchema.extend({
   counts: TrackFileStatusCountsSchema,
   remoteRemoved: nonNegative

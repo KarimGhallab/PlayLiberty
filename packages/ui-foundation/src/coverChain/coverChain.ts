@@ -85,8 +85,7 @@ export interface PlayerCoverSelection {
 }
 
 /* The custom image, then the cover track, then the playing track, then the
- * sleeve. A failure at one level falls to the next; the latest failure skips
- * every level above it. */
+ * sleeve. A failure falls to the next level; the latest failure skips above it. */
 export function selectPlayerCover(
   fields: PlayerCoverFields,
   failure: PlayerCoverFailure

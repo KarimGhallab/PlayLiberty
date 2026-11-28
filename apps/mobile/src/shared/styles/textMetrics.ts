@@ -6,8 +6,7 @@ type TextSize =
   'text-xs' | 'text-sm' | 'text-md' | 'text-lg' | 'text-xl' | 'text-2xl';
 type Leading = 'leading-tight' | 'leading-normal' | 'leading-relaxed';
 
-/**
- * The system text scale, capped where a fixed layout would break. The cap is
+/** The system text scale, capped where a fixed layout would break; the cap is
  * passed to the font as `maxFontSizeMultiplier`.
  */
 export function useTextScale(cap: number = Infinity): number {
@@ -16,8 +15,7 @@ export function useTextScale(cap: number = Infinity): number {
   return Math.min(fontScale, cap);
 }
 
-/**
- * The line box for a token size at that scale: a leading written for 1.0
+/** The line box for a token size at that scale: a leading written for 1.0
  * collides once the glyphs grow.
  */
 export function lineHeightFor(

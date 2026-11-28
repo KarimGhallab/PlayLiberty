@@ -47,5 +47,4 @@ name: A track change crosses the screen-off boundary
     visible:
       id: player-bar
     timeout: 15000
-# The device check waits for the next title and then wakes the phone.
 - pressKey: Lock

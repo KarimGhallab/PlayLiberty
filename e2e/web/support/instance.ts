@@ -7,9 +7,8 @@ import type { Scenario } from '@playliberty/e2e-shared';
 import { FAKE_SCRIPT } from './paths';
 
 /*
- * A scenario is written to the worker's file so a test restarts nothing. The
- * reset goes through the Vite dev server, the only thing that injects the edge
- * identity the server fails closed without.
+ * A scenario is written to the worker's file so a test restarts nothing; the
+ * reset goes through the Vite dev server, the only thing injecting edge identity.
  */
 
 export type {

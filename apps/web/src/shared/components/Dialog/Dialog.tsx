@@ -6,8 +6,7 @@ import styles from './Dialog.module.scss';
 
 /*
  * Every dialog is this node with different children, so arrival and exit are
- * written once. `open` drives a two-phase presence: the node stays mounted
- * through its exit, which a timer at `EXIT_MS` ends, not `animationend`.
+ * written once. `open` keeps the node mounted until `EXIT_MS` ends the exit.
  */
 
 /** `--motion-base`, 180ms. The one place this component names a time. */
@@ -18,12 +17,12 @@ const scrimStyle = {
 } as CSSProperties;
 
 /*
- * A reader who asked for no motion gets the state change with no wait, matching
- * the stylesheet's own `prefers-reduced-motion` drop.
+ * A reader who asked for no motion gets the change with no wait, matching the
+ * stylesheet's own `prefers-reduced-motion` drop.
  */
 /*
  * What a Tab press can land on: a stopped control is not a stop, a hidden input
- * is not tabbable, and `[tabindex="-1"]` is dropped as programmatic-only.
+ * is not tabbable, and `[tabindex="-1"]` is programmatic-only.
  */
 const FOCUSABLE_SELECTOR = [
   'a[href]:not([hidden])',

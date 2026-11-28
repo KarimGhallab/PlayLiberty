@@ -36,8 +36,7 @@ interface TrackRowProps {
   readonly onPlay: (trackId: string) => void;
   /** Retry a failed download. Absent when the caller cannot act on the track. */
   readonly onRetry?: (trackId: string) => void;
-  /**
-   * Re-fetch a failed fileless track whole, without trimming. Absent when the
+  /** Re-fetch a failed fileless track whole, without trimming; absent when the
    * caller cannot act on the track.
    */
   readonly onFetchWhole?: (trackId: string) => void;

@@ -60,7 +60,6 @@ name: A cover is framed, saved, seen again and removed
     visible:
       id: cover-zoom
     timeout: 20000
-# Frame the image: pan it left, then raise the zoom from the rail.
 - swipe:
     start: 70%, 50%
     end: 40%, 50%
@@ -74,7 +73,6 @@ name: A cover is framed, saved, seen again and removed
     notVisible:
       id: cover-sheet
     timeout: 30000
-# Leave the playlist for the gallery, then come back to it.
 - tapOn:
     id: detail-back
 - extendedWaitUntil:
@@ -123,7 +121,6 @@ name: A cover is framed, saved, seen again and removed
     notVisible:
       id: cover-sheet
     timeout: 15000
-# Leave the device in the gallery, with the playlist back on its fallback cover.
 - tapOn:
     id: detail-back
 - extendedWaitUntil:

@@ -1,7 +1,7 @@
 /*
  * The geometry is generated from the pinned icon set, never drawn by hand, so
  * the generator's frames are the one source of truth. The component owns the
- * strip and nothing else; `data-state` on an ancestor picks the resting frame.
+ * strip; `data-state` on an ancestor picks the resting frame.
  */
 
 /* The distance between frames, in SVG user units. */

@@ -8,15 +8,13 @@ import Spinner from '../Spinner/Spinner';
 import styles from './SyncError.module.scss';
 
 /*
- * The sync error replaces the summary rather than joining it. The server's
- * diagnostic is an unbounded string, so it sits behind a reveal control; the
- * sentence is a mapped phrase and never the server's own words.
+ * The sync error replaces the summary. The server's diagnostic is unbounded, so
+ * it sits behind a reveal; the sentence is a mapped phrase, never its words.
  */
 
 interface SyncErrorProps {
-  /* How many tracks are stored, for the reassurance; null when the count is
-   * not known, in which case the reassurance is absent. Never the playlist's
-   * association count: the tracks that were never stored are not here. */
+  /* How many tracks are stored, for the reassurance; null when the count is not
+   * known. Never the playlist's association count: unstored tracks are absent. */
   storedCount: number | null;
   provider: Provider;
   /* The server's own diagnostic, behind the reveal control. Null when there is

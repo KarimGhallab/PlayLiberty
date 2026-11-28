@@ -208,7 +208,6 @@ export function playlistAudiences(
   }));
 }
 
-/* The single-playlist projection of the batch resolver. */
 export function playlistAudience(
   database: DatabaseHandle,
   playlistId: string
@@ -218,7 +217,6 @@ export function playlistAudience(
   );
 }
 
-/* The track projection: its holding playlists, then their audiences. */
 export function trackAudience(
   database: DatabaseHandle,
   trackId: string

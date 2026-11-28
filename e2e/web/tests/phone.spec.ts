@@ -11,8 +11,7 @@ import { expect, test } from '../support/test';
 
 /*
  * Journey: the phone. Runs only in the `phone` project (390x844, touch on), the
- * one place the phone arrangement is rendered and a gesture is real, and the one
- * place a hit area is measured where it is drawn.
+ * one place phone layout and real gestures exist and a hit area is measured.
  */
 
 const SOURCE = 'E2Ephone001';
@@ -27,8 +26,7 @@ const OVERFLOW = 28;
 
 /*
  * The hit area is invisible, so it is measured by what a point resolves to: 1px
- * inside the edge of the target a control owes must still land on it, whichever
- * box the control draws.
+ * inside the edge a control owes must still land on it, whichever box it draws.
  */
 async function measureTarget(
   locator: Locator
@@ -189,8 +187,8 @@ test('a tap above the seeker moves the playhead', async ({ page, request }) => {
 });
 
 /*
- * The level is the OS's on a phone: no mute, no rail, and a level persisted on a
- * desktop must not arrive here as a quiet the user cannot undo.
+ * The level is the OS's on a phone: no mute, no rail, and a desktop-persisted
+ * level must not arrive as a quiet the user cannot undo.
  */
 test('a phone leaves the level to the OS', async ({ page, request }) => {
   await page.addInitScript(() => {

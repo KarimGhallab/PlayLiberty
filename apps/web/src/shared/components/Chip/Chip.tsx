@@ -2,7 +2,7 @@ import styles from './Chip.module.scss';
 
 /*
  * The one interactive chip: a border and a word, an optional count, and a dot
- * that appears when the chip is in force. Layout belongs to the caller.
+ * when it is in force. Layout belongs to the caller.
  */
 
 export type ChipTone =

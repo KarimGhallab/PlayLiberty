@@ -9,9 +9,8 @@ import type {
 import { SourceFailureKind, YoutubeSourceKind } from '../../types.js';
 import { isValidVideoId } from '../../validateYoutubeUrl/validateYoutubeUrl.js';
 
-/* The one description of the agent socket: the agent writes replies through
- * `wireReply`, the client decodes them through `decodeReply`, and neither
- * writes a status code or body field by hand. */
+/* The one description of the agent socket: replies go through `wireReply` and
+ * `decodeReply`, so neither side writes a status code or body field by hand. */
 
 export enum AgentMethod {
   Get = 'GET',

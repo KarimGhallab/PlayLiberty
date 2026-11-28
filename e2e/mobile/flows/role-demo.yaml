@@ -24,7 +24,6 @@ tags:
           timeout: 60000
 - assertVisible:
     id: account-door
-# The account sheet names the role; the ceiling is explained at each control.
 - tapOn:
     id: account-door
 - extendedWaitUntil:
@@ -50,7 +49,6 @@ tags:
 - assertVisible: Demo accounts cannot create playlists.
 - tapOn:
     id: gallery-actions
-# The shared scope leaves the partner's playlist as the only card.
 - tapOn:
     id: scope-shared
 - extendedWaitUntil:
@@ -96,7 +94,6 @@ tags:
       id: playlist-sync-state
       text: Up to date
     timeout: 30000
-# The shared playlist's stored row plays.
 - scrollUntilVisible:
     element:
       text: Demo Song
@@ -192,7 +189,6 @@ tags:
     notVisible:
       id: playlist-actions-sheet
     timeout: 15000
-# Sync is the header's own control on the detail, not a menu row.
 - assertVisible:
     id: detail-sync-control
     enabled: true

@@ -17,9 +17,8 @@ import type { DatabaseHandle } from '../../../platform/database/client.js';
 import { egressConfigs } from '../../../platform/database/schema.js';
 
 /*
- * The pool is the agent's fact and the history is the server's. Reconciling is
- * the only writer that turns one into the other, and an unreachable agent is an
- * answer, not an error: the page must still draw the last known pool.
+ * The pool is the agent's fact, the history the server's; reconciling is the
+ * only writer. An unreachable agent is an answer, so the page still draws.
  */
 
 /* The agent is authoritative for the pool and the loaded config; the row's
@@ -131,8 +130,7 @@ export type CheckOutcome =
 
 /*
  * The switch action: apply the config if needed, then check it. The check is
- * the evidence the row stores; a refused switch writes nothing, so the active
- * row stays as it was.
+ * the evidence the row stores; a refused switch writes nothing.
  */
 export async function switchEgress(
   database: DatabaseHandle,
@@ -187,9 +185,8 @@ export async function checkEgress(
 }
 
 /*
- * A check is evidence, not a download: it writes the row it measured and the
- * active flag the agent reports after the switch, and nothing else. A check
- * that fails at the listing still keeps the exit address it managed to read.
+ * A check is evidence, not a download: it writes the measured row and the
+ * active flag only. A failed listing keeps the exit address it read.
  */
 function applyCheckFacts(
   database: DatabaseHandle,

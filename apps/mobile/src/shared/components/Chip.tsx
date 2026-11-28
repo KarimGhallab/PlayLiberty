@@ -38,8 +38,6 @@ export interface ChipProps {
   readonly onPress: () => void;
 }
 
-/* The one interactive chip: a border, a word, an optional count, and a dot that
- * grows when the chip is in force. */
 export default function Chip({
   label,
   count,

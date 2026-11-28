@@ -10,8 +10,8 @@ import { useDismissibleMenu } from '../../../shared/components/useDismissibleMen
 import styles from './LanguageMenu.module.scss';
 
 /*
- * On both surfaces, because the app has no account or settings screen. The
- * trigger is named through `language.label` rather than a visible word.
+ * On both surfaces, because the app has no account or settings screen; the
+ * trigger is named through `language.label`, not a visible word.
  */
 
 const OPTIONS: readonly {

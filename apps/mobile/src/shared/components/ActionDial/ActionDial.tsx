@@ -60,8 +60,8 @@ export interface ActionDialProps {
 export const actionDialSize = tokenLength('space-9') + tokenLength('space-2');
 
 /*
- * A floating action that opens into the screen's own verbs. Rows are in display
- * order, top first. The trigger keeps the plus because adding is the point.
+ * A floating action that opens the screen's own verbs. Rows are in display
+ * order, top first; the trigger keeps the plus because adding is the point.
  */
 export default function ActionDial({
   label,

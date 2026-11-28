@@ -42,8 +42,8 @@ interface CoverDialogProps {
 }
 
 /*
- * One square is the whole cover surface, with the labelled button as its
- * keyboard path; a chosen file turns it into a crop stage the server normalises.
+ * One square is the whole cover surface, the labelled button its keyboard path;
+ * a chosen file turns it into a crop stage the server normalises.
  */
 export default function CoverDialog({
   open,

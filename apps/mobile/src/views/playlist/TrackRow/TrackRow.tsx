@@ -54,8 +54,6 @@ export interface TrackRowProps {
   readonly onOpenActions?: (trackId: string) => void;
 }
 
-/* Artwork, title, state word, duration, and for a failed track the shared
- * sentence behind a reveal; the whole row plays when the file is stored. */
 function TrackRow({
   association,
   config,

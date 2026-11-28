@@ -17,8 +17,7 @@ export interface TrackAction {
 const COPY: TrackAction = { key: 'copy', label: 'trackRow.copyLink' };
 
 /* Copy link is universal; Retry and Fetch whole are the write collaborator's
- * failed-track repairs, Remove its curation. A demo and a busy row keep Copy
- * link only. */
+ * failed-track repairs, Remove its curation. A demo or busy row keeps Copy only. */
 export function trackActionsFor(
   track: Track,
   canWrite: boolean,

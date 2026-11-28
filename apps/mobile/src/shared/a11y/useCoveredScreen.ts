@@ -1,8 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-/**
- * Whether another route covers this screen. A transparent modal leaves the
+/** Whether another route covers this screen: a transparent modal leaves the
  * screen below mounted but out of reach.
  */
 export function useCoveredScreen(): boolean {

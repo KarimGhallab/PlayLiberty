@@ -911,9 +911,8 @@ function ensureEgressFirewall(pool) {
 }
 
 /*
- * The pool is root-owned and never written here. The agent's own parser is the
- * one that reads it, and `wg-quick strip` is the one the switch will run, so a
- * file that passes both is a file the agent can apply.
+ * The pool is root-owned and never written here; a file the agent's parser and
+ * `wg-quick strip` both accept is one the agent can apply.
  */
 function ensureEgressHost() {
   console.log('\nEgress host');
@@ -1094,8 +1093,8 @@ function ensureEgressHost() {
 }
 
 /*
- * The host binary is the image's, verified against the image's committed
- * label. There is no second yt-dlp version to drift from the Containerfile.
+ * The host binary is the image's, verified against the image's committed label,
+ * so no second yt-dlp version can drift from the Containerfile.
  */
 function ensureHostYtdlp() {
   console.log('\nHost yt-dlp');

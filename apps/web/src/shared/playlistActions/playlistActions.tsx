@@ -110,8 +110,7 @@ export function usePlaylistActions(
 
     /*
      * The shared list decides which actions exist; this module owns the glyph
-     * and the control each key draws. A demo keeps the member rows in place,
-     * disabled, so the ceiling is legible.
+     * and control each key draws. A demo keeps the member rows disabled.
      */
     const allowed = playlistActionsFor(playlist, { includePin, role });
     const locked = lockedPlaylistActionsFor(playlist, { includePin }, role);

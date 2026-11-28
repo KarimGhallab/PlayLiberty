@@ -6,8 +6,7 @@ import styles from './FloatingAction.module.scss';
 
 /*
  * The floating add action: one round button on the frame's bottom-right corner,
- * drawn at the phone width and by neither screen above it. It is one component
- * at two consumers, which differ only in the label.
+ * drawn at the phone width. Two consumers differ only in the label.
  */
 
 interface FloatingActionProps {

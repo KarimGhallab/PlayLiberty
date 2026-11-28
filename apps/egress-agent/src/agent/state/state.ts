@@ -3,8 +3,7 @@ import { dirname } from 'node:path';
 
 /*
  * The state file is the agent's memory across a restart: one config name, one
- * line. The unit reads the same file before the agent starts, so the namespace
- * and the agent agree on which config is loaded.
+ * line. The unit reads it too, so both agree on the loaded config.
  */
 export async function readActiveState(path: string): Promise<string | null> {
   try {

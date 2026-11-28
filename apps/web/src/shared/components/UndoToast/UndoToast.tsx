@@ -1,9 +1,8 @@
 import Toast from '../Toast/Toast';
 
 /*
- * The deferred action's surface: an action the server has not yet been asked to
- * perform, with the one control that stops it. It composes the shared Toast
- * with the Undo action.
+ * The deferred action's surface: an action the server has not been asked to
+ * perform, with the one control that stops it. It composes Toast with Undo.
  */
 
 interface UndoToastProps {

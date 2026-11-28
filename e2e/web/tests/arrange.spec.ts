@@ -5,9 +5,8 @@ import { addPlaylist, openPlaylist } from '../support/playlists';
 import { expect, test } from '../support/test';
 
 /*
- * Journey: arranging the track list. The saved order, the whole-playlist chip
- * counts and the controls going inert while shuffled are true only of the
- * assembled product.
+ * Journey: arranging the track list. The saved order, chip counts and controls
+ * going inert while shuffled are true only of the assembled product.
  */
 
 const SOURCE = 'E2Earrange01';
@@ -183,9 +182,8 @@ test('the saved sort re-orders the list, survives a reload and is the order the 
     .toEqual([A.title, B.title, C.title, FAILED.title]);
 });
 
-/* The chips are the whole filter: a width where one is cut mid-pill hides a
- * state the reader can choose. The rail wraps at every width, so all six are
- * whole; a phone still owes the keyboard reader the focused chip. */
+/* The chips are the whole filter, so one cut mid-pill hides a state the reader
+ * can choose; the rail wraps at every width and a phone still shows the focused chip. */
 test('every filter chip is whole at a desk and on a phone, and the last is reachable by keyboard', async ({
   page
 }) => {

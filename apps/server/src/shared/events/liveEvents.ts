@@ -10,8 +10,7 @@ import { exhaust } from '../exhaust.js';
 
 /*
  * The live events this server emits, in one place: an event names what changed
- * and the client refetches. The audience is the playlist access rule, and the
- * context is narrowed to what a publisher needs.
+ * and the client refetches. The audience is the playlist access rule.
  */
 
 export type LiveEventContext = Pick<AppContext, 'database' | 'events'>;

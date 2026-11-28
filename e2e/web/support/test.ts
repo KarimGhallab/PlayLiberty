@@ -7,8 +7,7 @@ import { instanceForWorker, instancePaths } from './paths';
 
 /*
  * Every test starts on an empty instance: the reset is an auto-fixture, so a
- * test that forgets it still gets it, which matters because each worker shares
- * one stack and one account.
+ * test that forgets it still gets it, which matters with one shared account.
  */
 export const test = base.extend<{ reset: void; request: APIRequestContext }>({
   page: async ({ page }, use) => {

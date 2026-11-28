@@ -10,9 +10,8 @@ import {
   EgressSwitchFailedError
 } from '@playliberty/youtube';
 
-/* The host's agent is absent from a harness run, so the console reads a pool
- * and switches it in-process. One exit refuses, so the refusal path is visible
- * without a host tunnel. */
+/* The host's agent is absent in a harness run, so the console reads a pool and
+ * switches it in-process; one exit refuses so the refusal path is visible. */
 const LOADED_SINCE = '2026-11-16T00:00:00.000Z';
 const REFUSED_NAME = '03-US-480';
 const REFUSAL_SENTENCE = 'The exit refused the switch.';
