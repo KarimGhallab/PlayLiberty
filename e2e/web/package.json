@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/e2e-web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "PlayLiberty web end-to-end tests: critical journeys through a real browser, server and database.",
   "private": true,
   "type": "module",

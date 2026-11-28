@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/e2e-shared",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "PlayLiberty e2e fixtures: the scenario contract and the source URL builders.",
   "private": true,
   "type": "module",

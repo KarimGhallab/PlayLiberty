@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/e2e-mobile",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "PlayLiberty mobile end-to-end journeys: Maestro flows and their harness.",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/egress-agent",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "The PlayLiberty egress agent: the pool of Proton configs behind a Unix socket.",
   "private": true,
   "type": "module",

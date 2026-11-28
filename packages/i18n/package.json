@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/i18n",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Shared localization for the PlayLiberty clients: the catalogs, the hand-rolled runtime and the React binding.",
   "private": true,
   "type": "module",

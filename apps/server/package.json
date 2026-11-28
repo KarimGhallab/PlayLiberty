@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/server",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "PlayLiberty server: API, media store, sync, and streaming.",
   "private": true,
   "type": "module",
