@@ -9,7 +9,7 @@ import type {
 import Fastify from 'fastify';
 
 import type { LiveEvent } from '@playliberty/contracts';
-import { ProblemCode } from '@playliberty/contracts';
+import { ProblemCode, REQUEST_ID_HEADER } from '@playliberty/contracts';
 import {
   EgressAgentClient,
   EgressAgentFetcher,
@@ -30,6 +30,7 @@ import {
   REVOCATION_RETRY_INTERVAL_MS,
   revokePending
 } from '../features/auth/services/revokePending.js';
+import { registerDiagnosticRoutes } from '../features/diagnostics/routes/diagnosticRoutes.js';
 import { runStartupSweep } from '../features/downloads/startupSweep/startupSweep.js';
 import type { DownloadWorkerHandle } from '../features/downloads/worker/downloadWorker.js';
 import { startDownloadWorker } from '../features/downloads/worker/downloadWorker.js';
@@ -43,6 +44,7 @@ import {
 import { registerCoverRoutes } from '../features/playlists/cover/routes/coverRoutes.js';
 import { registerPlaylistRoutes } from '../features/playlists/routes/playlistRoutes.js';
 import {
+  pruneClientReports,
   pruneExpiredCredentials,
   pruneOrphanCovers,
   pruneOrphanTracks
@@ -202,6 +204,14 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   registerIdentityHook(app, context);
   registerCsrfHook(app, { publicOrigin: context.config.publicOrigin });
 
+  /* Every answer names the request the server logged, including a refusal, so
+   * an app report can be joined to the log line. */
+  app.addHook('onSend', async (request, reply, payload) => {
+    reply.header(REQUEST_ID_HEADER, request.id);
+
+    return payload;
+  });
+
   app.setErrorHandler((error: FastifyError, request, reply) => {
     request.log.error({ err: error }, 'request failed');
     const status = error.statusCode ?? 500;
@@ -231,6 +241,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       registerAccountRoutes(api, context);
       registerSessionRoutes(api, context);
       registerEgressRoutes(api, context);
+      registerDiagnosticRoutes(api, context);
       registerPlaylistRoutes(api, context);
       registerCoverRoutes(api, context);
       registerShareRoutes(api, context);
@@ -311,6 +322,11 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
         await pruneOrphanTracks(pruneOptions);
         await pruneOrphanCovers(pruneOptions);
+        pruneClientReports({
+          database: context.database,
+          logger: app.log,
+          now: context.now
+        });
         pruneExpiredCredentials({
           database: context.database,
           logger: app.log,

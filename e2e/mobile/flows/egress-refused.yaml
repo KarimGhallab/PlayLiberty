@@ -54,7 +54,6 @@ tags:
 - assertVisible: The exit refused the switch.
 - assertNotVisible:
     id: egress-active-03-US-480
-# Leave the console for the library.
 - tapOn:
     id: screen-back
 - extendedWaitUntil:

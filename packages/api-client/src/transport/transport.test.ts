@@ -135,6 +135,26 @@ describe('the transport', () => {
     expect((failure as ApiError).problem).toBeNull();
   });
 
+  it('carries the request id of a refused response', async () => {
+    const failure = await client(
+      adapter(
+        () =>
+          new Response(JSON.stringify({ title: 'Refused', status: 503 }), {
+            status: 503,
+            headers: {
+              'content-type': 'application/json',
+              'x-request-id': 'request-9'
+            }
+          })
+      ).auth
+    )
+      .send(health)
+      .catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(ApiError);
+    expect((failure as ApiError).requestId).toBe('request-9');
+  });
+
   it('reports a probe status without throwing', async () => {
     const status = await client(
       adapter(() => new Response(null, { status: 404 })).auth

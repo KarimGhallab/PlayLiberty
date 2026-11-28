@@ -44,7 +44,8 @@
     "deps-cruise:graph": "npx dependency-cruiser . --output-type archi | dot -T svg > dependency-graph.svg",
     "script:check-consistent-dependencies": "npx syncpack lint",
     "script:unused-code": "npx knip",
-    "script:check-updates": "npx ncu --workspaces --interactive"
+    "script:check-updates": "npx ncu --workspaces --interactive",
+    "prepare": "husky"
   },
   "keywords": [],
   "license": "ISC",

@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { collectReleaseArtifacts } from './releaseArtifacts/releaseArtifacts.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const repoRoot = path.resolve(root, '../..');
@@ -115,6 +117,24 @@ const env = {
     properties.PLAYLIBERTY_RELEASE_KEY_PASSWORD
 };
 
+const appConfig = JSON.parse(
+  execFileSync(
+    'pnpm',
+    ['exec', 'expo', 'config', '--type', 'public', '--json'],
+    {
+      cwd: root,
+      env,
+      encoding: 'utf8'
+    }
+  )
+);
+const version = appConfig.version;
+const versionCode = appConfig.android?.versionCode;
+
+if (typeof version !== 'string' || typeof versionCode !== 'number') {
+  fail('The Expo config did not answer a version and an Android versionCode.');
+}
+
 execFileSync(
   'pnpm',
   [
@@ -142,25 +162,56 @@ execFileSync(gradlew, ['assembleRelease'], {
   shell: process.platform === 'win32'
 });
 
-const version = JSON.parse(
-  readFileSync(path.join(root, 'package.json'), 'utf8')
-).version;
-const built = path.join(
-  android,
-  'app',
-  'build',
-  'outputs',
-  'apk',
-  'release',
-  'app-release.apk'
-);
+const gradle = readProperties(path.join(android, 'gradle.properties'));
+const hermes = gradle.hermesEnabled === 'true';
+const minify = gradle['android.enableMinifyInReleaseBuilds'] === 'true';
 
-if (!existsSync(built)) {
-  fail(`The release build produced no APK at ${built}.`);
+if (!hermes) {
+  fail(
+    'The release build does not use Hermes, so it has no Hermes source map.'
+  );
 }
 
-const output = path.join(root, 'dist', `playliberty-${version}.apk`);
+if (!minify) {
+  fail('The release build is not minified, so it has no R8 mapping.');
+}
 
-mkdirSync(path.dirname(output), { recursive: true });
-copyFileSync(built, output);
-console.log(`Release APK: ${output}`);
+const output = path.join(root, 'dist', `playliberty-${version}`);
+let artifacts;
+
+try {
+  artifacts = collectReleaseArtifacts({
+    androidRoot: android,
+    outputDir: output,
+    version,
+    versionCode,
+    builtAt: new Date().toISOString(),
+    hermes,
+    minify
+  });
+} catch (error) {
+  fail(error instanceof Error ? error.message : String(error));
+}
+const apkEntries = execFileSync('unzip', ['-l', artifacts.apk], {
+  encoding: 'utf8'
+});
+const symbolsInApk = apkEntries
+  .split(/\r?\n/)
+  .filter(
+    line =>
+      /\.map\b/.test(line) ||
+      /mapping\.txt/.test(line) ||
+      /\.sym\b/.test(line) ||
+      /\.debug\b/.test(line)
+  )
+  .filter(line => !line.includes('Archive:'));
+
+if (symbolsInApk.length > 0) {
+  fail(
+    `The release APK contains symbol artifacts:\n${symbolsInApk.join('\n')}`
+  );
+}
+
+console.log(`Release directory: ${output}`);
+console.log(`Release APK: ${artifacts.apk}`);
+console.log(`Build record: ${artifacts.buildRecord}`);

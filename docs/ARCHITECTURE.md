@@ -6,10 +6,10 @@ PlayLiberty is a pnpm workspaces monorepo built with TypeScript (`tsc`). Workspa
 
 ### The applications
 
-- `apps/server` - owns accounts (from Pangolin identity), playlists, associations, the media store, sync, and streaming. One Node 26 process running Fastify 5, compiled by `tsc`, with downloads and the prune scheduler in the same process. The only component that touches the database, the media root, or yt-dlp, and it does not serve the web client. Its source is four top-level folders, `app/`, `features/`, `shared/`, and `platform/`, whose boundaries are checked rather than agreed. See [The server stack](adr/0006-the-server-stack.md) and [The server's folder boundaries](adr/0012-the-servers-folder-boundaries.md).
-- `apps/web` - React 19.3 and Vite 8 SPA (TanStack Router, TanStack Query, Zustand, SCSS modules, `@tabler/icons-react` for glyphs), with one global audio element and the Media Session API. Served by a dedicated nginx container that is the single public origin and reverse-proxies `/api` and `/healthz` to the server. See [The web stack](adr/0007-the-web-stack.md).
+- `apps/server` - owns accounts (from Pangolin identity), playlists, associations, the media store, sync, and streaming. The only component that touches the database, the media root, or yt-dlp, and it does not serve the web client. Its source is four top-level folders, `app/`, `features/`, `shared/`, and `platform/`, whose boundaries are checked rather than agreed. See [The server stack](adr/0006-the-server-stack.md) and [The server's folder boundaries](adr/0012-the-servers-folder-boundaries.md).
+- `apps/web` - the browser client, served by a dedicated nginx container that is the single public origin and reverse-proxies `/api` and `/healthz` to the server. See [The web stack](adr/0007-the-web-stack.md).
 - `apps/egress-agent` - the system-scoped host agent that runs yt-dlp in the `playliberty-egress` network namespace. See [The YouTube egress runs in a host network namespace](adr/0002-the-youtube-egress-runs-in-a-host-network-namespace.md).
-- `apps/mobile` - Expo SDK 57 React Native app (Expo Router, TanStack Query, Zustand, `expo-audio`, `@tabler/icons-react-native` for glyphs), streaming only. It carries its own per-user Pangolin access token and sends it to the edge. See [The mobile stack](adr/0008-the-mobile-stack.md) and [Mobile provisioning](adr/0010-mobile-provisioning.md).
+- `apps/mobile` - the Expo React Native app, streaming only. It carries its own per-user Pangolin access token and sends it to the edge. See [The mobile stack](adr/0008-the-mobile-stack.md) and [Mobile provisioning](adr/0010-mobile-provisioning.md).
 
 ### The packages
 

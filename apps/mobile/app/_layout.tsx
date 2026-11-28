@@ -12,6 +12,7 @@ import { configureMobileApiClient } from '../src/api/client';
 import type { AccessToken } from '../src/api/credentialed/credentialed';
 import { streamAddress } from '../src/api/credentialed/credentialed';
 import { useApiConfig } from '../src/auth/useApiConfig/useApiConfig';
+import ReportRuntime from '../src/diagnostics/ReportRuntime';
 import LiveEvents from '../src/live/LiveEvents';
 import PlayerAudio from '../src/player/PlayerAudio';
 import PlayerBar from '../src/player/PlayerBar/PlayerBar';
@@ -66,6 +67,7 @@ export default function RootLayout() {
   return (
     <AppProviders>
       <StatusBar style="light" />
+      <ReportRuntime />
       <LiveEvents config={config} />
       <BackgroundPlayback config={config} />
       <PlayerAudio

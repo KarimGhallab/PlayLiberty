@@ -1,6 +1,7 @@
 import { configureApiClient, createTransport } from '@playliberty/api-client';
 
 import { mobileSession } from '../auth/session/session';
+import { reportTrail } from '../diagnostics/reportTrail/ReportTrail';
 import { apiBaseUrl } from './apiBaseUrl';
 import { tokenAdapter } from './tokenAdapter/tokenAdapter';
 
@@ -13,7 +14,8 @@ export function configureMobileApiClient(): void {
       client: 'mobile',
       adapter: tokenAdapter({
         readToken: () => mobileSession.accessToken(),
-        renewToken: refused => mobileSession.renewAccessToken(refused)
+        renewToken: refused => mobileSession.renewAccessToken(refused),
+        onFailure: failure => reportTrail.recordApiFailure(failure)
       })
     })
   );

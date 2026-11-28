@@ -3,6 +3,8 @@ import { z } from 'zod';
 import {
   AddTrackOutcome,
   AssociationOrigin,
+  ClientBreadcrumbKind,
+  ClientReportKind,
   EgressStatus,
   FailureKind,
   LiveEventType,
@@ -159,6 +161,65 @@ export const EgressReadSchema = z.object({
    * rather than showing an empty list. */
   agentReachable: z.boolean(),
   configs: z.array(EgressConfigSchema)
+});
+
+/* The client report's bounded parts. The app truncates the whole report to
+ * 256 KB, so the field caps leave room for the overhead around them. */
+export const ClientReportBreadcrumbSchema = z.object({
+  timestamp: isoDateTime,
+  kind: z.enum(ClientBreadcrumbKind),
+  label: z.string().max(200),
+  status: z.number().int().min(100).max(599).nullable().optional(),
+  requestId: z.string().max(200).nullable().optional()
+});
+
+export const ClientReportRequestIdSchema = z.object({
+  requestId: z.string().min(1).max(200),
+  status: z.number().int().min(100).max(599)
+});
+
+/* The player's state without its content: no track title, playlist name or
+ * playlist id. */
+export const ClientReportPlayerSchema = z.object({
+  trackId: identifier.nullable(),
+  positionSeconds: z.number().nonnegative().nullable(),
+  durationSeconds: z.number().nonnegative().nullable(),
+  playing: z.boolean(),
+  queueLength: z.number().int().nonnegative()
+});
+
+export const ClientReportNativeExitSchema = z.object({
+  reason: z.string().min(1).max(64),
+  timestamp: isoDateTime,
+  description: z.string().max(1000).nullable(),
+  trace: z.string().max(262_144).nullable()
+});
+
+/* One failure on one install. The account comes from the edge identity, never
+ * the app; Zod strips unknown fields so a newer client can add one. */
+export const ClientReportSchema = z.object({
+  id: z.uuid(),
+  installId: z.uuid(),
+  kind: z.enum(ClientReportKind),
+  appVersion: z.string().min(1).max(32),
+  versionCode: z.number().int().nonnegative(),
+  platform: z.string().min(1).max(32),
+  osVersion: z.string().min(1).max(64),
+  deviceModel: z.string().min(1).max(128),
+  deviceBrand: z.string().min(1).max(64),
+  abi: z.string().min(1).max(32).nullable(),
+  route: z.string().min(1).max(500),
+  fingerprint: z.string().min(1).max(128),
+  stack: z.string().max(262_144).nullable(),
+  nativeExit: ClientReportNativeExitSchema.nullable(),
+  breadcrumbs: z.array(ClientReportBreadcrumbSchema).max(50),
+  requestIds: z.array(ClientReportRequestIdSchema).max(5),
+  player: ClientReportPlayerSchema.nullable(),
+  capturedAt: isoDateTime
+});
+
+export const ClientReportAcceptedSchema = z.object({
+  id: identifier
 });
 
 export const ProblemSchema = z.object({

@@ -12,6 +12,7 @@ import type { TrackRow } from '../../../platform/database/schema.js';
 import {
   accessTokens,
   associations,
+  clientReports,
   playlists,
   refreshFamilies,
   refreshTokens,
@@ -39,6 +40,31 @@ export interface CredentialPruneSummary {
   readonly families: number;
   readonly refreshTokens: number;
   readonly accessTokens: number;
+}
+
+export interface ClientReportPruneOptions {
+  database: DatabaseHandle;
+  logger: FastifyBaseLogger;
+  /* The clock the retention window is read from; a test moves it. */
+  now?: () => number;
+}
+
+/* Ninety days bounds the diagnostics table; the report's capture time does
+ * not matter, only when the server received it. */
+const CLIENT_REPORT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+
+export function pruneClientReports(options: ClientReportPruneOptions): number {
+  const cutoff = new Date(
+    (options.now ?? Date.now)() - CLIENT_REPORT_RETENTION_MS
+  ).toISOString();
+  const removed = options.database.db
+    .delete(clientReports)
+    .where(lte(clientReports.receivedAt, cutoff))
+    .run().changes;
+
+  options.logger.info({ removed }, 'client report prune finished');
+
+  return removed;
 }
 
 /* Expiry, not revocation: a revoked family is already unusable, but its row is

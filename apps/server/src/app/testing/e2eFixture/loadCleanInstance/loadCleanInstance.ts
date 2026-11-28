@@ -153,9 +153,8 @@ async function materializeMedia(
   }
 }
 
-/* The path's own directory is the base fixture it selects: a path under no
- * known directory cannot be materialized, so the load stops rather than
- * booting a row the server cannot serve. */
+/* A path under no known directory cannot be materialized, so the load stops
+ * rather than booting a row the server cannot serve. */
 async function copyTrackMedia(
   mediaRoot: string,
   track: TrackRow,

@@ -1,25 +1,13 @@
 # 03: Send pending reports after sign-in
 
-**Status:** ready-for-agent
+**Status:** resolved
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [`02`](02-build-and-store-a-report-on-the-phone.md).
 
-## What to build
+## Outcome
 
-The uploader for the pending reports. It runs after the app has a valid Pangolin edge session, on launch and on foreground. It sends one report per request to `POST /api/v1/diagnostics/reports` with the mobile client header. It sends one request at a time and never starts while another upload runs. A 2xx response deletes the report. A network failure or a 5xx response keeps the report and retries with backoff. A 401 or 403 keeps it until the next session. A 413 drops it. Any other 4xx drops it. A duplicate report id is a success.
+`ReportUploader` drains pending reports oldest first, after `hasSession`, with one drain in flight. A 2xx response deletes the report, so a duplicate 202 is a success. A 401 or 403 stops and keeps the remaining reports. A 413 or another 4xx drops the report and continues. A network failure or a 5xx response retries with the default 1, 2 and 4 second delays, then keeps the report for the next foreground. `sendClientReport` posts one report to `endpoints.clientReport.path` with the mobile client header and the credential headers.
 
-The uploader is the first path from the phone to the database. The tests use a fake transport and the fake store from ticket 02. The real device proof comes with ticket 04.
+`clientReportRuntime` builds the store, install id and uploader once. The root layout's `ReportUpload` drains when the session becomes signed in and when the app returns to the foreground; it draws nothing and swallows failures. Nine uploader tests cover the session gate, the 2xx delete, network retry, persistent 5xx, 401 and 403, 400 and 413, and the single drain. The full mobile and server suites pass.
 
-## Acceptance criteria
-
-- [ ] The uploader does not run before a valid session.
-- [ ] A stored report reaches the route and is deleted after a 2xx response.
-- [ ] A network failure and a 5xx response keep the report and retry.
-- [ ] A 401 or 403 keeps the report until the next session.
-- [ ] A 413 and any other 4xx drop the report.
-- [ ] A duplicate 202 response is treated as success.
-- [ ] Two upload runs cannot overlap.
-
-## Verification
-
-`pnpm --filter @playliberty/mobile run test` and `pnpm --filter @playliberty/server run test`. The mobile suite proves the retry and delete classes at the fake-transport seam. The server suite proves the accepted body.
+See [`35-client-crash-reports`](../../specs/35-client-crash-reports.md).

@@ -71,6 +71,13 @@
       "when": 1794232348300,
       "tag": "0009_cool_tinkerer",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795870346266,
+      "tag": "0010_zippy_texas_twister",
+      "breakpoints": true
     }
   ]
 }

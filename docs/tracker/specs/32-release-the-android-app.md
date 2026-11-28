@@ -36,18 +36,21 @@ APK provisions, plays and survives the screen going off before it is handed over
 - **The development build keeps the debug key.** `Decided here:` signing every development build with the release key
   would put the key on every machine that builds. The consequence is recorded: a release installs over a development
   build only after an uninstall, which loses the token and re-runs provisioning.
-- **The artifact is a signed APK in a documented output path.** There is no app bundle, no store listing and no
-  split by ABI; one APK installs on the phone.
+- **The release artifact is a signed APK in a documented output path, with its diagnostics evidence beside it.**
+  The release directory holds the APK, the built bundle, the Hermes map, the R8 mapping, the unstripped native
+  libraries for each ABI and a build record. There is no app bundle, no store listing and no split by ABI; one APK
+  installs on the phone. `Decided here:` the evidence stays on the build host and never reaches the phone or the
+  server.
 - **The install and update paths are documented.** A fresh install is a file transfer and an install; an update is
   the same install over the existing app, which keeps its data when the key matches. An update never asks for a
   reinstall.
 - **The account sheet shows the running version at its foot.** `Decided here:` the one screen the app owns that is
   not content is where a build number belongs, and it costs one line.
 - **A release checklist is part of the procedure**, run on the phone that will use the app: install, provision,
-  stream a track, let a track end with the screen off, open the account sheet and read the version. `Decided here:`
-  the build is not the release; the checklist is.
-- **The release makes no third-party request.** No crash reporting, no analytics and no telemetry, matching the
-  product's private-instance principle.
+  stream a track, let a track end with the screen off, open the account sheet and read the version, and check the
+  diagnostics artifacts beside the APK. `Decided here:` the build is not the release; the checklist is.
+- **The release makes no third-party request.** No crash reporting service, analytics or telemetry, matching the
+  product's private-instance principle. The client crash reports are first-party ([spec `35`](35-client-crash-reports.md)).
 - **The minimum and target Android versions are the Expo SDK's defaults**, not re-decided here.
 - **Inherited decisions are referenced, not restated:** the package id and the deep-link configuration are spec
   `19`'s and spec `30`'s; the provisioning flow is spec `20`'s; the background playback is spec `24`'s.
@@ -56,8 +59,9 @@ APK provisions, plays and survives the screen going off before it is handed over
 
 - A Play Store listing, an app bundle, and any store distribution.
 - A cloud build service.
-- Crash reporting, analytics and telemetry.
+- Third-party crash reporting, analytics and telemetry.
 - Beta channels, staged rollouts and an in-app updater.
 - iOS builds and iOS distribution.
-- Code shrinking, obfuscation and any binary hardening.
+- Custom code shrinking or obfuscation beyond the release build's default minification; the release keeps the R8
+  mapping for the diagnostics.
 - A CI pipeline that signs; the release is a local, human-run procedure.

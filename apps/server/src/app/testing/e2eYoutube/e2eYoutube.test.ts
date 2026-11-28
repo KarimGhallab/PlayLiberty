@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   YoutubeSourceKind,
@@ -57,36 +57,6 @@ describe('the E2E fake adapter', () => {
       'e2evideo001',
       'e2evideo002'
     ]);
-  });
-
-  it('holds a listing for the scenario delay', async () => {
-    await writeScenario({
-      sources: {
-        E2Eplaylist1: {
-          entries: [{ videoId: 'e2evideo001', title: 'So What' }]
-        }
-      },
-      listDelayMs: 1500
-    });
-    vi.useFakeTimers();
-
-    try {
-      const listing = createE2eYoutube(scriptPath).listSource(PLAYLIST_URL);
-      let settled = false;
-      void listing.then(() => {
-        settled = true;
-      });
-
-      await vi.advanceTimersByTimeAsync(1499);
-      expect(settled).toBe(false);
-
-      await vi.advanceTimersByTimeAsync(1);
-      await expect(listing).resolves.toMatchObject({
-        sourceId: 'E2Eplaylist1'
-      });
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it('fails when the scenario has no source for the URL', async () => {

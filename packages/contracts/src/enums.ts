@@ -80,6 +80,22 @@ export enum SyncRunStatus {
   Cancelled = 'cancelled'
 }
 
+/* A failure worth keeping. `error` covers an unhandled rejection; `crash`
+ * covers a fatal JavaScript error, a native exit or another process-ending failure. */
+export enum ClientReportKind {
+  Crash = 'crash',
+  Error = 'error'
+}
+
+/* The bounded trail before a failure: a route, a failed request, a playback
+ * event or an app state change. */
+export enum ClientBreadcrumbKind {
+  Route = 'route',
+  ApiFailure = 'api_failure',
+  Playback = 'playback',
+  AppState = 'app_state'
+}
+
 /* An event is an invalidation hint, never data: it names what changed and the
  * client refetches. `ready` follows a connection opening or reopening. */
 export enum LiveEventType {

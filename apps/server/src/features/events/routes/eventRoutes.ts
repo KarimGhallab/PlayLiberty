@@ -3,7 +3,7 @@ import type { ServerResponse } from 'node:http';
 import type { FastifyInstance } from 'fastify';
 
 import type { LiveEvent } from '@playliberty/contracts';
-import { LiveEventType } from '@playliberty/contracts';
+import { LiveEventType, REQUEST_ID_HEADER } from '@playliberty/contracts';
 
 import type { AppContext } from '../../../shared/context.js';
 
@@ -33,7 +33,8 @@ export function registerEventRoutes(
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
-      'X-Accel-Buffering': 'no'
+      'X-Accel-Buffering': 'no',
+      [REQUEST_ID_HEADER]: request.id
     });
 
     let open = true;

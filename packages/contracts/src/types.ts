@@ -6,6 +6,11 @@ import {
   AccountSummarySchema,
   AddTrackInputSchema,
   AddTrackResultSchema,
+  ClientReportBreadcrumbSchema,
+  ClientReportNativeExitSchema,
+  ClientReportPlayerSchema,
+  ClientReportRequestIdSchema,
+  ClientReportSchema,
   CreatePlaylistInputSchema,
   EgressConfigSchema,
   EgressReadSchema,
@@ -69,6 +74,15 @@ export type SessionRevokeInput = z.infer<typeof SessionRevokeInputSchema>;
 export type MobileToken = z.infer<typeof MobileTokenSchema>;
 export type EgressConfig = z.infer<typeof EgressConfigSchema>;
 export type EgressRead = z.infer<typeof EgressReadSchema>;
+export type ClientReport = z.infer<typeof ClientReportSchema>;
+export type ClientReportBreadcrumb = z.infer<
+  typeof ClientReportBreadcrumbSchema
+>;
+export type ClientReportNativeExit = z.infer<
+  typeof ClientReportNativeExitSchema
+>;
+export type ClientReportPlayer = z.infer<typeof ClientReportPlayerSchema>;
+export type ClientReportRequestId = z.infer<typeof ClientReportRequestIdSchema>;
 
 export interface Page<T> {
   items: T[];

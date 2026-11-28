@@ -44,6 +44,7 @@ describe('runMigrations', () => {
       'access_token',
       'account',
       'association',
+      'client_report',
       'egress_config',
       'playlist',
       'playlist_pin',

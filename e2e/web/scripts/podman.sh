@@ -30,9 +30,8 @@ if [[ -n $instances ]]; then
   export E2E_INSTANCES=$instances
 fi
 
-# Sources are recopied every run so deleted files and generated stacks cannot
-# outlive the host tree. The named volume keeps node_modules and the pnpm store
-# between runs; the host e2e directory receives the failure artifacts.
+# Sources are recopied every run so deleted files cannot outlive the host tree.
+# The named volume keeps node_modules and the pnpm store; artifacts return to the host.
 exec podman run --rm --ipc=host \
   --volume "$root":/src:ro \
   --volume "$root/e2e/web":/artifacts \

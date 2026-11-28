@@ -261,8 +261,7 @@ adb shell "run-as dev.playliberty.app sh -c 'mkdir -p shared_prefs && cat > shar
 XML
 
 # A cleared dev client opens on its server list; the deep link loads the
-# bundle. Metro's first bundle can outlast a short retry, so wait for the app's
-# own screen instead of force-stopping it mid-bundle.
+# bundle. Metro's first bundle can outlast a retry, so wait for the app screen.
 app_loaded=0
 
 for _ in 1 2; do

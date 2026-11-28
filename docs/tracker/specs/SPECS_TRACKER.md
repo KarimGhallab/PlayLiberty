@@ -58,10 +58,10 @@ instead of taking a spec: `09` and `11` into `19`, `10` into `25`, and `17` into
 
 ## Post-MVP
 
-| Spec                                                                                        | Status   | Blocked by                                                            | Blocks |
-| ------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------- | ------ |
-| [`34-cancel-a-sync`](34-cancel-a-sync.md) · [tickets](../tasks/34-cancel-a-sync/TICKETS.md) | resolved | [`01`](01-sync-a-playlist.md), [`09`](09-keep-the-screens-current.md) | none   |
-| [`35-client-crash-reports`](35-client-crash-reports.md) · [tickets](../tasks/35-client-crash-reports/TICKETS.md) | ready | [`19`](19-the-mobile-shell.md), [`23`](23-play-stored-audio.md), [`32`](32-release-the-android-app.md), [`33`](33-refresh-mobile-access.md) | none |
+| Spec                                                                                                             | Status   | Blocked by                                                                                                                                  | Blocks |
+| ---------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| [`34-cancel-a-sync`](34-cancel-a-sync.md) · [tickets](../tasks/34-cancel-a-sync/TICKETS.md)                      | resolved | [`01`](01-sync-a-playlist.md), [`09`](09-keep-the-screens-current.md)                                                                       | none   |
+| [`35-client-crash-reports`](35-client-crash-reports.md) · [tickets](../tasks/35-client-crash-reports/TICKETS.md) | resolved | [`19`](19-the-mobile-shell.md), [`23`](23-play-stored-audio.md), [`32`](32-release-the-android-app.md), [`33`](33-refresh-mobile-access.md) | none   |
 
 ## Conventions
 
