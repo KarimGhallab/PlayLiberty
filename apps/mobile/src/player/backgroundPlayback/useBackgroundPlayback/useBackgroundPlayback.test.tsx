@@ -16,7 +16,7 @@ jest.mock('expo-audio', () => ({
   )
 }));
 
-jest.mock('../backgroundPlayback', () => {
+jest.mock('../backgroundPlaybackClient', () => {
   const start = jest.fn(() => Promise.resolve(true));
   const update = jest.fn();
   const stop = jest.fn();
@@ -36,7 +36,7 @@ const playback = jest.requireMock<{
   __update: jest.Mock;
   __stop: jest.Mock;
   __addCommandListener: jest.Mock;
-}>('../backgroundPlayback');
+}>('../backgroundPlaybackClient');
 const { requestNotificationPermissionsAsync } = jest.requireMock<{
   requestNotificationPermissionsAsync: jest.Mock;
 }>('expo-audio');
