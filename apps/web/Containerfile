@@ -26,11 +26,6 @@ RUN pnpm install --frozen-lockfile --filter "@playliberty/web..."
 
 COPY . .
 
-# The Pangolin dashboard logout endpoint, baked into the client bundle at build
-# time. The deploy script requires it and passes it as a build arg.
-ARG VITE_PANGOLIN_LOGOUT_URL=
-ENV VITE_PANGOLIN_LOGOUT_URL=${VITE_PANGOLIN_LOGOUT_URL}
-
 RUN pnpm --filter "@playliberty/web..." run build
 
 FROM docker.io/nginxinc/nginx-unprivileged:1.31-alpine AS runtime

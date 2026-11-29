@@ -31,35 +31,3 @@ export function roleLabelOf(
 
   return null;
 }
-
-/* Pangolin's logout is a POST with a CSRF header. A blocked request lands on
- * the dashboard, where the session can be ended; a success reloads the app. */
-const PANGOLIN_LOGOUT_URL = import.meta.env.VITE_PANGOLIN_LOGOUT_URL ?? '';
-
-function dashboardFrom(logoutUrl: string): string {
-  try {
-    return new URL(logoutUrl).origin;
-  } catch {
-    return '/';
-  }
-}
-
-export function signOutAtPangolin(): void {
-  void (async (): Promise<void> => {
-    try {
-      const response = await fetch(PANGOLIN_LOGOUT_URL, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'X-CSRF-Token': 'x-csrf-protection' }
-      });
-
-      if (!response.ok) {
-        throw new Error(`Pangolin logout answered ${response.status}.`);
-      }
-
-      window.location.assign('/');
-    } catch {
-      window.location.assign(dashboardFrom(PANGOLIN_LOGOUT_URL));
-    }
-  })();
-}

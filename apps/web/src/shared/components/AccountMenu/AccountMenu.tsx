@@ -1,16 +1,16 @@
-import { IconCheck, IconLogout } from '@tabler/icons-react';
+import { IconCheck } from '@tabler/icons-react';
 
 import { useI18n } from '@playliberty/i18n';
 
 import AccountFace from './AccountFace';
 import styles from './AccountMenu.module.scss';
 import type { AccountMenuProps } from './accountMenuModel';
-import { LANGUAGES, roleLabelOf, signOutAtPangolin } from './accountMenuModel';
+import { LANGUAGES, roleLabelOf } from './accountMenuModel';
 import { useAccountMenu } from './useAccountMenu';
 import { useAnchoredPanelStyle } from './useAnchoredPanelStyle';
 
-/* The account menu: identity and role, language, Sign out. The avatar
- * triggers it, as on the phone. */
+/* The account menu: identity and role, then language. The avatar triggers it,
+ * as on the phone. */
 export default function AccountMenu({ account }: AccountMenuProps) {
   const { t, language, setLanguage } = useI18n();
   const { open, toggle, select, rootRef, triggerRef, panelRef } =
@@ -71,17 +71,6 @@ export default function AccountMenu({ account }: AccountMenuProps) {
               {t(option.label)}
             </button>
           ))}
-          <hr className={styles.accountMenu__rule} />
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            className={styles.accountMenu__item}
-            data-destructive="true"
-            onClick={() => select(signOutAtPangolin)}>
-            <IconLogout size={14} aria-hidden="true" />
-            {t('account.signOut')}
-          </button>
         </div>
       ) : null}
     </div>

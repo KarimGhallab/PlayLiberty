@@ -190,10 +190,6 @@
       outline: var(--focus-width) solid var(--accent);
       outline-offset: calc(-1 * var(--focus-offset));
     }
-
-    &[data-destructive='true'] {
-      color: var(--tone-failed);
-    }
   }
 
   /* Holds its width when hidden, so the labels do not shift between languages. */
