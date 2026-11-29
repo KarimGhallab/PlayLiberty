@@ -4,8 +4,8 @@ import { useI18n } from '@playliberty/i18n';
 
 import AccountFace from './AccountFace';
 import styles from './AccountMenu.module.scss';
-import type { AccountMenuProps } from './accountMenu';
-import { LANGUAGES, roleLabelOf, signOutAtPangolin } from './accountMenu';
+import type { AccountMenuProps } from './accountMenuModel';
+import { LANGUAGES, roleLabelOf, signOutAtPangolin } from './accountMenuModel';
 import { useAccountMenu } from './useAccountMenu';
 import { useAnchoredPanelStyle } from './useAnchoredPanelStyle';
 
