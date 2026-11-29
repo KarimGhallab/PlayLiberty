@@ -1,12 +1,26 @@
 # The single public origin: the SPA and an API proxy to ${WEB_UPSTREAM}, so the
 # browser sees one origin and CORS never applies. An envsubst template; the
 # production pod publishes no host port and the edge attaches to this container.
+
+# Tab-separated access log for GoAccess. nginx turns \t into a real tab.
+log_format analytics '$time_local\t$remote_addr\t$host\t$request_method\t$uri\t$status\t$body_bytes_sent\t$http_referer\t$http_user_agent\t$request_time';
+
 server {
     listen 8080;
     server_name _;
 
     root /usr/share/nginx/html;
     index index.html;
+
+    # Only the Pangolin edge can reach this pod, so its forwarded address is
+    # trusted. Pin the exact pangolin_frontend subnet if you prefer.
+    set_real_ip_from 10.0.0.0/8;
+    set_real_ip_from 172.16.0.0/12;
+    set_real_ip_from 192.168.0.0/16;
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
+    access_log /dev/stdout analytics;
 
     # A cover is capped at 5 MB by the server; the margin lets the server answer
     # an over-size upload instead of nginx replacing it with its own page.
@@ -28,6 +42,7 @@ server {
     include /etc/nginx/snippets/security-headers.conf;
 
     location = /healthz {
+        access_log off;
         proxy_pass http://${WEB_UPSTREAM};
     }
 
