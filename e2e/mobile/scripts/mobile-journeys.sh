@@ -28,6 +28,7 @@ animations_saved=0
 env_saved=0
 chrome_debug_app=null
 chrome_prepared=0
+clipboard_preview_denied=0
 
 if ! adb devices | tail -n +2 | grep -qw device; then
   echo 'No Android device is attached. Start the emulator or plug in the phone.' >&2
@@ -106,6 +107,15 @@ restore_animations() {
   restore_animation animator_duration_scale "$animator_scale"
 }
 
+restore_clipboard() {
+  if [ "$clipboard_preview_denied" = 0 ]; then
+    return
+  fi
+
+  adb shell appops set com.android.systemui READ_CLIPBOARD default \
+    > /dev/null 2>&1 || true
+}
+
 restore_chrome() {
   if [ "$chrome_prepared" = 0 ]; then
     return
@@ -160,6 +170,7 @@ cleanup() {
   restore_env
   restore_animations
   restore_chrome
+  restore_clipboard
 
   for pid in "$server_pid" "$web_pid" "$metro_pid"; do
     if [ -n "$pid" ]; then
@@ -309,6 +320,12 @@ done
 if [ "$app_loaded" = 0 ]; then
   echo 'The dev client never reached the app after two 60-second waits.' >&2
   exit 1
+fi
+
+# Android 13's clipboard preview sits over the app's copy notice.
+if [ "${MOBILE_INSTALL_APP:-0}" = 1 ]; then
+  adb shell appops set com.android.systemui READ_CLIPBOARD deny
+  clipboard_preview_denied=1
 fi
 
 # Chrome's first-run screens stop the auth tab before it loads the URL.

@@ -667,21 +667,21 @@ async function ensurePangolin(publicOrigin) {
       ? null
       : normalizePangolinResourceId(resourceInput);
 
-  const values = {
+  const secretValues = {
     [PANGOLIN.keys.apiUrl]: apiUrl,
     [PANGOLIN.keys.orgId]: orgId,
     [PANGOLIN.keys.apiKey]: apiKey
   };
 
   if (resourceId !== null) {
-    values[PANGOLIN.keys.resourceId] = resourceId;
-    values[PANGOLIN.keys.redirectUris] = normalizeMobileRedirectUris(
+    secretValues[PANGOLIN.keys.resourceId] = resourceId;
+    secretValues[PANGOLIN.keys.redirectUris] = normalizeMobileRedirectUris(
       mobileRedirectUrisInput ?? defaultMobileRedirectUris(publicOrigin),
       publicOrigin
     );
   }
 
-  createSecret(PANGOLIN, values);
+  createSecret(PANGOLIN, secretValues);
 
   console.log(dryRun ? '  Would prepare the secret.' : '  Secret prepared.');
 }

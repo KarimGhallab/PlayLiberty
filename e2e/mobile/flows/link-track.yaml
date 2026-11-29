@@ -56,6 +56,10 @@ name: A track link opens the playlist at its track and copies it
     id: track-action-copy
     waitToSettleTimeoutMs: 0
 - extendedWaitUntil:
+    notVisible:
+      id: track-actions-sheet
+    timeout: 15000
+- extendedWaitUntil:
     visible:
       id: notice
     timeout: 30000
