@@ -6,7 +6,8 @@ on:
 jobs:
   e2e:
     name: E2E
-    runs-on: ubuntu-26.04
+    # 24.04 is needed to have access to the KVM runner
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
