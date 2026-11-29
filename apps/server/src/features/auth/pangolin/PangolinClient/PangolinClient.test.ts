@@ -35,7 +35,7 @@ describe('readOrgUser', () => {
           success: true,
           data: {
             isAdmin: false,
-            roles: [{ roleId: 'role-1', name: 'Member', isAdmin: false }]
+            roles: [{ roleId: 1, name: 'Member', isAdmin: false }]
           }
         }),
         { status: 200 }
@@ -53,7 +53,7 @@ describe('readOrgUser', () => {
       'Bearer the-key'
     );
     expect(user).toEqual({
-      roles: [{ roleId: 'role-1', name: 'Member', isAdmin: false }],
+      roles: [{ roleId: 1, name: 'Member', isAdmin: false }],
       isAdmin: false
     });
   });

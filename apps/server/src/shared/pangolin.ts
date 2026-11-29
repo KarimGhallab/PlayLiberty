@@ -13,7 +13,7 @@ export interface MintResourceAccessTokenInput {
 }
 
 export interface OrgRole {
-  readonly roleId: string;
+  readonly roleId: string | number;
   readonly name: string;
   readonly isAdmin: boolean;
 }

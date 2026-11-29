@@ -37,7 +37,7 @@ const DELETE_RESPONSE_SCHEMA = z.object({
 });
 
 const ORG_ROLE_SCHEMA = z.object({
-  roleId: z.string().min(1),
+  roleId: z.union([z.string(), z.number()]),
   name: z.string().min(1),
   isAdmin: z.boolean()
 });
