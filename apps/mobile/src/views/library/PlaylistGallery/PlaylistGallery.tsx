@@ -31,15 +31,21 @@ import type {
   PlaylistWithCounts,
   TrackFilterState
 } from '@playliberty/contracts';
-import { PlaylistSyncStatus, Provider } from '@playliberty/contracts';
+import {
+  PlaylistSyncStatus,
+  Provider,
+  RoleAction,
+  UserRole,
+  roleAllows
+} from '@playliberty/contracts';
 import { problemDetail, useI18n } from '@playliberty/i18n';
 import type { LibraryScope, PlaylistActionKey } from '@playliberty/library';
 import {
   UNDO_WINDOW_MS,
+  canSyncPlaylist,
   canWritePlaylist,
   deleteIntentFor,
   groupPlaylists,
-  playlistActionsFor,
   scopedPlaylists,
   statusTotals,
   visiblePlaylists
@@ -64,18 +70,24 @@ import {
 import { useDeferredAction } from '../../../shared/useDeferredAction';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
+import { usePlayerStore } from '../../../player/playback/playback';
 import { usePlayerBarHeight } from '../../../player/playerBarSize/PlayerBarSizeContext';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
 import {
   type StartIntent,
   startAtPlaylist
 } from '../../../player/startPlayback/startPlayback';
+import {
+  playlistHeaderActionsFor,
+  playlistQueueFor
+} from '../../playlist/playlistView/playlistView';
 import AddPlaylistSheet from '../AddPlaylistSheet/AddPlaylistSheet';
 import CoverSheet from '../CoverSheet/CoverSheet';
 import EmptyGallery from '../EmptyGallery';
 import GalleryFilterBar from '../GalleryFilterBar';
 import GallerySkeleton from '../GallerySkeleton';
-import PlaylistActionsSheet from '../PlaylistActionsSheet';
+import PlaylistActionsSheet, {
+  type PlaylistActionRow
+} from '../PlaylistActionsSheet';
 import PlaylistCard from '../PlaylistCard/PlaylistCard';
 import RenameSheet from '../RenameSheet/RenameSheet';
 import ShareSheet from '../ShareSheet/ShareSheet';
@@ -128,9 +140,11 @@ function cardRows(
  * press while the write answers. */
 function GallerySkipSetting({
   playlist,
+  role,
   onError
 }: {
   readonly playlist: PlaylistWithCounts;
+  readonly role: UserRole;
   readonly onError: (error: Error) => void;
 }) {
   const { t } = useI18n();
@@ -142,7 +156,7 @@ function GallerySkipSetting({
       testID="gallery-skip"
       label={t('skipSetting.label')}
       checked={draft ?? playlist.skipNonMusic}
-      disabled={!canWritePlaylist(playlist) || update.isPending}
+      disabled={!canWritePlaylist(playlist, role) || update.isPending}
       onChange={next => {
         setDraft(next);
         update.mutate(next, {
@@ -156,6 +170,7 @@ function GallerySkipSetting({
 
 export interface PlaylistGalleryProps {
   readonly config: ApiConfig | null;
+  readonly role: UserRole;
   readonly scope: LibraryScope;
   readonly statusFilter: TrackFilterState | null;
   readonly onScopeChange: (scope: LibraryScope) => void;
@@ -167,6 +182,7 @@ export interface PlaylistGalleryProps {
  * sync, so the transient group holds the unpinned rows only. */
 export default function PlaylistGallery({
   config,
+  role,
   scope,
   statusFilter,
   onScopeChange,
@@ -179,7 +195,7 @@ export default function PlaylistGallery({
   const barHeight = usePlayerBarHeight();
   const playerOffset =
     usePlayerStore(state => state.currentId) === null ? 0 : barHeight;
-  const playerPlaylistId = usePlayerStore(state => state.playlistId);
+  const playerPlaylistId = usePlayerStore(state => state.queueKey);
   const playerPlaying = usePlayerStore(state => state.isPlaying);
   const playerShuffled = usePlayerStore(state => state.shuffle);
   const setPlaying = usePlayerStore(state => state.setPlaying);
@@ -265,7 +281,7 @@ export default function PlaylistGallery({
   const provider = scopedItems[0]?.provider ?? Provider.Youtube;
   const visibleItems = visiblePlaylists(scopedItems, statusFilter);
   const readOnlyCount = visibleItems.filter(
-    item => !canWritePlaylist(item)
+    item => !canSyncPlaylist(item, role)
   ).length;
   const bulk = useBulkSync(
     items,
@@ -278,12 +294,15 @@ export default function PlaylistGallery({
     ? t('library.syncingAll', { count: bulk.count })
     : t('library.syncAll', { count: bulk.count });
   /* Add first, the sync nearest the thumb; the sync keeps the accent mark. */
+  const canCreate = roleAllows(role, RoleAction.CreatePlaylist);
   const dialActions: DialAction[] = [
     {
       key: 'add',
       testID: 'gallery-add',
       label: t('library.add'),
       icon: 'add',
+      detail: canCreate ? undefined : t('demo.createReason'),
+      disabled: !canCreate,
       onPress: () => setAddOpen(true)
     },
     ...(bulk.count === 0
@@ -384,8 +403,15 @@ export default function PlaylistGallery({
       );
   };
 
+  const queueFor = (playlist: PlaylistWithCounts) =>
+    playlistQueueFor({
+      playlistId: playlist.id,
+      queueKey: playerPlaylistId,
+      shuffled: playerShuffled
+    });
+
   const playPlaylist = (playlist: PlaylistWithCounts): void => {
-    if (playerPlaylistId === playlist.id) {
+    if (queueFor(playlist).isQueue) {
       setPlaying(!playerPlaying);
       return;
     }
@@ -394,28 +420,32 @@ export default function PlaylistGallery({
   };
 
   const shufflePlaylist = (playlist: PlaylistWithCounts): void => {
-    if (playerPlaylistId === playlist.id && playerShuffled) {
+    if (queueFor(playlist).shuffled) {
       setShuffle(false);
       return;
     }
 
     startFrom(playlist, 'shuffle');
   };
-  const cardFor = (playlist: PlaylistWithCounts, groupKey: string) => (
-    <PlaylistCard
-      playlist={playlist}
-      ownerName={ownerNameFrom(directoryItems, playlist.ownerAccountId)}
-      config={config}
-      onOpen={() => onOpenPlaylist(playlist.id)}
-      onOpenActions={() => openActions(playlist.id)}
-      onPlay={() => playPlaylist(playlist)}
-      onShuffle={() => shufflePlaylist(playlist)}
-      starting={starting?.playlistId === playlist.id ? starting.intent : null}
-      playing={playerPlaylistId === playlist.id && playerPlaying}
-      shuffled={playerPlaylistId === playlist.id && playerShuffled}
-      actionsTestID={`playlist-actions-${groupKey}`}
-    />
-  );
+  const cardFor = (playlist: PlaylistWithCounts, groupKey: string) => {
+    const queue = queueFor(playlist);
+
+    return (
+      <PlaylistCard
+        playlist={playlist}
+        ownerName={ownerNameFrom(directoryItems, playlist.ownerAccountId)}
+        config={config}
+        onOpen={() => onOpenPlaylist(playlist.id)}
+        onOpenActions={() => openActions(playlist.id)}
+        onPlay={() => playPlaylist(playlist)}
+        onShuffle={() => shufflePlaylist(playlist)}
+        starting={starting?.playlistId === playlist.id ? starting.intent : null}
+        playing={queue.isQueue && playerPlaying}
+        shuffled={queue.shuffled}
+        actionsTestID={`playlist-actions-${groupKey}`}
+      />
+    );
+  };
 
   /* The server accepts the link by starting the sync, so the sheet closes and
    * the new row reads as syncing until its own read replaces the flag. */
@@ -465,7 +495,13 @@ export default function PlaylistGallery({
     coverTargetId === null
       ? null
       : (items.find(item => item.id === coverTargetId) ?? null);
-  const actions = actionTarget === null ? [] : playlistActionsFor(actionTarget);
+  const header =
+    actionTarget === null
+      ? null
+      : playlistHeaderActionsFor(actionTarget, { role });
+  const actions: readonly PlaylistActionRow[] = header?.actions ?? [];
+  const lockedReason =
+    header?.lockedReason == null ? null : t(header.lockedReason);
 
   useEffect(() => {
     return () => {
@@ -570,6 +606,7 @@ export default function PlaylistGallery({
       <GallerySkipSetting
         key={actionTarget.id}
         playlist={actionTarget}
+        role={role}
         onError={error =>
           setActionProblem(problemMessage(error, t('detail.settingFailed')))
         }
@@ -581,6 +618,7 @@ export default function PlaylistGallery({
       playlistName={actionTarget?.name ?? null}
       actions={actions}
       problem={actionProblem}
+      lockedReason={lockedReason}
       onSelect={chooseAction}
       extra={skipControl}
       onClose={closeActions}
@@ -791,7 +829,11 @@ export default function PlaylistGallery({
             styles.state,
             { paddingBottom: insets.bottom + tokenLength('space-4') }
           ]}>
-          <EmptyGallery onAdd={() => setAddOpen(true)} />
+          <EmptyGallery
+            onAdd={() => setAddOpen(true)}
+            disabled={!canCreate}
+            reason={!canCreate ? t('demo.createReason') : null}
+          />
         </View>
         {addSheet}
         {undoSnackbar}

@@ -4,14 +4,13 @@ import { libraryKey, playlistKey, playlistPrefix } from '../keys.js';
 
 /*
  * One map from a domain fact to the reads it asks again, shared by a mutation
- * and live event so keys cannot drift. The one place a key is written:
- * `['playlist', id]` prefixes run, tracks and shares.
+ * and live event so keys cannot drift; the one place a key is written.
  */
 
 export const cacheEffects = {
   /*
-   * The library list alone: a new playlist arrives on the next read, and a
-   * setting change writes the playlist's own cache from the response.
+   * The library list alone: a new playlist arrives on the next read; a setting
+   * change writes the playlist's own cache from the response.
    */
   libraryChanged(queryClient: QueryClient): void {
     void queryClient.invalidateQueries({ queryKey: libraryKey });

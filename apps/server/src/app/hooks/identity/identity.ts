@@ -12,9 +12,8 @@ import { resolveAccount } from '../../../features/accounts/accountService.js';
 import type { AuthAccount } from '../../../features/accounts/types.js';
 
 /*
- * The pipeline's whole job: prove the request came from the edge, read three
- * headers, refuse if absent, and hand them to accounts. It fails closed, so a
- * request without them is a 401. The edge assertion is the proof.
+ * The pipeline proves the edge, reads three headers and hands them to accounts;
+ * it fails closed, so a request without them is a 401.
  */
 declare module 'fastify' {
   interface FastifyRequest {
@@ -23,11 +22,8 @@ declare module 'fastify' {
   }
 }
 
-// Readiness must answer before a caller is known, so it is exempt from both
-// checks. The exchange and refresh POSTs are exempt from identity alone: the
-// app holds only the credential in its body, but the request still has to come
-// through the edge. The exemption names the method, so the same path with
-// another method still fails closed.
+// Readiness runs before a caller is known, so both checks skip it. The exchange
+// and refresh POSTs skip identity alone; the edge check still applies.
 const EXEMPT_PATHS = new Set(['/healthz', '/readyz']);
 const ASSERTION_ONLY_ROUTES = new Set([
   'POST /auth/exchange',
@@ -137,20 +133,19 @@ export function registerIdentityHook(
       return reply;
     }
 
-    /* Remote-User keys the account and the admin list; Remote-User-Id is the
-     * record id the Integration API needs. They are not interchangeable. */
-    request.forwardedPangolinUserId =
-      readStringHeader(request, 'remote-user-id') ?? pangolinUserId;
+    /* Remote-User keys the account; Remote-User-Id is the record id the
+     * Integration API needs. Interchanging them breaks the role read. */
+    request.forwardedPangolinUserId = readStringHeader(
+      request,
+      'remote-user-id'
+    );
 
     if (PROVISIONING_PATHS.has(path)) {
       return;
     }
 
     const resolved = resolveAccount(
-      {
-        database: context.database,
-        adminPangolinUserIds: context.config.adminPangolinUserIds
-      },
+      { database: context.database },
       {
         pangolinUserId,
         name: readStringHeader(request, 'remote-name'),
@@ -158,15 +153,6 @@ export function registerIdentityHook(
       }
     );
     request.account = resolved.account;
-
-    if (resolved.roleChanged) {
-      audit(request.log, {
-        action: 'role_assigned',
-        outcome: 'allowed',
-        account: resolved.account.id,
-        role: resolved.account.role
-      });
-    }
 
     return undefined;
   });

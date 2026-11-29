@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { ApiError } from '@playliberty/api-client';
+import { ApiError, currentAccountQuery } from '@playliberty/api-client';
 
 import { NeedsProvisioningError } from '../credentialed/credentialed';
 import { createAppQueryClient } from './queryClient';
@@ -89,6 +89,40 @@ describe('the app query client', () => {
 
     await expect(mutation.execute(undefined)).rejects.toBeInstanceOf(ApiError);
     expect(onRefused).not.toHaveBeenCalled();
+    client.clear();
+  });
+
+  it('refreshes the current account when a mutation answers 403', async () => {
+    const client = createAppQueryClient(() => {});
+    const invalidate = jest
+      .spyOn(client, 'invalidateQueries')
+      .mockResolvedValue(undefined);
+    const mutation = client.getMutationCache().build(client, {
+      mutationFn: failing(new ApiError(403, null)),
+      retry: 0,
+      gcTime: Infinity
+    });
+
+    await expect(mutation.execute(undefined)).rejects.toBeInstanceOf(ApiError);
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: currentAccountQuery.queryKey
+    });
+    client.clear();
+  });
+
+  it('does not refresh the account for an ordinary mutation failure', async () => {
+    const client = createAppQueryClient(() => {});
+    const invalidate = jest
+      .spyOn(client, 'invalidateQueries')
+      .mockResolvedValue(undefined);
+    const mutation = client.getMutationCache().build(client, {
+      mutationFn: failing(new ApiError(500, null)),
+      retry: 0,
+      gcTime: Infinity
+    });
+
+    await expect(mutation.execute(undefined)).rejects.toBeInstanceOf(ApiError);
+    expect(invalidate).not.toHaveBeenCalled();
     client.clear();
   });
 });

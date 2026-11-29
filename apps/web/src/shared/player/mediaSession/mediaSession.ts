@@ -1,7 +1,7 @@
 /*
  * Browser media controls, from the player state. The API is absent or throws in
- * some engines, so each call is feature-detected, swallowed: a browser without
- * the controls loses them and nothing else.
+ * some engines, so each call is feature-detected and swallowed: a browser
+ * without the controls loses them and nothing else.
  */
 
 export interface SessionMetadata {
@@ -42,7 +42,7 @@ function getSession(): MediaSessionLike | null {
 
   /*
    * Presence is not enough: a stub can carry the key with nothing under it, so
-   * check the shape (`setActionHandler`), which makes the absent case one path.
+   * check the shape (`setActionHandler`); the absent case is one path.
    */
   const session = (navigator as { mediaSession?: MediaSessionLike })
     .mediaSession;

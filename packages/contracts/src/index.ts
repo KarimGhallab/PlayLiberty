@@ -1,5 +1,6 @@
 export * from './enums.js';
 export * from './endpoints.js';
+export * from './rolePolicy.js';
 export * from './schemas.js';
 export type {
   Account,
@@ -7,6 +8,11 @@ export type {
   AccountSummaryPage,
   AddTrackInput,
   AddTrackResult,
+  ClientReport,
+  ClientReportBreadcrumb,
+  ClientReportNativeExit,
+  ClientReportPlayer,
+  ClientReportRequestId,
   CreatePlaylistInput,
   EgressConfig,
   EgressRead,

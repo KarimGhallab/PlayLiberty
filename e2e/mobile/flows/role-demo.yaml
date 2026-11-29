@@ -1,0 +1,204 @@
+appId: dev.playliberty.app
+name: A demo plays, pins, copies and syncs while every write stays locked
+tags:
+  - role-demo
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: account-door
+    timeout: 30000
+    optional: true
+# The full suite leaves the session from the member pass; a fresh run signs in.
+- runFlow:
+    when:
+      visible:
+        id: sign-in
+    commands:
+      - tapOn:
+          id: sign-in
+      - extendedWaitUntil:
+          visible:
+            id: account-door
+          timeout: 60000
+- assertVisible:
+    id: account-door
+- tapOn:
+    id: account-door
+- extendedWaitUntil:
+    visible:
+      id: account-sheet
+    timeout: 15000
+- assertVisible: Demo
+- tapOn:
+    id: account-sheet-close
+- extendedWaitUntil:
+    notVisible:
+      id: account-sheet
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: playlist-card
+    timeout: 30000
+- tapOn:
+    id: gallery-actions
+- assertVisible:
+    id: gallery-add
+    enabled: false
+- assertVisible: Demo accounts cannot create playlists.
+- tapOn:
+    id: gallery-actions
+- tapOn:
+    id: scope-shared
+- extendedWaitUntil:
+    visible:
+      id: playlist-card
+    timeout: 30000
+- tapOn:
+    id: playlist-actions-rest
+- extendedWaitUntil:
+    visible:
+      id: playlist-actions-sheet
+    timeout: 15000
+- tapOn:
+    id: playlist-action-pin
+# The card moves into the pinned row; the heading is above the old place.
+- scrollUntilVisible:
+    element:
+      id: gallery-heading-pinned
+    direction: UP
+    timeout: 15000
+- assertVisible:
+    id: pinned-card
+    containsDescendants:
+      - text: .*Demo Mix.*
+- tapOn: Demo Mix
+- extendedWaitUntil:
+    visible:
+      id: playlist-screen
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: track-row
+    timeout: 30000
+# Sync is the demo's one write. The run may settle before a poll sees its
+# transient word, so the settled state is the observation.
+- assertVisible:
+    id: detail-sync-control
+    enabled: true
+- tapOn:
+    id: detail-sync-control
+- extendedWaitUntil:
+    visible:
+      id: playlist-sync-state
+      text: Up to date
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Demo Song
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: track-play
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: track-now
+    timeout: 15000
+# Copy is always in the lane, including for a demo.
+- scrollUntilVisible:
+    element:
+      text: Demo Song
+    direction: DOWN
+    timeout: 30000
+- tapOn: Actions for Demo Song
+- extendedWaitUntil:
+    visible:
+      id: track-actions-sheet
+    timeout: 15000
+- assertVisible:
+    id: track-action-copy
+    enabled: true
+- tapOn:
+    id: track-action-copy
+    waitToSettleTimeoutMs: 0
+- extendedWaitUntil:
+    notVisible:
+      id: track-actions-sheet
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: notice
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible:
+      id: track-actions-sheet
+    timeout: 15000
+- tapOn:
+    id: detail-fab
+- assertVisible:
+    id: detail-add-track
+    enabled: false
+- assertVisible: Demo accounts cannot add tracks.
+- assertVisible:
+    id: detail-sync
+    enabled: true
+- tapOn:
+    id: detail-fab
+- extendedWaitUntil:
+    notVisible:
+      id: detail-add-track
+    timeout: 15000
+# An owned playlist carries the full member menu, all of it locked.
+- tapOn:
+    id: detail-back
+- extendedWaitUntil:
+    visible:
+      id: account-door
+    timeout: 15000
+- tapOn:
+    id: scope-all
+- scrollUntilVisible:
+    element:
+      text: CI Jazz
+    direction: DOWN
+    timeout: 30000
+- tapOn: CI Jazz
+- extendedWaitUntil:
+    visible:
+      id: playlist-screen
+    timeout: 15000
+- tapOn:
+    id: detail-actions
+- extendedWaitUntil:
+    visible:
+      id: playlist-actions-sheet
+    timeout: 15000
+- assertVisible:
+    id: playlist-action-share
+    enabled: false
+- assertVisible:
+    id: playlist-action-rename
+    enabled: false
+- assertVisible:
+    id: playlist-action-cover
+    enabled: false
+- assertVisible:
+    id: playlist-action-delete
+    enabled: false
+- assertVisible: Demo accounts cannot rename, delete, cover or share this playlist.
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: playlist-actions-sheet
+    timeout: 15000
+- assertVisible:
+    id: detail-sync-control
+    enabled: true
+- tapOn:
+    id: detail-back
+- extendedWaitUntil:
+    visible:
+      id: account-door
+    timeout: 15000

@@ -69,9 +69,9 @@ module.exports = {
           '(^|/)[.][^/]+[.](?:js|cjs|mjs|ts|cts|mts|json)$',
           '[.]d[.]ts$',
           '[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$',
-          '(^|/)testing/', // test helpers
+          '(^|/)testing/',
           '(^|/)scripts/', // build helpers nothing imports
-          '[.]config[.](?:js|cjs|mjs|ts|cts|mts|json)$', // tool configs (vitest, drizzle)
+          '[.]config[.](?:js|cjs|mjs|ts|cts|mts|json)$',
           '(^|/)tsconfig[.]json$',
           '(^|/)(?:babel|webpack)[.]config[.](?:js|cjs|mjs|ts|cts|mts|json)$'
         ]

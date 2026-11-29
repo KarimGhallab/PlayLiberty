@@ -3,10 +3,12 @@ import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+import commentPolicy from './eslint-rules/comment-policy.js';
 import noHardcodedString from './eslint-rules/no-hardcoded-string.js';
 
 const localPlugin = {
   rules: {
+    'comment-policy': commentPolicy,
     'no-hardcoded-string': noHardcodedString
   }
 };
@@ -15,22 +17,33 @@ export default defineConfig([
   {
     ignores: [
       '**/dist/**',
+      '**/dist-e2e/**',
       '**/node_modules/**',
-      '**/*.js',
       '**/*.cjs',
+      'eslint.config.js',
+      'eslint-rules/**',
       'apps/mobile/modules/**'
     ]
   },
   pluginJs.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ['**/*.{mjs,cjs,ts}'],
+    files: ['**/*.{js,mjs,cjs,ts}'],
     languageOptions: { globals: globals.node },
     rules: {
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': 'warn',
       curly: ['error', 'all']
     }
+  },
+  {
+    files: ['**/*.{ts,tsx,js,mjs}'],
+    plugins: { local: localPlugin },
+    rules: { 'local/comment-policy': 'error' }
+  },
+  {
+    files: ['**/*.js'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' }
   },
   {
     // Raw SQL stays in the database module and the access rules; a selector,

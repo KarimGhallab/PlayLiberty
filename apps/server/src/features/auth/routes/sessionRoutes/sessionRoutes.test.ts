@@ -43,6 +43,13 @@ class FakePangolin implements IPangolinClient {
       throw new Error('Pangolin is down');
     }
   }
+
+  async readOrgUser() {
+    return {
+      roles: [{ roleId: 'test', name: 'Member', isAdmin: false }],
+      isAdmin: false
+    };
+  }
 }
 
 let context: TestContext | undefined;
@@ -77,7 +84,11 @@ async function issuePair(testContext: TestContext): Promise<{
   const provisioned = await testContext.app.inject({
     method: 'GET',
     url: `/provision?${query.toString()}`,
-    headers: { 'remote-user': 'p-alice', 'remote-name': 'Alice' }
+    headers: {
+      'remote-user': 'p-alice',
+      'remote-user-id': 'p-alice',
+      'remote-name': 'Alice'
+    }
   });
   const location = new URL(String(provisioned.headers['location']));
   const exchanged = await testContext.app.inject({

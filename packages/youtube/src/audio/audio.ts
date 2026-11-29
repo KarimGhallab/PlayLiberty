@@ -57,9 +57,8 @@ async function probeDuration(
   return Math.round(seconds);
 }
 
-/* The stored-file contract, independent of where the bytes came from: a
- * stream copy into a faststart container, then the duration read back from
- * what was written. */
+/* The stored-file contract, independent of where the bytes came from: a stream
+ * copy into a faststart container, then the duration read back from the file. */
 export async function finalizeAudio(
   options: FinalizeAudioOptions,
   request: FinalizeAudioRequest

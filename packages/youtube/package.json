@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/youtube",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "The yt-dlp adapter for PlayLiberty: URL validation and download invocation.",
   "private": true,
   "type": "module",

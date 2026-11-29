@@ -51,7 +51,7 @@ const me: Account = {
   displayName: 'Owner',
   email: 'owner@example.test',
   avatarUrl: null,
-  role: UserRole.User
+  role: UserRole.Member
 };
 
 const ada: AccountSummary = {

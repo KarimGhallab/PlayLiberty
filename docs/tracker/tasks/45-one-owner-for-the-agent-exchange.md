@@ -15,4 +15,4 @@ The Check is facts only. `EgressCheckFacts.reason` became `failure`, which is wh
 
 The decoders are pure and unit-tested against every code and every malformed body. The socket assembly suite still proves the wire end to end.
 
-See [ARCHITECTURE.md](../../ARCHITECTURE.md#the-youtube-egress-runs-in-a-host-network-namespace).
+See [the YouTube egress ADR](../../adr/0002-the-youtube-egress-runs-in-a-host-network-namespace.md).

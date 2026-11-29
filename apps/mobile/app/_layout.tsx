@@ -12,6 +12,8 @@ import { configureMobileApiClient } from '../src/api/client';
 import type { AccessToken } from '../src/api/credentialed/credentialed';
 import { streamAddress } from '../src/api/credentialed/credentialed';
 import { useApiConfig } from '../src/auth/useApiConfig/useApiConfig';
+import DiagnosticsMount from '../src/diagnostics/DiagnosticsMount';
+import { diagnostics } from '../src/diagnostics/diagnostics';
 import LiveEvents from '../src/live/LiveEvents';
 import PlayerAudio from '../src/player/PlayerAudio';
 import PlayerBar from '../src/player/PlayerBar/PlayerBar';
@@ -28,7 +30,7 @@ export const unstable_settings = {
  * the splash waits for it. */
 void SplashScreen.preventAutoHideAsync();
 
-configureMobileApiClient();
+configureMobileApiClient(failure => diagnostics.recordApiFailure(failure));
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ 'IBM Plex Sans': plexSans });
@@ -66,6 +68,7 @@ export default function RootLayout() {
   return (
     <AppProviders>
       <StatusBar style="light" />
+      <DiagnosticsMount />
       <LiveEvents config={config} />
       <BackgroundPlayback config={config} />
       <PlayerAudio

@@ -13,8 +13,8 @@ import { server } from './mocks/server';
 configureWebApiClient();
 
 /*
- * jsdom has no `matchMedia`, and the default answer is no preference, so the
- * tests exercise the animated path; a test wanting reduced motion overrides it.
+ * jsdom has no `matchMedia`, and the default answer is no preference, so tests
+ * exercise the animated path; one wanting reduced motion overrides it.
  */
 /* jsdom's object URL cannot take its own `File`; a preview only needs a
  * stable string to draw. */

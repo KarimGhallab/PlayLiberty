@@ -15,12 +15,16 @@ export default defineConfig(({ mode }) => {
     'http://127.0.0.1:8080';
 
   /* The dev server stands in for the Pangolin edge, the only injector of the
-   * Remote-* headers. It is local and unauthenticated: never expose it. The user
-   * id must be a real Pangolin user, because the Integration API binds the mobile
-   * token to it. */
+   * Remote-* headers: local and unauthenticated, never expose it. */
   const devIdentity: Readonly<Record<string, string>> = {
     'Remote-User':
       env.DEV_REMOTE_USER ?? process.env.DEV_REMOTE_USER ?? 'dev-user',
+    'Remote-User-Id':
+      env.DEV_REMOTE_USER_ID ??
+      process.env.DEV_REMOTE_USER_ID ??
+      env.DEV_REMOTE_USER ??
+      process.env.DEV_REMOTE_USER ??
+      'dev-user',
     'Remote-Name':
       env.DEV_REMOTE_NAME ?? process.env.DEV_REMOTE_NAME ?? 'Dev User',
     'Remote-Email':
@@ -48,6 +52,19 @@ export default defineConfig(({ mode }) => {
             : value;
         proxyReq.setHeader(name, headerValue);
       }
+
+      /* A journey that overrides the user without an id still names a record;
+       * the fake edge binds the id to the user it just injected. */
+      const suppliedId = request.headers['remote-user-id'];
+      const suppliedUser = request.headers['remote-user'];
+
+      if (
+        !(typeof suppliedId === 'string' && suppliedId.length > 0) &&
+        typeof suppliedUser === 'string' &&
+        suppliedUser.length > 0
+      ) {
+        proxyReq.setHeader('Remote-User-Id', suppliedUser);
+      }
     });
   };
 
@@ -63,6 +80,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
     server: {
       open: process.env.VITE_NO_OPEN !== '1',
+      host: '127.0.0.1',
       port: 5173,
       proxy: {
         '/api': edgeProxy,

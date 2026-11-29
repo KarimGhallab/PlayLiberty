@@ -25,13 +25,13 @@ interface PlaylistItemProps {
   layout: 'tile' | 'card';
   /* The actions the page's one module projects for this playlist. */
   menu: readonly PlaylistAction[];
+  /* The reason the menu's locked rows cannot run, or null. */
+  menuNote: string | null;
   /* Start this playlist in its own order, or pause and resume its own queue. */
   onPlay: () => void;
   /* Start this playlist, shuffled, or turn its shuffle off. */
   onShuffle: () => void;
-  /* Whether this item's start control is waiting on its queue read. */
   playbackStarting: boolean;
-  /* Which of the two start controls was pressed. */
   startingControl: PlaybackStartControl;
 }
 
@@ -41,6 +41,7 @@ export default function PlaylistItem({
   pending,
   layout,
   menu,
+  menuNote,
   onPlay,
   onShuffle,
   playbackStarting,
@@ -68,7 +69,8 @@ export default function PlaylistItem({
     onShuffle,
     shuffled,
     playbackStarting,
-    startingControl
+    startingControl,
+    menuNote
   };
 
   if (isCard) {

@@ -1,37 +1,7 @@
 # 19: Record the library item's deliberate actions
 
-**What to build:** The library item deliberately omits a play control. A playlist is started from its own
-screen, and the row's whole surface is the door that opens it, so the item carries shuffle and overflow and
-nothing else. The design still claims otherwise, so bring it to the shipped item.
-
-- The library design says an item "holds a play button, a shuffle and an
-  overflow". It holds shuffle and overflow only.
-- The playlist-header design says the equalizer strip "is also
-  the only thing that says which playlist is playing now that every item has a play button". No item has one,
-  so the strip never renders on the library.
-- The library's drawn rows carry `aria-label="Play this playlist"`. The web row item must lose the control, so
-  the drawing and the component agree.
-- Add the absence to the library design's own list of differences from the card arrangement, beside the
-  overflow and the transport, with the reason: play starts inside the playlist, and the item's surface press
-  is the door.
-
-The shuffle decision is already recorded under "Shuffle is on every item" and under
-"The actions, and what the library adds to them". Leave it, and make sure the play correction does not
-contradict it.
-
-**Blocked by:** None. Can start immediately.
-
-**Status:** open
-
+**Status:** resolved
 **Labels:** `enhancement`, `ready-for-agent`
-
-- [ ] The library design no longer claims the item holds a play button, and names the absence in its list of differences.
-- [ ] The playlist-header design no longer implies an item play button, and the strip's "now playing" claim is scoped to the arrangements that draw a play.
-- [ ] The library drawing draws the web row item without a play control.
-- [ ] The shuffle decision stands.
-
-**Verification:** a grep of the two records
-and the drawing finds no play control on the library item.
 
 ## Outcome
 

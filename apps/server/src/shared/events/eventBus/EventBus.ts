@@ -1,7 +1,7 @@
 /*
  * The in-process bus a feature publishes a live event to and the events route
- * subscribes on; the channel is an account id, so a publisher names accounts
- * that should hear the event and a listener never receives an invisible fact.
+ * subscribes on; the channel is an account id, so a publisher names accounts and
+ * a listener never receives an invisible fact.
  */
 export type EventListener<TPayload> = (payload: TPayload) => void;
 

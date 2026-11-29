@@ -1,8 +1,6 @@
 # 10: Skip non-music parts
 
-Tickets for [`10-skip-non-music-parts`](../../specs/10-skip-non-music-parts.md). One file per ticket, numbered in
-dependency order, each declaring its blocking edges. The server tickets are verifiable through the API and the
-media store; the web tickets through the screen and its tests. One set, `01` to `09`, with the web work last.
+Tickets for [`10-skip-non-music-parts`](../../specs/10-skip-non-music-parts.md). The server tickets are verifiable through the API and the media store; the web tickets through the screen and its tests. One set, `01` to `09`, with the web work last.
 
 | Ticket                                                                                                          | Status   | Blocked by                                                                                             | Blocks                                                                                                                                                   |
 | --------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18,9 +16,4 @@ media store; the web tickets through the screen and its tests. One set, `01` to 
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first. The web tickets continue the same
-  order at `06`, so the whole spec reads as one sequence.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- The server tickets are tracer bullets through the contract, the database, the adapter, the worker and its
-  tests. The web tickets are tracer bullets through the screen, its hook, its contract and its tests.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). The web tickets continue the same order at `06`, so the whole spec reads as one sequence. The server tickets are tracer bullets through the contract, the database, the adapter, the worker and its tests; the web tickets through the screen, its hook, its contract and its tests.

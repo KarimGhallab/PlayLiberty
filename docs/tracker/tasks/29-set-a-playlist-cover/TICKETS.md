@@ -1,7 +1,6 @@
 # 29: Set a playlist cover on mobile
 
-Tickets for [`29-set-a-playlist-cover`](../../specs/29-set-a-playlist-cover.md). One file per ticket, numbered in
-dependency order, each declaring its blocking edges.
+Tickets for [`29-set-a-playlist-cover`](../../specs/29-set-a-playlist-cover.md).
 
 The server already owns the cover route, the crop query fields and the normalisation, and the cover chain and the
 `coverDialog` copy already ship. This set adds the mobile surface: one shared owner for the crop maths, the sheet
@@ -16,6 +15,4 @@ with its picker and its two commands, the crop stage, and the journey.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions).

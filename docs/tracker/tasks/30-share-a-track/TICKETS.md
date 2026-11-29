@@ -1,7 +1,6 @@
 # 30: Share a track on mobile
 
-Tickets for [`30-share-a-track`](../../specs/30-share-a-track.md). One file per ticket, numbered in dependency order,
-each declaring its blocking edges.
+Tickets for [`30-share-a-track`](../../specs/30-share-a-track.md).
 
 The copy and part of the recipient's side already ship. Spec `22` made Copy link universal in the row sheet, with
 the absolute URL and both toasts. Spec `23` made the queue hold a bare track and the bar draw it title-only, with
@@ -18,6 +17,4 @@ Link host, and the journey.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions).

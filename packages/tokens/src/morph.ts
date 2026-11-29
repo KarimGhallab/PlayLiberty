@@ -1,7 +1,7 @@
 /*
- * The two pinned endpoints are the Tabler glyphs, drawn verbatim; the six
- * frames between them are the morph. The strip, the keyframes, the `steps()`
- * timing and the stepped index are each client's own.
+ * The two pinned endpoints are the Tabler glyphs, drawn verbatim; the six frames
+ * between them are the morph. The strip, keyframes, `steps()` timing and stepped
+ * index are each client's own.
  */
 import type { Morph } from './types.js';
 import { durations } from './values.js';

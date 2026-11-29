@@ -115,8 +115,7 @@ export function buildDownloadArgs(
 }
 
 /* The extension is not knowable before the run, because the format selection
- * can fall back, so the file is discovered rather than assumed. A leftover from
- * an earlier attempt loses to the newest. */
+ * can fall back, so the file is discovered; a leftover loses to the newest. */
 async function findFetchedFile(
   tempDir: string,
   videoId: string
@@ -150,8 +149,7 @@ async function findFetchedFile(
 }
 
 /* The video id is the only part of the output path the caller controls, so the
- * template is validated and proven inside the temp directory before yt-dlp
- * starts. */
+ * template is validated and proven inside the temp directory before yt-dlp starts. */
 function downloadOutputTemplate(tempDir: string, videoId: string): string {
   if (!isValidVideoId(videoId)) {
     throw new Error(

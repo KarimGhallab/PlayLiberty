@@ -7,9 +7,8 @@ import {
 import { expect, test } from '../support/test';
 
 /*
- * Journey 5: share a playlist and take it back. The dev proxy fixes one
- * browser identity, so the partner exists by reading their own account over the
- * API with the edge headers, exactly as a first request would create them.
+ * Journey 5: share a playlist and take it back. The dev proxy fixes one browser
+ * identity, so the partner exists via their own account read with edge headers.
  */
 
 const SOURCE = 'E2Eshare01';
@@ -33,6 +32,7 @@ test('an owner grants and revokes a share with another account', async ({
     {
       headers: {
         'Remote-User': PARTNER.id,
+        'Remote-User-Id': PARTNER.id,
         'Remote-Name': PARTNER.name,
         'Remote-Email': PARTNER.email
       }

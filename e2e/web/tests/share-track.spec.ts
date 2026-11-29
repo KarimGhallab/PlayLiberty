@@ -7,8 +7,7 @@ import { expect, test } from '../support/test';
 
 /*
  * Journey: a track link, one account to another. The dev proxy fixes the
- * browser's identity, so the recipient is a second context whose requests carry
- * the partner's edge headers, exactly as a first request would create them.
+ * browser's identity, so the recipient is a second context carrying partner headers.
  */
 
 const SOURCE = 'E2EshareTrack01';
@@ -24,6 +23,7 @@ const PARTNER = {
 };
 const PARTNER_HEADERS = {
   'Remote-User': PARTNER.id,
+  'Remote-User-Id': PARTNER.id,
   'Remote-Name': PARTNER.name,
   'Remote-Email': PARTNER.email
 };
@@ -98,7 +98,7 @@ async function trackIdOf(
   videoId: string
 ): Promise<string> {
   const response = await request.get(`/api/v1/playlists/${playlistId}/tracks`, {
-    headers: { 'Remote-User': 'dev-user' }
+    headers: { 'Remote-User': 'dev-user', 'Remote-User-Id': 'dev-user' }
   });
   expect(response.ok()).toBe(true);
   const body = (await response.json()) as {

@@ -1,7 +1,7 @@
 # 09: Keep the screens current
 
 Tickets for [`09-keep-the-screens-current`](../../specs/09-keep-the-screens-current.md), on the
-[Server-Sent Events transport](../../../ARCHITECTURE.md#live-updates-use-server-sent-events) that replaces the
+[Server-Sent Events transport](../../../adr/0014-live-updates-use-server-sent-events.md) that replaces the
 spec's original polling. One file per ticket, numbered in dependency order, each declaring its blocking edges.
 Ticket 01 lands the whole transport as a tracer bullet (bus, stream, edge configuration, client subscription,
 and the first producer and consumer); 02 to 04 add producers to the same bus and stream; 05 is the client's
@@ -19,12 +19,7 @@ names.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the server, the transport and the screen, demoable on
-  its own. Ticket 01 is the largest because it lands the transport every later ticket rides on.
-- An event is an invalidation hint and never data: the client refetches, so TanStack Query stays the single
-  owner of server state and no server value is copied into a store.
-- The real wire is covered end to end, because MSW cannot fake an `EventSource`; the unit seam is an injected
-  `EventSource` port.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the server, the transport and the screen; ticket 01 lands the transport every later ticket rides on.
+
+- An event is an invalidation hint and never data: the client refetches, so TanStack Query stays the single owner of server state and no server value is copied into a store.
+- The real wire is covered end to end, because MSW cannot fake an `EventSource`; the unit seam is an injected `EventSource` port.

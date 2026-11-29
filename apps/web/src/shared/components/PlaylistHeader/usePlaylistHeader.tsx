@@ -38,8 +38,7 @@ import { playlistDoorProps } from './playlistDoor/playlistDoor';
 
 /*
  * The header's shared seam: cover state, identity block and menu model, built
- * once so the arrangements cannot drift. Each control is drawn only when the
- * caller offers its callback.
+ * once so the arrangements cannot drift. Each control waits for its callback.
  */
 
 /* Which start control a press belongs to, so only it shows the in-flight
@@ -70,6 +69,8 @@ export interface PlaylistHeaderSeam {
   onShuffle?: () => void;
   shuffled?: boolean;
   menu?: readonly PlaylistAction[];
+  /* The reason the menu's locked rows cannot run, or null. */
+  menuNote?: string | null;
   /* The cover as a blurred ground behind the header. */
   ground?: boolean;
   /* The elapsed sync time beside the state. */
@@ -90,13 +91,16 @@ export interface PlaylistHeaderSeam {
    * together, false where the page heading already names it. */
   namedPlay?: boolean;
   playbackFailed?: boolean;
-  /* Whether this header's play or shuffle is the press waiting on its read. */
   playbackStarting?: boolean;
-  /* Whether any start for this playlist is waiting: every start control waits. */
   playbackBusy?: boolean;
-  /* Which start control the in-flight press belongs to. */
   startingControl?: PlaybackStartControl;
   onRetryPlayback?: () => void;
+}
+
+interface PlaylistHeaderOptions extends PlaylistHeaderSeam {
+  /* A card hero whose cover clips: the panel leaves the picture instead of
+   * being cropped by it. */
+  readonly menuFloating?: boolean;
 }
 
 export interface PlaylistHeaderParts {
@@ -135,6 +139,7 @@ export function usePlaylistHeader({
   onShuffle,
   shuffled = false,
   menu = [],
+  menuNote = null,
   ground = false,
   showSyncTime = false,
   now = new Date(),
@@ -147,8 +152,9 @@ export function usePlaylistHeader({
   playbackStarting = false,
   playbackBusy = playbackStarting,
   startingControl = 'play',
-  onRetryPlayback
-}: PlaylistHeaderSeam): PlaylistHeaderParts {
+  onRetryPlayback,
+  menuFloating = false
+}: PlaylistHeaderOptions): PlaylistHeaderParts {
   const { t } = useI18n();
   const mark = shareMarkOf(playlist);
   const ShareIcon = SHARE_ICONS[mark.state];
@@ -347,9 +353,15 @@ export function usePlaylistHeader({
             onSelect: item.onSelect
           }))}
           triggerRef={menuButtonRef}
+          floating={menuFloating}
           onClose={() => setMenuOpen(false)}
-          className={styles.playlistHeader__menu}
+          className={
+            menuFloating
+              ? `${styles.playlistHeader__menu} ${styles.playlistHeader__menuFloating}`
+              : styles.playlistHeader__menu
+          }
           itemClassName={styles.playlistHeader__menuItem}
+          note={menuNote ?? undefined}
           divided
         />
       </span>

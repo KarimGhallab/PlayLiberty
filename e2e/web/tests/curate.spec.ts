@@ -10,9 +10,8 @@ import {
 import { expect, test } from '../support/test';
 
 /*
- * Journey 4: curate a playlist, from the detail and from the library item's
- * own overflow. Rename, delete and remove are deferred: a test waits for the
- * undo window, not the press. Retry and sync call at once and are reloaded.
+ * Journey 4: curate a playlist, from the detail and the library item's overflow.
+ * Destructive actions wait out the undo window; retry and sync call and reload.
  */
 
 const SOURCE = 'E2Ecurate01';
@@ -219,9 +218,8 @@ test('adding one video to two playlists puts the same track in both', async ({
 });
 
 /*
- * The picker lists every writable playlist, so its list is the one part of a
- * dialog that grows with the account: a dialog taller than the viewport has to
- * keep its own Add on screen and scroll the list instead.
+ * The picker lists every writable playlist, the one part of a dialog that grows
+ * with the account: a tall dialog keeps its Add in view and scrolls the list.
  */
 test('the picker keeps its own actions in view with a long playlist list', async ({
   page,

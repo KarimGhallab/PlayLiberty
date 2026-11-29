@@ -25,6 +25,7 @@ COPY packages/youtube/package.json packages/youtube/package.json
 RUN pnpm install --frozen-lockfile --filter "@playliberty/web..."
 
 COPY . .
+
 RUN pnpm --filter "@playliberty/web..." run build
 
 FROM docker.io/nginxinc/nginx-unprivileged:1.31-alpine AS runtime

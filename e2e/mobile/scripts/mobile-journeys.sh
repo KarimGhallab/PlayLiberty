@@ -12,6 +12,8 @@ server_port=8095
 web_port=5295
 metro_port=8096
 work="$root/e2e/mobile/.mobile"
+scenario="$work/scenario.json"
+role_file="$work/pangolin-roles.json"
 archive="$root/e2e/mobile/.mobile-runs"
 runs_kept=3
 harness_env="$root/apps/mobile/.env.development.local"
@@ -24,6 +26,9 @@ transition_scale=
 animator_scale=
 animations_saved=0
 env_saved=0
+chrome_debug_app=null
+chrome_prepared=0
+clipboard_preview_denied=0
 
 if ! adb devices | tail -n +2 | grep -qw device; then
   echo 'No Android device is attached. Start the emulator or plug in the phone.' >&2
@@ -57,6 +62,7 @@ rotate_work() {
   fi
 
   mkdir -p "$work/media"
+  printf '{"dev-user":"admin"}\n' > "$role_file"
 
   count=$(find "$archive" -mindepth 1 -maxdepth 1 -type d | wc -l)
 
@@ -74,6 +80,11 @@ rotate_work
 
 # A stale harness answers with an old adapter; the compile is a few seconds.
 pnpm --filter @playliberty/server run build:e2e > "$work/build.log" 2>&1
+
+# The committed fixture and its derived scenario are the only instance the
+# journeys run against.
+node apps/server/dist-e2e/app/testing/e2eFixture/loadCleanInstance/loadCleanInstance.js \
+  --database "$work/playliberty.db" --media "$work/media"
 
 # A failed or interrupted run still gives the device its settings back.
 restore_animation() {
@@ -94,6 +105,31 @@ restore_animations() {
   restore_animation window_animation_scale "$window_scale"
   restore_animation transition_animation_scale "$transition_scale"
   restore_animation animator_duration_scale "$animator_scale"
+}
+
+restore_clipboard() {
+  if [ "$clipboard_preview_denied" = 0 ]; then
+    return
+  fi
+
+  adb shell appops set com.android.systemui READ_CLIPBOARD default \
+    > /dev/null 2>&1 || true
+}
+
+restore_chrome() {
+  if [ "$chrome_prepared" = 0 ]; then
+    return
+  fi
+
+  if [ "$chrome_debug_app" = 'null' ] || [ -z "$chrome_debug_app" ]; then
+    adb shell am clear-debug-app > /dev/null 2>&1 || true
+  else
+    adb shell am set-debug-app --persistent "$chrome_debug_app" \
+      > /dev/null 2>&1 || true
+  fi
+
+  adb shell rm -f /data/local/tmp/chrome-command-line \
+    > /dev/null 2>&1 || true
 }
 
 # Expo's dev bundle merges the .env files over the process environment and
@@ -133,6 +169,8 @@ restore_env() {
 cleanup() {
   restore_env
   restore_animations
+  restore_chrome
+  restore_clipboard
 
   for pid in "$server_pid" "$web_pid" "$metro_pid"; do
     if [ -n "$pid" ]; then
@@ -154,7 +192,9 @@ env \
   LOG_LEVEL=warn \
   MEDIA_ROOT="$work/media" \
   DATABASE_PATH="$work/playliberty.db" \
-  E2E_FAKE_SCRIPT="$work/scenario.json" \
+  E2E_FAKE_SCRIPT="$scenario" \
+  E2E_PANGOLIN_ROLES="$role_file" \
+  PANGOLIN_RESOURCE_ID=1 \
   MOBILE_REDIRECT_URIS='dev.playliberty.app://provision,exp+playliberty://provision' \
   PRUNE_CRON='0 0 1 1 *' \
   DOWNLOAD_SLEEP_REQUESTS=0 \
@@ -162,6 +202,7 @@ env \
 server_pid=$!
 
 VITE_API_TARGET="http://127.0.0.1:$server_port" \
+  VITE_NO_OPEN=1 \
   pnpm --filter @playliberty/web exec vite --mode e2e \
   --port "$web_port" --strictPort --host 127.0.0.1 \
   > "$work/web.log" 2>&1 &
@@ -236,11 +277,6 @@ if [ "${MOBILE_INSTALL_APP:-0}" = 1 ]; then
   pnpm --filter @playliberty/mobile exec expo run:android --no-bundler
 fi
 
-E2E_API="http://127.0.0.1:$server_port" E2E_FAKE_SCRIPT="$work/scenario.json" \
-  node e2e/mobile/scripts/seed-mobile.mjs
-# shellcheck disable=SC1091
-. "$work/env.sh"
-
 # A fresh install state, as CI's fresh emulator has: no session from another
 # instance, no language choice, and a cold start that honours the deep link.
 adb shell pm clear dev.playliberty.app > /dev/null || true
@@ -258,21 +294,92 @@ adb shell "run-as dev.playliberty.app sh -c 'mkdir -p shared_prefs && cat > shar
 </map>
 XML
 
-# A cleared launcher sometimes takes the intent before it is ready and sits on
-# its server list; the screen says so, and a second delivery loads the bundle.
-for attempt in 1 2 3; do
+# A cleared dev client opens on its server list; the deep link loads the
+# bundle. Metro's first bundle can outlast a retry, so wait for the app screen.
+app_loaded=0
+
+for _ in 1 2; do
   adb shell am force-stop dev.playliberty.app
   adb shell am start -W -a android.intent.action.VIEW \
     -d "exp+playliberty://expo-development-client/?url=http%3A%2F%2Flocalhost%3A$metro_port" \
     > /dev/null 2>&1 || true
-  sleep 12
 
-  if ! adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -q 'DEVELOPMENT SERVERS'; then
-    break
-  fi
+  for _ in $(seq 1 30); do
+    sleep 2
+
+    if adb exec-out uiautomator dump /dev/tty 2>/dev/null |
+      grep -qE 'account-door|sign-in'; then
+      app_loaded=1
+      break
+    fi
+  done
+
+  [ "$app_loaded" = 1 ] && break
 done
 
-# Extra arguments name flows, so a single journey runs against the same stack.
+if [ "$app_loaded" = 0 ]; then
+  echo 'The dev client never reached the app after two 60-second waits.' >&2
+  exit 1
+fi
+
+# Android 13's clipboard preview sits over the app's copy notice.
+if [ "${MOBILE_INSTALL_APP:-0}" = 1 ]; then
+  adb shell appops set com.android.systemui READ_CLIPBOARD deny
+  clipboard_preview_denied=1
+fi
+
+# Chrome's first-run screens stop the auth tab before it loads the URL.
+if adb shell pm path com.android.chrome | grep -q '^package:'; then
+  chrome_debug_app=$(adb shell settings get global debug_app | tr -d '\r')
+  adb shell am force-stop com.android.chrome > /dev/null 2>&1 || true
+
+  if [ "${MOBILE_INSTALL_APP:-0}" = 1 ]; then
+    adb shell pm clear com.android.chrome > /dev/null
+  fi
+
+  adb shell am set-debug-app --persistent com.android.chrome > /dev/null
+  adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+  chrome_prepared=1
+fi
+
+# The egress journeys run with the fake agent; export MAESTRO_EXCLUDE_TAGS=egress
+# to skip them by hand.
+write_role() {
+  printf '{"dev-user":"%s"}\n' "$1" > "$role_file.tmp"
+  mv "$role_file.tmp" "$role_file"
+}
+
+run_flows() {
+  local include="$1"
+  shift
+
+  E2E_RUN_DIR="$work" \
+    MAESTRO_INCLUDE_TAGS="$include" \
+    pnpm --filter @playliberty/e2e-mobile exec node scripts/run-maestro.mjs "$@"
+}
+
+if [ "$#" -gt 0 ]; then
+  write_role "${E2E_ROLE:-admin}"
+  E2E_RUN_DIR="$work" \
+    pnpm --filter @playliberty/e2e-mobile exec node scripts/run-maestro.mjs "$@"
+  exit 0
+fi
+
+status=0
+
+write_role admin
 E2E_RUN_DIR="$work" \
-MAESTRO_EXCLUDE_TAGS=egress \
-  pnpm --filter @playliberty/e2e-mobile exec node scripts/run-maestro.mjs "$@"
+  MAESTRO_EXCLUDE_TAGS="${MAESTRO_EXCLUDE_TAGS:+$MAESTRO_EXCLUDE_TAGS,}role-member,role-demo" \
+  pnpm --filter @playliberty/e2e-mobile exec node scripts/run-maestro.mjs flows ||
+  status=$?
+
+write_role member
+run_flows role-member flows || status=$?
+
+write_role demo
+E2E_WEB_URL="http://127.0.0.1:$web_port" \
+  E2E_SCENARIO="$scenario" \
+  node e2e/mobile/scripts/prepare-shared-playlist.mjs || status=$?
+run_flows role-demo flows || status=$?
+
+exit "$status"

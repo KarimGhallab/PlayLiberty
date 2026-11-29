@@ -21,19 +21,15 @@ place with a notice. The link grants nothing.
 
 ## Implementation Decisions
 
-- **The two link forms are the web's, resolved by the app's router.** `/playlists/{id}?track={id}` opens the detail
-  at the track, and `/tracks/{id}` opens the bare-track route. Both are registered as a verified HTTPS App Link on
-  the instance's origin and as the `dev.playliberty.app` scheme, so a self-hosted origin that cannot be verified still
-  resolves. `Decided here:` the same addresses as the web, so a link sent from one client opens in the other.
+- **The link forms are [18's](18-share-a-track.md), registered by the app's router.** Both are registered as a
+  verified HTTPS App Link on the instance's origin and as the `dev.playliberty.app` scheme, so a self-hosted origin
+  that cannot be verified still resolves. `Decided here:` the same addresses as the web, so a link sent from one
+  client opens in the other.
 - **The playing track is a route parameter on the detail, not a separate screen state.** It follows the current track
   with the router's replace, and it is absent while the detail is open but is not the queue.
-- **Entry is idempotent.** If the queue is already that playlist at that track, nothing restarts or seeks; if it is
-  the same playlist at another track, it jumps; if it is another queue, it starts that one at that track.
-- **The four outcomes are the web's, with the notices as the app's notice surface.** The playlist unreachable starts
-  nothing and replaces to the bare track; the track not associated replaces to the bare track after the queue read;
-  the track unplayable stays on the playlist with one notice.
-- **The bare track's queue holds one track and no playlist context**, so the bar draws the title only, offers no
-  playlist name and no artwork link, and the notification's subtitle is empty.
+- **Entry is idempotent**, per [18's entry semantics](18-share-a-track.md).
+- **The four outcomes are [18's](18-share-a-track.md), with the notices as the app's notice surface.**
+- **The bare track's model is [18's](18-share-a-track.md).** The notification's subtitle is empty.
 - **The copy is `expo-clipboard`'s string write, and the URL is built from the configured public origin.** Success is
   a result toast, a refusal is an error toast. `Decided here:` the app has a clipboard API that cannot be missing,
   unlike a browser's, so there is no insecure-origin fallback to design.

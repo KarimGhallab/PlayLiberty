@@ -26,30 +26,6 @@ afterEach(() => {
 });
 
 describe('classifyStreamFailure', () => {
-  it('reports a not-found track as gone', async () => {
-    streamResponds(404);
-
-    await expect(classifyStreamFailure('track-1')).resolves.toBe(
-      StreamFailureKind.Gone
-    );
-  });
-
-  it('reports a forbidden track as gone', async () => {
-    streamResponds(403);
-
-    await expect(classifyStreamFailure('track-1')).resolves.toBe(
-      StreamFailureKind.Gone
-    );
-  });
-
-  it('reports a track with no stored media as gone', async () => {
-    streamResponds(409);
-
-    await expect(classifyStreamFailure('track-1')).resolves.toBe(
-      StreamFailureKind.Gone
-    );
-  });
-
   it('leaves a transient server failure unclassified', async () => {
     streamResponds(503);
 

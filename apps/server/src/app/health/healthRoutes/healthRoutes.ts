@@ -8,7 +8,7 @@ export function registerHealthRoutes(
   app: FastifyInstance,
   context: AppContext
 ): void {
-  app.get('/healthz', async () => ({ status: 'ok' }));
+  app.get('/healthz', { logLevel: 'warn' }, async () => ({ status: 'ok' }));
 
   app.get('/readyz', async (request, reply) => {
     const readiness = await checkReadiness({

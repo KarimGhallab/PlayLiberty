@@ -23,5 +23,3 @@ lines show, the rule marks the edge, and the wide header returns on the way up w
 At 2.0 the fourth line, "Shared by Dev User", is visible; before the fix it was clipped (`compact-2.0-before.png`).
 
 `PlaylistIdentity.test.tsx` pins the 126dp base and asserts the growth at the cap.
-
-The root build, lint and unit run follows in the batch for this session.

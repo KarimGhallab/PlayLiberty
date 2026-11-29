@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/mobile",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "PlayLiberty mobile client.",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "dev": "expo start --dev-client",
     "android": "expo run:android",
     "release:android": "node scripts/release-android.mjs",
-    "emulator": "emulator @medium_phone",
+    "emulator": "emulator @medium_phone -gpu host",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "jest",

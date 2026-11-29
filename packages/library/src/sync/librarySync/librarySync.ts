@@ -12,7 +12,7 @@ import {
 import type { Messages, Translator } from '@playliberty/i18n';
 import { problemDetail } from '@playliberty/i18n';
 
-import { canWritePlaylist } from '../../access/access.js';
+import { canStartSync } from '../../access/access.js';
 
 export type LibraryScope = 'all' | 'shared';
 
@@ -123,8 +123,7 @@ export function syncablePlaylists(
   statusFilter: TrackFilterState | null
 ): PlaylistWithCounts[] {
   return visiblePlaylists(scopedPlaylists(items, scope), statusFilter).filter(
-    item =>
-      canWritePlaylist(item) && item.syncStatus !== PlaylistSyncStatus.Syncing
+    item => canStartSync(item)
   );
 }
 

@@ -16,9 +16,8 @@ import {
 } from '@playliberty/youtube';
 
 /*
- * The E2E adapter, the only seam an E2E test fakes: YouTube is external and
- * non-deterministic, so a browser cannot sync against it. A test loads it
- * only under `NODE_ENV=test`, and downloads copy committed media.
+ * The E2E adapter, the only seam a test fakes: YouTube is non-deterministic, so
+ * a test loads it only under `NODE_ENV=test`, with committed media.
  */
 
 interface ScenarioEntry {
@@ -36,14 +35,9 @@ interface ScenarioSource {
 
 interface Scenario {
   sources: Record<string, ScenarioSource>;
-  /* A download's outcome per video id; missing means `ok`, `gone` terminal,
-   * `fail` transient. */
   downloads?: Record<string, 'ok' | 'fail' | 'gone'>;
-  /* A per-download delay; zero or missing is immediate. A test watching a row
-   * move to playable sets it so the intermediate state stays observable. */
   downloadDelayMs?: number;
-  /* The audio every successful download copies. The short one is the default;
-     the long one outlasts a journey that seeks and advances the queue. */
+  listDelayMs?: number;
   audioFixture?: 'short' | 'long';
 }
 
@@ -59,6 +53,16 @@ const AUDIO_FIXTURES = {
 
 function audioOf(scenario: Scenario) {
   return AUDIO_FIXTURES[scenario.audioFixture ?? 'short'];
+}
+
+async function delay(ms: number | undefined): Promise<void> {
+  if (ms === undefined || ms <= 0) {
+    return;
+  }
+
+  await new Promise<void>(resolve => {
+    setTimeout(resolve, ms);
+  });
 }
 
 function readScenario(scriptPath: string): Scenario {
@@ -110,8 +114,13 @@ function sourceFor(scenario: Scenario, url: string): YoutubeSource {
 
 export function createE2eYoutube(scriptPath: string): IYoutubeClient {
   return {
-    listSource: async (url: string): Promise<YoutubeSource> =>
-      sourceFor(readScenario(scriptPath), url),
+    listSource: async (url: string): Promise<YoutubeSource> => {
+      const scenario = readScenario(scriptPath);
+
+      await delay(scenario.listDelayMs);
+
+      return sourceFor(scenario, url);
+    },
 
     downloadTrack: async (
       request: DownloadTrackRequest
@@ -127,13 +136,9 @@ export function createE2eYoutube(scriptPath: string): IYoutubeClient {
         throw new Error('The E2E fake was told to fail this download.');
       }
 
-      const delay = scenario.downloadDelayMs;
+      const delayMs = scenario.downloadDelayMs;
 
-      if (delay !== undefined && delay > 0) {
-        await new Promise<void>(resolve => {
-          setTimeout(resolve, delay);
-        });
-      }
+      await delay(delayMs);
 
       await mkdir(dirname(request.outputPath), { recursive: true });
       await copyFile(audioOf(scenario).file, request.outputPath);

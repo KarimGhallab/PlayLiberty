@@ -8,12 +8,8 @@ import { useI18n } from '@playliberty/i18n';
 import styles from './IncompleteBadge.module.scss';
 
 /*
- * The sync state cannot carry this: a run that finished hours ago leaves a
- * playlist reading "Up to date" with four failed tracks. The counts group by
- * file status alone, so a stored file whose video was removed is stored.
- *
- * A track whose video was gone before storage is not a download that can still
- * finish. It is counted apart, in the muted role, with no glyph.
+ * The sync state cannot carry this: a finished run leaves "Up to date" with
+ * failed tracks. Counts group by file status; pre-storage gone counts apart.
  */
 
 type Shortfall =
@@ -73,7 +69,7 @@ export default function IncompleteBadge({
 
   /*
    * A `role="img"`'s children are not read out, so the breakdown rides in the
-   * label; the middot is this system's separator between two facts on one line.
+   * label; the middot separates two facts on one line.
    */
   const label = [
     t('library.notDownloaded', { count: missing }),

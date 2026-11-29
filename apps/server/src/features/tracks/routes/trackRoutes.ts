@@ -1,8 +1,15 @@
 import type { FastifyInstance } from 'fastify';
 
-import { AddTrackInputSchema, endpoints } from '@playliberty/contracts';
+import {
+  AddTrackInputSchema,
+  RoleAction,
+  endpoints
+} from '@playliberty/contracts';
 import { YoutubeSourceKind } from '@playliberty/youtube';
 
+import { createAccess } from '../../../shared/access/createAccess.js';
+import { RoleEntryOutcome } from '../../../shared/access/entry/entry.js';
+import { sendRoleEntryRefusal } from '../../../shared/access/roleRefusal.js';
 import type { AppContext } from '../../../shared/context.js';
 import { exhaust } from '../../../shared/exhaust.js';
 import {
@@ -38,7 +45,19 @@ export function registerTrackRoutes(
   app: FastifyInstance,
   context: AppContext
 ): void {
+  const entrypoint = createAccess(context);
+
   registerEndpoint(app, endpoints.addTrack, async (request, reply) => {
+    const entry = await entrypoint.roleEntry(
+      request,
+      RoleAction.CurateTrack,
+      () => null
+    );
+
+    if (entry.outcome !== RoleEntryOutcome.Granted) {
+      return sendRoleEntryRefusal(reply, entry);
+    }
+
     const parsed = parseBody(AddTrackInputSchema, request.body);
 
     if (!parsed.success) {
@@ -138,11 +157,19 @@ export function registerTrackRoutes(
     app,
     endpoints.retryTrack,
     async (request, reply) => {
-      const result = retryTrackForAccount(
-        context,
+      const entry = await entrypoint.trackRoleEntry(
+        request,
         request.params.trackId,
-        request.account.id
+        request.account.id,
+        RoleAction.CurateTrack,
+        grant => grant
       );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry);
+      }
+
+      const result = retryTrackForAccount(context, entry.value);
 
       if (result.outcome === RetryTrackOutcome.NotFound) {
         return sendRefusal(reply, result.refusal);
@@ -164,11 +191,19 @@ export function registerTrackRoutes(
     app,
     endpoints.fetchTrackWhole,
     async (request, reply) => {
-      const result = fetchTrackWholeForAccount(
-        context,
+      const entry = await entrypoint.trackRoleEntry(
+        request,
         request.params.trackId,
-        request.account.id
+        request.account.id,
+        RoleAction.CurateTrack,
+        grant => grant
       );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry);
+      }
+
+      const result = fetchTrackWholeForAccount(context, entry.value);
 
       if (result.outcome === FetchWholeOutcome.NotFound) {
         return sendRefusal(reply, result.refusal);

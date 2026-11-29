@@ -12,17 +12,12 @@ import { ownsArrowKey, ownsGlobalKey } from '../transportKeys';
 import { volumeIcon } from '../volumeIcon';
 import styles from './VolumeControl.module.scss';
 
-/*
- * The volume control: the rail opens on pointer, focus or a tap; the button
- * mutes and keeps the level; Up, Down and M are bound on the window.
- */
-
 /** How much one press of Up/Down moves the volume. */
 const KEYBOARD_STEP = 0.05;
 
 /*
- * How long the notice stays. The same value is the toast's fade duration and
- * the host's timeout, so the two cannot drift.
+ * How long the notice stays: the toast's fade duration and the host's timeout,
+ * so the two cannot drift.
  */
 const VOLUME_TOAST_MS = 1600;
 

@@ -1,8 +1,6 @@
 # mobile-ui-critique-2
 
-Tickets for [issue 123](../../issues/123-a-second-design-critique-scores-the-mobile-app-26-40.md), the second design
-critique of the mobile client. One file per ticket, numbered by severity, each declaring its blocking edges. Every
-ticket is an issue ticket: it repairs or sharpens what already ships. The 26/40 report is archived at
+Tickets for [issue 123](../../issues/123-a-second-design-critique-scores-the-mobile-app-26-40.md), the second design critique of the mobile client. Every ticket is an issue ticket: it repairs or sharpens what already ships. The 26/40 report is archived at
 `.impeccable/critique/2026-11-05T21-19-47Z__apps-mobile.md`.
 
 | Ticket                                                                                                                          | Severity | Status   | Blocked by | Blocks |
@@ -29,17 +27,11 @@ ticket is an issue ticket: it repairs or sharpens what already ships. The 26/40 
 
 ## Conventions
 
-- One file per ticket, numbered by severity; every ticket without a blocker can start immediately.
-- `01` is the one product decision in the set: the user chose to change the DESIGN.md rule that a removed source takes
-  the removed word whatever the file says, which supersedes the ambiguity accepted by
-  [issue 109](../../issues/109-the-filter-cannot-show-the-tracks-a-removal-left-behind.md). "One word per track state"
-  ([issue 84](../../issues/84-one-word-per-track-state.md)) still holds, now one word per axis.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). Tickets are numbered by severity.
+
+- `01` is the one product decision in the set: the user chose to change the DESIGN.md rule that a removed source takes the removed word whatever the file says, which supersedes the ambiguity accepted by [issue 109](../../issues/109-the-filter-cannot-show-the-tracks-a-removal-left-behind.md). "One word per track state" ([issue 84](../../issues/84-one-word-per-track-state.md)) still holds, now one word per axis.
 - `02` waits on `01` because the terminal line and the card's name must use the two-axis vocabulary.
 - `07` waits on `03` because both touch the row's line height and cap.
-- `11` is `ready-for-human`: it needs TalkBack enabled, and the earlier verification's claim does not reproduce on this
-  build.
-- `19` was split out of `02` on 2026-11-06: the mobile card and the shared reassurance were fixed there, while the web
-  gallery badge carries the same policy and needs its own pass.
-- The shell is settled. No ticket here redesigns the grid, the dial, the bar or the sheets; the direction recorded on
-  issue 123 is "keep the shell, make the state legible".
-- Resolve a ticket by recording the outcome in the ticket and updating its row here. Do not delete it.
+- `11` is `ready-for-human`: it needs TalkBack enabled, and the earlier verification's claim does not reproduce on this build.
+- `19` was split out of `02` on 2026-11-06: the mobile card and the shared reassurance were fixed there, while the web gallery badge carries the same policy and needs its own pass.
+- The shell is settled. No ticket here redesigns the grid, the dial, the bar or the sheets; the direction recorded on issue 123 is "keep the shell, make the state legible".

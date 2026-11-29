@@ -19,6 +19,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { endpoints } from '@playliberty/contracts';
 import { useI18n } from '@playliberty/i18n';
+import {
+  PlayerCoverFailure,
+  nextPlayerCoverFailure,
+  playerCoverKey,
+  selectPlayerCover
+} from '@playliberty/ui-foundation';
+import type {
+  PlayerCoverFields,
+  PlayerCoverSelection
+} from '@playliberty/ui-foundation';
 
 import { useReduceMotion } from '../../shared/a11y/useReduceMotion/useReduceMotion';
 import AppImage from '../../shared/components/AppImage';
@@ -45,12 +55,12 @@ import {
   mediaAddress
 } from '../../api/credentialed/credentialed';
 import type { ApiConfig } from '../../auth/useApiConfig/useApiConfig';
+import { currentTrack, usePlayerStore } from '../playback/playback';
 import {
   usePlayerBarHeight,
   useSetPlayerBarHeight
 } from '../playerBarSize/PlayerBarSizeContext';
 import { playerBarHeight } from '../playerBarSize/playerBarSize';
-import { usePlayerStore } from '../playerStore/playerStore';
 import type { PlayerTrack } from '../playerTrack';
 import Artwork from './Artwork';
 import SeekBar, { type SeekBarProps } from './SeekBar';
@@ -79,8 +89,11 @@ interface BarState {
   readonly queueLabel: string;
   readonly queueIndex: number;
   readonly queueLength: number;
-  readonly tracks: Readonly<Record<string, PlayerTrack>>;
+  readonly previousTrack: PlayerTrack | null;
+  readonly nextTrack: PlayerTrack | null;
   readonly setPlaying: (playing: boolean) => void;
+  readonly beginScrub: () => void;
+  readonly endScrub: () => void;
   readonly skipPrevious: () => void;
   readonly skipNext: () => void;
   readonly play: (trackId: string) => void;
@@ -100,10 +113,8 @@ interface BarView {
 
 function useBarState(): BarState | null {
   const currentId = usePlayerStore(state => state.currentId);
-  const track = usePlayerStore(state =>
-    state.currentId === null ? undefined : state.tracks[state.currentId]
-  );
-  const playlistId = usePlayerStore(state => state.playlistId);
+  const track = usePlayerStore(currentTrack);
+  const playlistId = usePlayerStore(state => state.queueKey);
   const playlistName = usePlayerStore(state => state.playlistName);
   const playlistCoverUpdatedAt = usePlayerStore(
     state => state.playlistCoverUpdatedAt
@@ -113,8 +124,9 @@ function useBarState(): BarState | null {
   );
   const isPlaying = usePlayerStore(state => state.isPlaying);
   const setPlaying = usePlayerStore(state => state.setPlaying);
+  const beginScrub = usePlayerStore(state => state.beginScrub);
+  const endScrub = usePlayerStore(state => state.endScrub);
   const queue = usePlayerStore(state => state.queue);
-  const tracks = usePlayerStore(state => state.tracks);
   const skipNext = usePlayerStore(state => state.skipNext);
   const skipPrevious = usePlayerStore(state => state.skipPrevious);
   const play = usePlayerStore(state => state.play);
@@ -125,9 +137,9 @@ function useBarState(): BarState | null {
     return null;
   }
 
-  const index = queue.indexOf(currentId);
-  const previousId = index > 0 ? (queue[index - 1] ?? null) : null;
-  const nextId = index >= 0 ? (queue[index + 1] ?? null) : null;
+  const index = queue.findIndex(track => track.id === currentId);
+  const previousTrack = index > 0 ? (queue[index - 1] ?? null) : null;
+  const nextTrack = index >= 0 ? (queue[index + 1] ?? null) : null;
 
   return {
     track,
@@ -136,14 +148,17 @@ function useBarState(): BarState | null {
     playlistCoverUpdatedAt,
     playlistCoverTrackId,
     isPlaying,
-    hasNext: nextId !== null,
-    previousId,
-    nextId,
+    hasNext: nextTrack !== null,
+    previousId: previousTrack?.id ?? null,
+    nextId: nextTrack?.id ?? null,
     queueLabel: index >= 0 ? `${index + 1}/${queue.length}` : '',
     queueIndex: index,
     queueLength: queue.length,
-    tracks,
+    previousTrack,
+    nextTrack,
     setPlaying,
+    beginScrub,
+    endScrub,
     skipPrevious,
     skipNext,
     play,
@@ -166,12 +181,10 @@ function currentView(bar: BarState): BarView {
 
 function neighbourView(
   bar: BarState,
-  trackId: string,
+  track: PlayerTrack | null,
   offset: number
 ): BarView | null {
-  const track = bar.tracks[trackId];
-
-  if (track === undefined) {
+  if (track === null) {
     return null;
   }
 
@@ -186,34 +199,45 @@ function neighbourView(
   };
 }
 
-/** The playlist's cover chain for the veil, with the track as the bare
- * fallback. The cards' chain is the same; the bar only holds the fields. */
-function coverSource(
+/** The one player chain: the playlist's images, then the playing track. */
+function coverFields(view: BarView): PlayerCoverFields {
+  return {
+    coverUpdatedAt: view.playlistCoverUpdatedAt,
+    coverTrackId: view.playlistCoverTrackId,
+    playingTrackId: view.track.id,
+    playingTrackHasThumbnail: view.track.thumbnailPath !== null
+  };
+}
+
+function coverAddress(
   config: ApiConfig | null,
-  view: BarView
+  view: BarView,
+  selection: PlayerCoverSelection
 ): CredentialedAddress | null {
   if (config === null) {
     return null;
   }
 
-  if (view.playlistId !== null && view.playlistCoverUpdatedAt !== null) {
+  if (selection.level === 'custom' && view.playlistId !== null) {
     const source = mediaAddress(config, endpoints.playlistCover, {
       playlistId: view.playlistId
     });
 
-    return {
-      ...source,
-      uri: `${source.uri}?v=${encodeURIComponent(view.playlistCoverUpdatedAt)}`
-    };
+    return selection.version === null
+      ? source
+      : {
+          ...source,
+          uri: `${source.uri}?v=${encodeURIComponent(selection.version)}`
+        };
   }
 
-  if (view.playlistId !== null && view.playlistCoverTrackId !== null) {
+  if (selection.level === 'track' && view.playlistCoverTrackId !== null) {
     return mediaAddress(config, endpoints.trackThumbnail, {
       trackId: view.playlistCoverTrackId
     });
   }
 
-  if (view.track.thumbnailPath !== null) {
+  if (selection.level === 'playing' && view.track.thumbnailPath !== null) {
     return mediaAddress(config, endpoints.trackThumbnail, {
       trackId: view.track.id
     });
@@ -429,33 +453,18 @@ function BarPage({
   panHandlers
 }: BarPageProps) {
   const { t } = useI18n();
-  const cover = coverSource(config, view);
-  const [coverFailed, setCoverFailed] = useState(false);
+  const fields = coverFields(view);
+  const coverKey = playerCoverKey(fields);
+  const [failure, setFailure] = useState(PlayerCoverFailure.None);
+  const selection = selectPlayerCover(fields, failure);
+  const cover = coverAddress(config, view, selection);
   const base =
     view.playlistId === null
       ? tokenColor('surface-raised')
       : sleeveColor(view.playlistId);
-  const wasPlaying = useRef(false);
-
   useEffect(() => {
-    setCoverFailed(false);
-  }, [cover?.uri]);
-
-  const startScrub = useCallback((): void => {
-    wasPlaying.current = usePlayerStore.getState().isPlaying;
-
-    if (wasPlaying.current) {
-      bar.setPlaying(false);
-    }
-  }, [bar]);
-
-  const endScrub = useCallback((): void => {
-    if (wasPlaying.current) {
-      bar.setPlaying(true);
-    }
-
-    wasPlaying.current = false;
-  }, [bar]);
+    setFailure(PlayerCoverFailure.None);
+  }, [coverKey]);
 
   return (
     <Animated.View
@@ -469,14 +478,18 @@ function BarPage({
         styles.capsule,
         { backgroundColor: base, transform: [{ translateX }] }
       ]}>
-      {cover !== null && !coverFailed ? (
+      {cover !== null ? (
         <>
           <AppImage
             testID="player-cover-veil"
             source={cover}
             resizeMode="cover"
             style={[StyleSheet.absoluteFill, styles.veilImage]}
-            onError={() => setCoverFailed(true)}
+            onError={() =>
+              setFailure(previous =>
+                nextPlayerCoverFailure(selection.level, previous)
+              )
+            }
           />
           <View style={[StyleSheet.absoluteFill, styles.veilScrim]} />
         </>
@@ -502,8 +515,8 @@ function BarPage({
             <LiveSeekBar
               key={view.track.id}
               durationSeconds={view.track.durationSeconds}
-              onSeekStart={startScrub}
-              onSeekEnd={endScrub}
+              onSeekStart={bar.beginScrub}
+              onSeekEnd={bar.endScrub}
               onSeek={bar.seekToFraction}
               onSeekBy={bar.seekBy}
             />
@@ -512,8 +525,8 @@ function BarPage({
               key={view.track.id}
               durationSeconds={view.track.durationSeconds}
               positionSeconds={0}
-              onSeekStart={startScrub}
-              onSeekEnd={endScrub}
+              onSeekStart={bar.beginScrub}
+              onSeekEnd={bar.endScrub}
               onSeek={bar.seekToFraction}
               onSeekBy={bar.seekBy}
             />
@@ -532,6 +545,8 @@ function BarPage({
 }
 
 type SwipeDirection = 'previous' | 'next';
+
+const gestureGutter = tokenLength('space-6');
 
 export default function PlayerBar({ config }: PlayerBarProps) {
   const { t } = useI18n();
@@ -563,19 +578,16 @@ export default function PlayerBar({ config }: PlayerBarProps) {
   const nextId = bar?.nextId ?? null;
   const play = bar?.play;
 
-  /* The capsule plus the 4pt bottom offset and the 2pt gap the screens keep
-   * above it, so a 92pt capsule publishes the 98pt the constant named. */
+  /* The capsule, the 4pt bottom offset, the 2pt gap above it and the gesture
+   * gutter the screens must pay too. */
   const publishHeight = useCallback(
-    (height: number) => setBarHeight(height + 6),
+    (height: number) => setBarHeight(height + 6 + gestureGutter),
     [setBarHeight]
   );
 
   const previousView =
-    bar !== null && previousId !== null
-      ? neighbourView(bar, previousId, -1)
-      : null;
-  const nextView =
-    bar !== null && nextId !== null ? neighbourView(bar, nextId, 1) : null;
+    bar !== null ? neighbourView(bar, bar.previousTrack, -1) : null;
+  const nextView = bar !== null ? neighbourView(bar, bar.nextTrack, 1) : null;
   const incoming =
     direction === 'previous'
       ? previousView
@@ -697,7 +709,10 @@ export default function PlayerBar({ config }: PlayerBarProps) {
         pointerEvents="box-none"
         style={[
           styles.deck,
-          { bottom: insets.bottom + 4, height: publishedHeight - 6 }
+          {
+            bottom: insets.bottom + 4 + gestureGutter,
+            height: publishedHeight - 6 - gestureGutter
+          }
         ]}>
         {incoming === null ? null : (
           <BarPage

@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 
 /*
- * The one place the app reads the viewport: a header's arrangements differ by
- * markup, so a screen asks here and passes it to its own `arrangement`. Without
- * `matchMedia` it reports false, the web arrangement.
+ * The one place the app reads the viewport: a screen asks here and passes it to
+ * its own `arrangement`. Without `matchMedia` it reports the web arrangement.
  */
 export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(() => readMatch(query));
@@ -46,9 +45,8 @@ function readMatch(query: string): boolean {
 export const MOBILE_QUERY = '(max-width: 767px)';
 
 /*
- * Input capability, not width: a phone in landscape is 844px wide and a narrow
- * desktop window still has a pointer. The player leaves the level to the OS on a
- * device that cannot hover.
+ * Input capability, not width: a phone in landscape is wide and a narrow
+ * desktop still has a pointer. A device that cannot hover leaves level to the OS.
  */
 export const TOUCH_QUERY = '(hover: none)';
 

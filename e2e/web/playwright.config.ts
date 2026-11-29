@@ -10,8 +10,7 @@ import {
 
 /*
  * A real server and database driven through a browser; only the YouTube adapter
- * (test harness) and the edge identity (injected by the Vite dev proxy) are
- * faked. Every worker gets its own server, database, media root and scenario.
+ * and the Vite dev proxy's edge identity are faked. Each worker gets its own stack.
  */
 
 const instances = e2eInstanceIndices();
@@ -72,8 +71,7 @@ export default defineConfig({
     }
   ],
   // The stack must be built first: `pnpm run build` produces the workspace
-  // packages and the web bundle, and the root e2e script builds the server's
-  // harness output booted here.
+  // packages and web bundle; the root e2e script builds the server harness booted here.
   webServer: instances.flatMap(index => {
     const instance = instancePaths(index);
     const serverEnv: Record<string, string> = {

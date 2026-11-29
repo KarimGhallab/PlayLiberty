@@ -1,47 +1,90 @@
+import { useEffect, useState } from 'react';
+
 import { usePlaylist } from '@playliberty/api-client';
 import type { Playlist } from '@playliberty/contracts';
 import { endpoints } from '@playliberty/contracts';
+import {
+  PlayerCoverFailure,
+  nextPlayerCoverFailure,
+  playerCoverKey,
+  selectPlayerCover
+} from '@playliberty/ui-foundation';
+import type {
+  PlayerCoverFields,
+  PlayerCoverSelection
+} from '@playliberty/ui-foundation';
 
 import { mediaUrl } from '../../api/endpoints/endpoints';
 import { usePlayerStore } from '../playerStore/playerStore';
 import { currentTrack } from '../types';
 
-/* Cover priority: the playlist's custom image, then its cover track, then the
- * playing track; a surface with no image leaves the sleeve fallback to the bar. */
-function coverOf(playlist: Playlist | undefined): string | null {
-  if (playlist === undefined) {
-    return null;
-  }
+export interface PlayerBarCover {
+  readonly source: string | null;
+  readonly onError: () => void;
+}
 
-  if (playlist.coverUpdatedAt !== null) {
+/* The shared player chain, then the client's URL. A surface with no image
+ * leaves the sleeve fallback to the bar. */
+function coverOf(
+  playlist: Playlist | undefined,
+  selection: PlayerCoverSelection,
+  playingTrackId: string
+): string | null {
+  if (selection.level === 'custom' && playlist !== undefined) {
     const path = mediaUrl(endpoints.playlistCover, {
       playlistId: playlist.id
     });
 
-    return `${path}?v=${encodeURIComponent(playlist.coverUpdatedAt)}`;
+    return selection.version === null
+      ? path
+      : `${path}?v=${encodeURIComponent(selection.version)}`;
   }
 
-  if (playlist.coverTrackId !== null) {
+  if (
+    selection.level === 'track' &&
+    playlist !== undefined &&
+    playlist.coverTrackId !== null
+  ) {
     return mediaUrl(endpoints.trackThumbnail, {
       trackId: playlist.coverTrackId
     });
   }
 
+  if (selection.level === 'playing') {
+    return mediaUrl(endpoints.trackThumbnail, { trackId: playingTrackId });
+  }
+
   return null;
 }
 
-export function usePlayerBarCover(): string | null {
+export function usePlayerBarCover(): PlayerBarCover {
   const current = usePlayerStore(currentTrack);
   const playlist = usePlaylist(current?.playlistId ?? null);
-  const playlistCover = coverOf(playlist.data);
+  const [failure, setFailure] = useState(PlayerCoverFailure.None);
+  const fields: PlayerCoverFields | null =
+    current === null
+      ? null
+      : {
+          coverUpdatedAt: playlist.data?.coverUpdatedAt ?? null,
+          coverTrackId: playlist.data?.coverTrackId ?? null,
+          playingTrackId: current.id,
+          playingTrackHasThumbnail: current.thumbnailPath !== null
+        };
+  const key = fields === null ? '' : playerCoverKey(fields);
 
-  if (playlistCover !== null) {
-    return playlistCover;
+  useEffect(() => {
+    setFailure(PlayerCoverFailure.None);
+  }, [key]);
+
+  if (current === null || fields === null) {
+    return { source: null, onError: () => {} };
   }
 
-  if (current === null || current.thumbnailPath === null) {
-    return null;
-  }
+  const selection = selectPlayerCover(fields, failure);
 
-  return mediaUrl(endpoints.trackThumbnail, { trackId: current.id });
+  return {
+    source: coverOf(playlist.data, selection, current.id),
+    onError: () =>
+      setFailure(previous => nextPlayerCoverFailure(selection.level, previous))
+  };
 }

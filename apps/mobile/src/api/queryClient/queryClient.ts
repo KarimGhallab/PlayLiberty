@@ -1,6 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
-import { ApiError } from '@playliberty/api-client';
+import { ApiError, currentAccountQuery } from '@playliberty/api-client';
 
 import { NeedsProvisioningError } from '../credentialed/credentialed';
 
@@ -23,11 +23,21 @@ export function createAppQueryClient(onRefused: () => void): QueryClient {
     if (error instanceof NeedsProvisioningError) {
       onRefused();
     }
+
+    /* A role refusal means the client's copy is stale; re-read it so the
+     * controls match the server before the next action. */
+    if (error instanceof ApiError && error.status === 403) {
+      void client.invalidateQueries({
+        queryKey: currentAccountQuery.queryKey
+      });
+    }
   };
 
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: { queries: { retry: shouldRetry } },
     queryCache: new QueryCache({ onError: refuse }),
     mutationCache: new MutationCache({ onError: refuse })
   });
+
+  return client;
 }

@@ -1,4 +1,4 @@
-import { IconPlus } from '@tabler/icons-react';
+import { IconLock, IconPlus } from '@tabler/icons-react';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 
 import {
@@ -14,7 +14,13 @@ import type {
   PlaylistWithCounts,
   TrackFilterState
 } from '@playliberty/contracts';
-import { Provider, REMOTE_REMOVED, UserRole } from '@playliberty/contracts';
+import {
+  Provider,
+  REMOTE_REMOVED,
+  RoleAction,
+  UserRole,
+  roleAllows
+} from '@playliberty/contracts';
 import { useI18n } from '@playliberty/i18n';
 import {
   TRACK_STATUSES,
@@ -26,9 +32,9 @@ import {
 import type { LibraryScope } from '@playliberty/library';
 
 import { problemSentence } from '../../../shared/api/problem/problem';
+import AccountMenu from '../../../shared/components/AccountMenu/AccountMenu';
 import EgressLink from '../../../shared/components/EgressLink/EgressLink';
 import FloatingAction from '../../../shared/components/FloatingAction/FloatingAction';
-import LanguageMenu from '../../../shared/components/LanguageMenu/LanguageMenu';
 import NoticeToast from '../../../shared/components/NoticeToast/NoticeToast';
 import ReadFailure from '../../../shared/components/ReadFailure/ReadFailure';
 import SyncControl from '../../../shared/components/SyncControl/SyncControl';
@@ -64,6 +70,8 @@ export default function LibraryPage() {
   const playlists = usePlaylists();
   const directory = useAccountDirectory();
   const me = useCurrentAccount();
+  const role = me.data?.role ?? UserRole.Demo;
+  const canCreate = roleAllows(role, RoleAction.CreatePlaylist);
   const createPlaylist = useCreatePlaylist();
   const syncAll = useSyncAllPlaylists();
   const deferred = useDeferredAction();
@@ -79,10 +87,12 @@ export default function LibraryPage() {
   );
   const pinnedHeadingId = useId();
   const syncingHeadingId = useId();
+  const addReasonId = useId();
   const actions = usePlaylistActions({
     defer: deferred.defer,
     deleteMessage: 'library.deleteDeferred',
-    pin: { onRefused: error => setPinRefused(error) }
+    pin: { onRefused: error => setPinRefused(error) },
+    role
   });
 
   /*
@@ -227,6 +237,7 @@ export default function LibraryPage() {
           pending={deferred.windows.some(entry => entry.id === playlist.id)}
           layout={isMobile ? 'card' : 'tile'}
           menu={actions.menuFor(playlist)}
+          menuNote={actions.menuNoteFor(playlist)}
           onPlay={() => play(playlist)}
           onShuffle={() => shuffle(playlist)}
           playbackStarting={startingThisPlaylist !== null}
@@ -259,8 +270,7 @@ export default function LibraryPage() {
       <div className={styles.library__head}>
         <h1 className={styles.library__title}>{t('app.name')}</h1>
         <div className={styles.library__actions}>
-          {me.data?.role === UserRole.Admin ? <EgressLink /> : null}
-          <LanguageMenu />
+          {roleAllows(role, RoleAction.ManageEgress) ? <EgressLink /> : null}
           {bulk.count === 0 ? null : (
             <SyncControl
               label={
@@ -275,18 +285,39 @@ export default function LibraryPage() {
             />
           )}
           {isEmpty || isMobile ? null : (
-            <button
-              type="button"
-              className={styles.library__add}
-              onClick={() => setDialogOpen(true)}>
-              <IconPlus
-                className={styles.library__addIcon}
-                aria-hidden="true"
-                focusable="false"
-              />
-              {t('library.add')}
-            </button>
+            <div className={styles.library__addWrap}>
+              <button
+                type="button"
+                className={styles.library__add}
+                disabled={!canCreate}
+                aria-describedby={!canCreate ? addReasonId : undefined}
+                onClick={() => setDialogOpen(true)}>
+                {!canCreate ? (
+                  <IconLock
+                    className={styles.library__addIcon}
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                ) : (
+                  <IconPlus
+                    className={styles.library__addIcon}
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                )}
+                {t('library.add')}
+              </button>
+              {!canCreate ? (
+                <span
+                  id={addReasonId}
+                  className={styles.library__addTip}
+                  role="tooltip">
+                  {t('demo.createReason')}
+                </span>
+              ) : null}
+            </div>
           )}
+          <AccountMenu account={me.data ?? null} />
         </div>
       </div>
       {playlists.isSuccess &&
@@ -317,7 +348,13 @@ export default function LibraryPage() {
           retrying={playlists.isFetching}
         />
       ) : null}
-      {isEmpty ? <EmptyGallery onAdd={() => setDialogOpen(true)} /> : null}
+      {isEmpty ? (
+        <EmptyGallery
+          onAdd={() => setDialogOpen(true)}
+          disabled={!canCreate}
+          reason={!canCreate ? t('demo.createReason') : null}
+        />
+      ) : null}
       {playlists.isSuccess
         ? drawnGroups.map((group, index) => (
             <Fragment key={group.key}>
@@ -345,6 +382,8 @@ export default function LibraryPage() {
         <FloatingAction
           label={t('library.add')}
           onClick={() => setDialogOpen(true)}
+          disabled={!canCreate}
+          reason={!canCreate ? t('demo.createReason') : null}
         />
       )}
       <AddPlaylistDialog

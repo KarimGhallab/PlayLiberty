@@ -10,4 +10,4 @@ Tickets for [`34-cancel-a-sync`](../../specs/34-cancel-a-sync.md).
 
 ## Conventions
 
-- Resolve a ticket by recording the outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions).

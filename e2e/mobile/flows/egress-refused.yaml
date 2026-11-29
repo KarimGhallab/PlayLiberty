@@ -1,0 +1,61 @@
+appId: dev.playliberty.app
+name: The egress console reports a refused switch
+# The fake agent refuses this exit with a fixed sentence.
+tags:
+  - egress
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: account-door
+    timeout: 30000
+    optional: true
+# The dev proxy provisions without a credential.
+- runFlow:
+    when:
+      visible:
+        id: sign-in
+    commands:
+      - tapOn:
+          id: sign-in
+      - extendedWaitUntil:
+          visible:
+            id: account-door
+          timeout: 60000
+- assertVisible:
+    id: account-door
+# The door is the admin's; a normal account never sees it.
+- extendedWaitUntil:
+    visible:
+      id: egress-door
+    timeout: 15000
+- tapOn:
+    id: egress-door
+- extendedWaitUntil:
+    visible:
+      id: egress-screen
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: egress-action-03-US-480
+    direction: DOWN
+    timeout: 30000
+- assertNotVisible:
+    id: egress-active-03-US-480
+- tapOn:
+    id: egress-action-03-US-480
+- extendedWaitUntil:
+    visible:
+      id: notice
+    timeout: 30000
+- assertVisible: The exit could not be switched.
+- assertVisible: The exit refused the switch.
+- assertNotVisible:
+    id: egress-active-03-US-480
+- tapOn:
+    id: screen-back
+- extendedWaitUntil:
+    visible:
+      id: account-door
+    timeout: 15000

@@ -29,11 +29,11 @@ name: A video is added to two playlists, then removed and restored
 # The name keeps the flow independent of gallery order and of a shared first card.
 - scrollUntilVisible:
     element:
-      text: ${OWNED_PLAYLIST}
+      text: CI Jazz
     direction: DOWN
     timeout: 30000
 - tapOn:
-    text: ${OWNED_PLAYLIST}
+    text: CI Jazz
 - extendedWaitUntil:
     visible:
       id: playlist-screen
@@ -52,7 +52,7 @@ name: A video is added to two playlists, then removed and restored
     timeout: 15000
 - tapOn:
     id: add-track-url
-- inputText: ${VIDEO_URL}
+- inputText: https://www.youtube.com/watch?v=cimobvid01
 # The keyboard's toolbar can swallow a tap meant for the picks; a back press
 # drops it and asks to discard the link, and keeping the link leaves the text.
 - hideKeyboard
@@ -66,7 +66,7 @@ name: A video is added to two playlists, then removed and restored
 # The current playlist is first and preselected; the other writable playlist is
 # named, so a playlist another flow added cannot shift an index.
 - tapOn:
-    text: ${PIN_PLAYLIST}
+    text: CI Rest
 - tapOn:
     id: add-track-submit
 # A batch with two writable playlists is all-success and closes the sheet. A
@@ -78,14 +78,14 @@ name: A video is added to two playlists, then removed and restored
 # The video is appended when it was new and already in place when it was not.
 - scrollUntilVisible:
     element:
-      text: ${VIDEO_TITLE}
+      text: Freddie Freeloader
     direction: DOWN
     timeout: 60000
 # The lane is the right-hand control of the title's own row.
 - tapOn:
     id: track-actions
     rightOf:
-      text: ${VIDEO_TITLE}
+      text: Freddie Freeloader
 - extendedWaitUntil:
     visible:
       id: track-actions-sheet
@@ -106,9 +106,9 @@ name: A video is added to two playlists, then removed and restored
     notVisible:
       id: undo-snackbar
     timeout: 15000
-- assertVisible: ${VIDEO_TITLE}
-# Leave the device in the library.
-- back
+- assertVisible: Freddie Freeloader
+- tapOn:
+    id: detail-back
 - extendedWaitUntil:
     visible:
       id: account-door

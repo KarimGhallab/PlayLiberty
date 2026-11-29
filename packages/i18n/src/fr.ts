@@ -21,11 +21,21 @@ export const fr: Messages = {
   account: {
     title: 'Compte',
     admin: 'Admin',
+    member: 'Membre',
+    demo: 'Démo',
     loading: 'Chargement du compte.',
     egress: 'Paramètres VPN',
     signOut: 'Se déconnecter',
     signOutAsk: 'Êtes-vous sur de vouloir vous déconnecter ?',
     version: 'Version {version}'
+  },
+  demo: {
+    createReason: 'Un compte démo ne peut pas créer de playlist.',
+    manageReason:
+      'Un compte démo ne peut pas renommer, supprimer, couvrir ou partager cette playlist.',
+    addReason: 'Un compte démo ne peut pas ajouter de piste.',
+    trackReason:
+      'Un compte démo ne peut pas retirer, relancer ou récupérer une vidéo entière.'
   },
   signedOut: {
     title: "Connectez-vous pour entrer dans l'application",

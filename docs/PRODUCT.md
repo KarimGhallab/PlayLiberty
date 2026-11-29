@@ -4,7 +4,7 @@ PlayLiberty is a self-hosted, multi-user audio player for web and mobile that mi
 
 ## Platform
 
-Three surfaces: a server that owns accounts, playlists, the media store, sync, and streaming; a web client; and a mobile client. All run on the owner's infrastructure, behind the Pangolin authenticating edge. The server is Node 26 with Fastify 5 and a local SQLite database, in this pnpm monorepo (see [the server stack](ARCHITECTURE.md#the-server-stack)). The web client is a React 19.3 and Vite SPA served by nginx as the single public origin (see [the web stack](ARCHITECTURE.md#the-web-stack)); playback is one browser audio element with the Media Session API. The mobile client is an Expo React Native app whose v1 runtime is Android, streaming through the same origin with background playback, lock-screen and notification controls, and its own queue (see [the mobile stack](ARCHITECTURE.md#the-mobile-stack)). It carries a per-user Pangolin access token obtained through a self-service browser flow instead of a browser session (see [mobile provisioning](ARCHITECTURE.md#mobile-provisioning)).
+Three surfaces: a server that owns accounts, playlists, the media store, sync, and streaming; a web client; and a mobile client. All run on the owner's infrastructure, behind the Pangolin authenticating edge. The server runs in this pnpm monorepo ([the server stack](adr/0006-the-server-stack.md)). The web client is served by nginx as the single public origin ([the web stack](adr/0007-the-web-stack.md)). The mobile client's v1 runtime is Android, streaming through the same origin ([the mobile stack](adr/0008-the-mobile-stack.md), [mobile provisioning](adr/0010-mobile-provisioning.md)).
 
 The components and their boundaries are in [ARCHITECTURE.md](ARCHITECTURE.md#components). The mobile client is distributed as a signed, sideloaded Android APK; [the Android release runbook](runbooks/android-release.md) builds and installs it. iOS stays in the shared code and is not built or tested in v1.
 
@@ -43,11 +43,11 @@ Capabilities in v1:
 Hard constraints:
 
 - Audio only. No video storage or playback.
-- The stored stream must play natively, because transcoding is a non-goal. See [audio is stored as-is, never transcoded](ARCHITECTURE.md#audio-is-stored-as-is-never-transcoded).
+- The stored stream must play natively, because transcoding is a non-goal. See [audio is stored as-is, never transcoded](adr/0003-audio-is-stored-as-is-never-transcoded.md).
 - The stored media, not YouTube, is the source of truth for playback.
 - A sync must never delete a track because a source video disappeared.
 - No global library view: playlists are the only entry point to content.
-- The instance is private; authentication is Pangolin's, not the app's. See [identity comes from Pangolin's forwarded headers](ARCHITECTURE.md#identity-comes-from-pangolins-forwarded-headers).
+- The instance is private; authentication is Pangolin's, not the app's. See [identity comes from Pangolin's forwarded headers](adr/0005-identity-comes-from-pangolins-forwarded-headers.md).
 
 ## Non-Goals
 

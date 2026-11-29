@@ -1,8 +1,6 @@
 # 01: Sync a playlist
 
-Tickets for [`01-sync-a-playlist`](../../specs/01-sync-a-playlist.md). One file per ticket, numbered in
-dependency order, each declaring its blocking edges. This spec is server-only, so every ticket is verifiable
-through the API.
+Tickets for [`01-sync-a-playlist`](../../specs/01-sync-a-playlist.md). This spec is server-only, so every ticket is verifiable through the API.
 
 | Ticket                                                                    | Status   | Blocked by                                  | Blocks                                                                                                          |
 | ------------------------------------------------------------------------- | -------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -16,7 +14,4 @@ through the API.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the API and its tests, demoable on its own.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the API and its tests.

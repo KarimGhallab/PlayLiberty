@@ -3,14 +3,13 @@ import type { ServerResponse } from 'node:http';
 import type { FastifyInstance } from 'fastify';
 
 import type { LiveEvent } from '@playliberty/contracts';
-import { LiveEventType } from '@playliberty/contracts';
+import { LiveEventType, REQUEST_ID_HEADER } from '@playliberty/contracts';
 
 import type { AppContext } from '../../../shared/context.js';
 
 /*
- * The live stream, one connection per tab. The route hijacks the reply as
- * `text/event-stream`: `ready`, then a frame per event the bus delivers, with a
- * heartbeat comment so a proxy does not time it out.
+ * The live stream, one connection per tab: the route hijacks the reply as
+ * `text/event-stream`, `ready`, then a frame per event, plus a heartbeat.
  */
 
 export interface EventRouteOptions {
@@ -33,7 +32,8 @@ export function registerEventRoutes(
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
-      'X-Accel-Buffering': 'no'
+      'X-Accel-Buffering': 'no',
+      [REQUEST_ID_HEADER]: request.id
     });
 
     let open = true;

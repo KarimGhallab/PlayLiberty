@@ -25,6 +25,3 @@ is left where it rests.
 Verified on the emulator at 1.0, 1.3 and 2.0 in French (`/tmp/opencode/t05/lib-1.0-fr.png`, `lib-1.3-fr3.png`,
 `lib-2.0-fr.png`): the default chip is whole at each size, the pair stacks from 1.3, and one swipe at 1.0 brings the
 retained chip onto the screen (`rail-swiped-1.0.png`).
-
-The root build, lint and unit run follows in the batch for this
-session.

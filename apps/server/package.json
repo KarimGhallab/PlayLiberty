@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/server",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "PlayLiberty server: API, media store, sync, and streaming.",
   "private": true,
   "type": "module",
@@ -9,9 +9,10 @@
     "start": "node dist/main.js",
     "build": "tsc -p tsconfig.build.json",
     "build:e2e": "tsc -p tsconfig.e2e.json && node ./scripts/copy-fixtures.mjs dist-e2e",
-    "dev": "tsc-watch --noClear -p tsconfig.build.json --onSuccess \"node --env-file=.env dist/main.js\"",
+    "dev": "tsc-watch --noClear -p tsconfig.build.json --onSuccess \"node --env-file=.env.local dist/main.js\"",
     "watch": "tsc-watch --noClear -p tsconfig.build.json",
     "clean": "rm -rf dist dist-e2e",
+    "fixtures:check": "node dist-e2e/app/testing/e2eFixture/checkFixture/checkFixture.js",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate"
   },

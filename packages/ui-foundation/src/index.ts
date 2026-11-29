@@ -1,14 +1,21 @@
 export { countryNameOf, countryOf, flagOf } from './country/country.js';
 export {
   CoverFailure,
+  PlayerCoverFailure,
   coverChainKey,
   nextCoverFailure,
+  nextPlayerCoverFailure,
+  playerCoverKey,
+  selectPlayerCover,
   selectPlaylistCover
 } from './coverChain/coverChain.js';
 export type {
   CoverLevel,
   CoverSelection,
-  CoverSelectionOptions
+  CoverSelectionOptions,
+  PlayerCoverFields,
+  PlayerCoverLevel,
+  PlayerCoverSelection
 } from './coverChain/coverChain.js';
 export {
   COVER_ACCEPTED_TYPES,

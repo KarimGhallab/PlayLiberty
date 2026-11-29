@@ -1,7 +1,6 @@
 # 18: Share a track
 
-Tickets for [`18-share-a-track`](../../specs/18-share-a-track.md). One file per ticket, numbered in
-dependency order, each declaring its blocking edges. All five tickets are resolved.
+Tickets for [`18-share-a-track`](../../specs/18-share-a-track.md). All five tickets are resolved.
 
 | Ticket                                                                                                                | Status   | Blocked by                                                                                          | Blocks                                                            |
 | --------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -13,8 +12,4 @@ dependency order, each declaring its blocking edges. All five tickets are resolv
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: it reaches a working end state on its own, however thin, rather than being a layer of a larger change.
-- A ticket ends with its verification while it is open: the command or check that proves it is done. A resolved ticket records its outcome and a pointer instead.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions).

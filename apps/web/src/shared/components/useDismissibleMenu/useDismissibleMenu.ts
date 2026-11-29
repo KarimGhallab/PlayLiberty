@@ -2,9 +2,8 @@ import type { RefObject } from 'react';
 import { useEffect, useRef } from 'react';
 
 /*
- * One dismissible menu's dismissal and keyboard contract, shared by every
- * overflow in the app: a press outside or Escape closes it, the arrows walk it,
- * and Tab and Escape leave focus on the trigger.
+ * One dismissible menu's dismissal and keyboard contract: a press outside or
+ * Escape closes it, arrows walk it, and Escape leaves focus on the trigger.
  */
 
 /** What a menu can land on: the three menuitem roles and a listbox's options. A

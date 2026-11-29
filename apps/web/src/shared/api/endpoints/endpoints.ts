@@ -11,9 +11,8 @@ import { endpointPath } from '@playliberty/contracts';
 import { transport } from '../transport';
 
 /*
- * The query module's side of an endpoint declaration: the path is substituted,
- * the response is parsed by the schema the declaration owns, and the protocol
- * stays in the transport.
+ * The query module's side of an endpoint declaration: it substitutes the path
+ * and parses the response with the declaration's schema.
  */
 
 export function readEndpoint<T>(

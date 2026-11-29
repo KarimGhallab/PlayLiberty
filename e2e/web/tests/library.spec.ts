@@ -10,9 +10,8 @@ import { addPlaylist } from '../support/playlists';
 import { expect, test } from '../support/test';
 
 /*
- * Journeys through the library: adding a playlist and reading the gallery it
- * lands in. The items are the server's, carrying the source's own title and
- * count, which the client never knew before the request.
+ * Journeys through the library: adding a playlist and reading the gallery. The
+ * items are the server's, carrying the source's own title and count.
  */
 
 const PLAYLIST_ID = 'E2Eplaylist1';
@@ -89,8 +88,8 @@ test('the gallery marks what is not stored', async ({ page }) => {
 });
 
 /*
- * The bar is chrome and a menu is the fresher tier, so a card partway down puts
- * the panel's foot in the bar's band and the press proves it was not swallowed.
+ * The bar is chrome and a menu the fresher tier, so a card partway down puts the
+ * panel's foot in the bar's band and the press proves it was not swallowed.
  */
 test('a playlist’s action menu covers the docked bar', async ({ page }) => {
   /* Short enough that the first card's panel reaches the bar's band. */
@@ -183,6 +182,7 @@ test('a pinned playlist leaves the list for a section above, and a reader can pi
    * partner exists by reading their own account with the edge headers. */
   const partner = {
     'Remote-User': PIN_PARTNER.id,
+    'Remote-User-Id': PIN_PARTNER.id,
     'Remote-Name': PIN_PARTNER.name,
     'Remote-Email': PIN_PARTNER.email,
     'X-PlayLiberty-Client': 'web'
@@ -194,7 +194,7 @@ test('a pinned playlist leaves the list for a section above, and a reader can pi
   /* The share names an account by id, and the browser's row is not the edge's
    * `dev-user`, so it is read back through the proxy's headers. */
   const me = await request.get(`${PIN_API}/me`, {
-    headers: { 'Remote-User': 'dev-user' }
+    headers: { 'Remote-User': 'dev-user', 'Remote-User-Id': 'dev-user' }
   });
   expect(me.ok()).toBe(true);
   const readerId: string = (await me.json()).id;

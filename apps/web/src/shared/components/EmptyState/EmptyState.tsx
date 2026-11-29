@@ -6,9 +6,8 @@ import Spinner from '../Spinner/Spinner';
 import styles from './EmptyState.module.scss';
 
 /*
- * The empty state: the list area's own state for a playlist that has never
- * synced, drawing `Sync now` only when the caller can sync. The promise is its
- * own line in the smallest size, since it is the product's whole promise.
+ * The list area's state for a playlist that never synced, drawing `Sync now`
+ * only when the caller can sync; the promise keeps its own line.
  */
 
 interface EmptyStateProps {

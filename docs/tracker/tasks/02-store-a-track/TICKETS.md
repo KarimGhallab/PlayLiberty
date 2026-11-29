@@ -1,7 +1,6 @@
 # 02: Store a track
 
-Tickets for [`02-store-a-track`](../../specs/02-store-a-track.md). One file per ticket, numbered in dependency
-order, each declaring its blocking edges. Every ticket is verifiable through the API and the media store.
+Tickets for [`02-store-a-track`](../../specs/02-store-a-track.md). Every ticket is verifiable through the API and the media store.
 
 | Ticket                                                                        | Status   | Blocked by                               | Blocks                                                                                                                                                                                                          |
 | ----------------------------------------------------------------------------- | -------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,7 +13,4 @@ order, each declaring its blocking edges. Every ticket is verifiable through the
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the worker, the store and its tests, demoable on its own.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the worker, the store and its tests.

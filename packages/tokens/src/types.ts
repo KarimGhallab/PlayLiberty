@@ -1,6 +1,6 @@
 /*
  * The contracts for the design values. Consumers import types from here, never
- * from the implementation, so a type import does not drag a runtime module in.
+ * from the implementation, so a type import drags no runtime module in.
  */
 
 /** The kind of CSS value a token holds, which decides how the emitter renders it. */
@@ -72,8 +72,7 @@ export interface MorphEndpoints {
   readonly pause: string;
 }
 
-/**
- * Both clients draw one frame at a time from this table, so only the table and
+/** Both clients draw one frame at a time from this table, so only the table and
  * the frame count are shared.
  */
 export interface Morph {

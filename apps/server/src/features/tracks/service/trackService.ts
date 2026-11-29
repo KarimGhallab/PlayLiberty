@@ -3,10 +3,7 @@ import { eq } from 'drizzle-orm';
 import type { Track } from '@playliberty/contracts';
 import { TrackFileStatus } from '@playliberty/contracts';
 
-import {
-  EntryOutcome,
-  trackEntry
-} from '../../../shared/access/entry/entry.js';
+import type { TrackGrant } from '../../../shared/access/entry/entry.js';
 import type { AppContext } from '../../../shared/context.js';
 import { ChangeKind, announce } from '../../../shared/events/liveEvents.js';
 import { Refusal } from '../../../shared/refusal.js';
@@ -130,10 +127,9 @@ export function toTrackView(row: TrackRow): Track {
  * access to a holding playlist may retry it; absent reads as not-found. */
 export function retryTrackForAccount(
   context: TrackWriteContext,
-  trackId: string,
-  accountId: string
+  grant: TrackGrant
 ): RetryTrackResult {
-  const track = loadTrack(context.database, trackId);
+  const track = loadTrack(context.database, grant.trackId);
 
   if (track === undefined) {
     return {
@@ -142,57 +138,43 @@ export function retryTrackForAccount(
     };
   }
 
-  const entry = trackEntry<RetryTrackResult>(
-    context.database,
-    track.id,
-    accountId,
-    () =>
-      withDownloadQueue<RetryTrackResult>(context, queue => {
-        const transition = queue.retry(track.id);
+  const result = withDownloadQueue<RetryTrackResult>(context, queue => {
+    const transition = queue.retry(track.id);
 
-        if (transition.outcome === TrackTransitionOutcome.Refused) {
-          return {
-            outcome: RetryTrackOutcome.NotRetryable,
-            refusal: Refusal.TrackNotRetryable
-          };
-        }
+    if (transition.outcome === TrackTransitionOutcome.Refused) {
+      return {
+        outcome: RetryTrackOutcome.NotRetryable,
+        refusal: Refusal.TrackNotRetryable
+      };
+    }
 
-        if (transition.outcome === TrackTransitionOutcome.Missing) {
-          return {
-            outcome: RetryTrackOutcome.NotFound,
-            refusal: Refusal.TrackNotFound
-          };
-        }
+    if (transition.outcome === TrackTransitionOutcome.Missing) {
+      return {
+        outcome: RetryTrackOutcome.NotFound,
+        refusal: Refusal.TrackNotFound
+      };
+    }
 
-        return {
-          outcome: RetryTrackOutcome.Ok,
-          track: toTrackView(transition.track)
-        };
-      })
-  );
-
-  if (entry.outcome === EntryOutcome.Denied) {
     return {
-      outcome: RetryTrackOutcome.NotFound,
-      refusal: Refusal.TrackNotFound
+      outcome: RetryTrackOutcome.Ok,
+      track: toTrackView(transition.track)
     };
-  }
+  });
 
-  if (entry.value.outcome === RetryTrackOutcome.Ok) {
+  if (result.outcome === RetryTrackOutcome.Ok) {
     announce(context, { kind: ChangeKind.TrackChanged, trackId: track.id });
   }
 
-  return entry.value;
+  return result;
 }
 
 /* Fetch a track whole, only when no stored file exists: the file is shared
  * across every association, so overwriting it would change every playlist. */
 export function fetchTrackWholeForAccount(
   context: TrackWriteContext,
-  trackId: string,
-  accountId: string
+  grant: TrackGrant
 ): FetchWholeResult {
-  const track = loadTrack(context.database, trackId);
+  const track = loadTrack(context.database, grant.trackId);
 
   if (track === undefined) {
     return {
@@ -201,47 +183,34 @@ export function fetchTrackWholeForAccount(
     };
   }
 
-  const entry = trackEntry<FetchWholeResult>(
-    context.database,
-    track.id,
-    accountId,
-    () =>
-      withDownloadQueue<FetchWholeResult>(context, queue => {
-        /* Eligibility lives in the lifecycle: stored has a file, downloading
-         * would race the worker, unavailable is gone. */
-        const transition = queue.fetchWhole(track.id);
+  const result = withDownloadQueue<FetchWholeResult>(context, queue => {
+    /* Eligibility lives in the lifecycle: stored has a file, downloading
+     * would race the worker, unavailable is gone. */
+    const transition = queue.fetchWhole(track.id);
 
-        if (transition.outcome === TrackTransitionOutcome.Refused) {
-          return {
-            outcome: FetchWholeOutcome.NotEligible,
-            refusal: Refusal.TrackNotFetchable
-          };
-        }
+    if (transition.outcome === TrackTransitionOutcome.Refused) {
+      return {
+        outcome: FetchWholeOutcome.NotEligible,
+        refusal: Refusal.TrackNotFetchable
+      };
+    }
 
-        if (transition.outcome === TrackTransitionOutcome.Missing) {
-          return {
-            outcome: FetchWholeOutcome.NotFound,
-            refusal: Refusal.TrackNotFound
-          };
-        }
+    if (transition.outcome === TrackTransitionOutcome.Missing) {
+      return {
+        outcome: FetchWholeOutcome.NotFound,
+        refusal: Refusal.TrackNotFound
+      };
+    }
 
-        return {
-          outcome: FetchWholeOutcome.Ok,
-          track: toTrackView(transition.track)
-        };
-      })
-  );
-
-  if (entry.outcome === EntryOutcome.Denied) {
     return {
-      outcome: FetchWholeOutcome.NotFound,
-      refusal: Refusal.TrackNotFound
+      outcome: FetchWholeOutcome.Ok,
+      track: toTrackView(transition.track)
     };
-  }
+  });
 
-  if (entry.value.outcome === FetchWholeOutcome.Ok) {
+  if (result.outcome === FetchWholeOutcome.Ok) {
     announce(context, { kind: ChangeKind.TrackChanged, trackId: track.id });
   }
 
-  return entry.value;
+  return result;
 }

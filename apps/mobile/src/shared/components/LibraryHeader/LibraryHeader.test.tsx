@@ -14,7 +14,7 @@ const account: Account = {
   displayName: 'Milloser',
   email: 'milloser@example.test',
   avatarUrl: null,
-  role: UserRole.User
+  role: UserRole.Member
 };
 
 async function renderHeader(overrides: Partial<LibraryHeaderProps> = {}) {
@@ -77,5 +77,11 @@ describe('the library header', () => {
     expect(
       screen.queryByRole('button', { name: 'VPN settings' })
     ).not.toBeOnTheScreen();
+  });
+
+  it('marks a demo beside the account door', async () => {
+    await renderHeader({ account: { ...account, role: UserRole.Demo } });
+
+    expect(screen.getByText('Demo')).toBeOnTheScreen();
   });
 });

@@ -20,7 +20,7 @@ import type { EgressConfig, EgressRead } from '@playliberty/contracts';
 import { EgressStatus } from '@playliberty/contracts';
 import { I18nProvider, Language } from '@playliberty/i18n';
 
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
+import { usePlayerStore } from '../../../player/playback/playback';
 import EgressScreen from './EgressScreen';
 
 jest.mock('@playliberty/api-client', () => ({

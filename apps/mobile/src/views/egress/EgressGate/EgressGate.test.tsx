@@ -15,7 +15,7 @@ import { I18nProvider, Language } from '@playliberty/i18n';
 
 import { SessionStatus } from '../../../auth/sessionStore/sessionStore';
 import { useSession } from '../../../auth/useSession';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
+import { usePlayerStore } from '../../../player/playback/playback';
 import EgressGate from './EgressGate';
 
 jest.mock('expo-router', () => ({
@@ -147,7 +147,7 @@ describe('the egress gate', () => {
 
   it('answers not-found to a normal account without reading the pool', async () => {
     useCurrentAccountMock.mockReturnValue(
-      accountResult({ ...admin, role: UserRole.User })
+      accountResult({ ...admin, role: UserRole.Member })
     );
 
     await renderGate();

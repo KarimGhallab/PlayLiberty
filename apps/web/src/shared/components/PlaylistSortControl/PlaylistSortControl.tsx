@@ -13,8 +13,7 @@ import styles from './PlaylistSortControl.module.scss';
 
 /*
  * The order the playlist's tracks are read in, as a menu button above the
- * filter chips. The owner and a write collaborator may change it; it is
- * disabled while the queue is this playlist and shuffled, whose order differs.
+ * filter chips. It is disabled while the queue is this playlist and shuffled.
  */
 
 interface PlaylistSortControlProps {

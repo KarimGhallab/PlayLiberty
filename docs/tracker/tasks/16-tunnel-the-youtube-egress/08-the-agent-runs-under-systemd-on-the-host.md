@@ -13,7 +13,7 @@ active name, writes the per-namespace resolver, disables IPv6, adds the endpoint
 `egress-down.sh` runs only on an explicit stop.
 
 `pnpm deploy:build-for-production` gained the host preparations described in
-[the architecture record](../../../ARCHITECTURE.md#the-youtube-egress-runs-in-a-host-network-namespace),
+[the architecture record](../../../adr/0002-the-youtube-egress-runs-in-a-host-network-namespace.md),
 and the `.dockerignore` keeps the development pool out of the image. The host
 steps are in [`docs/runbooks/egress-agent.md`](../../../runbooks/egress-agent.md).
 

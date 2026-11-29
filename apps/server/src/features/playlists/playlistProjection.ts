@@ -8,8 +8,7 @@ import type { PlaylistRow } from '../../platform/database/schema.js';
 import { associations } from '../../platform/database/schema.js';
 
 /* The one playlist read projection: the detail read, the page read and every
- * mutation answer build their Playlist here, so the cover tie, the access level,
- * the pin and the shares flag cannot drift between paths. */
+ * mutation answer build their Playlist here, so the paths cannot drift. */
 
 /* The assembler: one row plus its resolved facts becomes the contract Playlist.
  * Counts are the page's own and are added by its caller. */
@@ -88,7 +87,6 @@ export function coverTrackIds(
   return resolved;
 }
 
-/* The single-playlist projection of the batch cover resolver. */
 export function coverTrackId(
   database: DatabaseHandle,
   playlistId: string

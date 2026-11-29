@@ -49,7 +49,7 @@ const owner = {
   displayName: 'Owner',
   email: 'owner@example.test',
   avatarUrl: null,
-  role: 'user'
+  role: 'member'
 } as const;
 
 function directoryRead(overrides: object = {}) {

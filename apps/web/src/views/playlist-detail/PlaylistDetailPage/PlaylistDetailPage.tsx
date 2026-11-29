@@ -1,4 +1,4 @@
-import { IconChevronLeft, IconPlus } from '@tabler/icons-react';
+import { IconChevronLeft, IconLock, IconPlus } from '@tabler/icons-react';
 import {
   Link,
   useNavigate,
@@ -9,6 +9,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -41,13 +42,15 @@ import {
   PlaylistSyncStatus,
   Provider,
   REMOTE_REMOVED,
+  RoleAction,
   SyncRunStatus,
   TrackFileStatus,
-  UserRole
+  UserRole,
+  roleAllows
 } from '@playliberty/contracts';
 import type { TrackLinkNotice } from '@playliberty/i18n';
 import { cannotPlayNotice, providerLabel, useI18n } from '@playliberty/i18n';
-import { canWritePlaylist } from '@playliberty/library';
+import { canSyncPlaylist, canWritePlaylist } from '@playliberty/library';
 import {
   hasPlayableTrack,
   isPlayable,
@@ -55,11 +58,11 @@ import {
 } from '@playliberty/player';
 
 import { problemSentence } from '../../../shared/api/problem/problem';
+import AccountMenu from '../../../shared/components/AccountMenu/AccountMenu';
 import AddTrackDialog from '../../../shared/components/AddTrackDialog/AddTrackDialog';
 import EgressLink from '../../../shared/components/EgressLink/EgressLink';
 import EmptyState from '../../../shared/components/EmptyState/EmptyState';
 import FloatingAction from '../../../shared/components/FloatingAction/FloatingAction';
-import LanguageMenu from '../../../shared/components/LanguageMenu/LanguageMenu';
 import LoadMoreControl from '../../../shared/components/LoadMoreControl/LoadMoreControl';
 import NoticeToast from '../../../shared/components/NoticeToast/NoticeToast';
 import PlaylistFilterChips from '../../../shared/components/PlaylistFilterChips/PlaylistFilterChips';
@@ -107,7 +110,7 @@ import TrackListSkeleton from './TrackListSkeleton/TrackListSkeleton';
 
 /*
  * A list this long swaps its order slower than a frame, so the skeleton stands
- * in front of the exchange; a shorter one lands before the skeleton could paint.
+ * in front of the exchange; a shorter one lands before it could paint.
  */
 const REORDER_HOLD_ROWS = 50;
 
@@ -149,9 +152,12 @@ export default function PlaylistDetailPage() {
   const [linkNotice, setLinkNotice] = useState<TrackLinkNotice | null>(null);
   const deferred = useDeferredAction();
 
+  const role = me.data?.role ?? UserRole.Demo;
+  const addReasonId = useId();
   const actions = usePlaylistActions({
     defer: deferred.defer,
     deleteMessage: 'detail.deleteDeferred',
+    role,
     onDeleted: () => {
       void navigate({ to: '/' });
     }
@@ -553,7 +559,9 @@ export default function PlaylistDetailPage() {
   );
 
   const neverSynced = playlist.data?.lastSyncedAt === null;
-  const canWrite = canWritePlaylist(playlist.data);
+  const memberCanWrite = canWritePlaylist(playlist.data, UserRole.Member);
+  const canWrite = canWritePlaylist(playlist.data, role);
+  const canSync = canSyncPlaylist(playlist.data, role);
   const runRunning = latestRun.data?.status === SyncRunStatus.Running;
   const syncInFlight =
     playlist.data?.syncStatus === PlaylistSyncStatus.Syncing ||
@@ -573,8 +581,8 @@ export default function PlaylistDetailPage() {
    * The account's own playlists and any it can write, never a read one: an
    * unwritable playlist is absent rather than disabled.
    */
-  const writablePlaylists = (playlists.data?.items ?? []).filter(
-    canWritePlaylist
+  const writablePlaylists = (playlists.data?.items ?? []).filter(item =>
+    canWritePlaylist(item, role)
   );
 
   const refusedOutcomes =
@@ -725,6 +733,7 @@ export default function PlaylistDetailPage() {
     onShuffle: toggleShuffle,
     shuffled,
     menu: actions.menuFor(playlist.data),
+    menuNote: actions.menuNoteFor(playlist.data),
     /* The window claim is made only while the list is the whole playlist: a
      * narrowed list owes a denominator the card does not carry. */
     displayedCount:
@@ -755,9 +764,8 @@ export default function PlaylistDetailPage() {
           {isMobile ? t('detail.backShort') : t('detail.back')}
         </Link>
         <div className={styles.playlistDetail__actions}>
-          {me.data?.role === UserRole.Admin ? <EgressLink /> : null}
-          <LanguageMenu />
-          {canWrite && !emptyStateSync && !syncErrorShown ? (
+          {roleAllows(role, RoleAction.ManageEgress) ? <EgressLink /> : null}
+          {canSync && !emptyStateSync && !syncErrorShown ? (
             <SyncControl
               label={
                 isMobile
@@ -773,26 +781,45 @@ export default function PlaylistDetailPage() {
               onPress={() => actions.syncNow(playlistId)}
             />
           ) : null}
-          {/*
-           * The labelled button above the phone breakpoint, the floating action
-           * below it, one at a time; absent for a reader, like any control.
-           */}
-          {canWrite && !isMobile ? (
-            <button
-              type="button"
-              className={styles.playlistDetail__add}
-              onClick={() => {
-                addTrack.reset();
-                setAddOpen(true);
-              }}>
-              <IconPlus
-                className={styles.playlistDetail__addIcon}
-                aria-hidden="true"
-                focusable="false"
-              />
-              {t('detail.addTrack')}
-            </button>
+          {/* The labelled button above the phone breakpoint, the floating action
+           * below it, one at a time; absent for a reader, like any control. */}
+          {memberCanWrite && !isMobile ? (
+            <div className={styles.playlistDetail__addWrap}>
+              <button
+                type="button"
+                className={styles.playlistDetail__add}
+                disabled={!canWrite}
+                aria-describedby={canWrite ? undefined : addReasonId}
+                onClick={() => {
+                  addTrack.reset();
+                  setAddOpen(true);
+                }}>
+                {canWrite ? (
+                  <IconPlus
+                    className={styles.playlistDetail__addIcon}
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                ) : (
+                  <IconLock
+                    className={styles.playlistDetail__addIcon}
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                )}
+                {t('detail.addTrack')}
+              </button>
+              {canWrite ? null : (
+                <span
+                  id={addReasonId}
+                  className={styles.playlistDetail__addReason}
+                  role="tooltip">
+                  {t('demo.addReason')}
+                </span>
+              )}
+            </div>
           ) : null}
+          <AccountMenu account={me.data ?? null} />
         </div>
       </nav>
 
@@ -805,13 +832,15 @@ export default function PlaylistDetailPage() {
         />
       ) : null}
 
-      {canWrite && isMobile ? (
+      {memberCanWrite && isMobile ? (
         <FloatingAction
           label={t('detail.addTrack')}
           onClick={() => {
             addTrack.reset();
             setAddOpen(true);
           }}
+          disabled={!canWrite}
+          reason={canWrite ? null : t('demo.addReason')}
         />
       ) : null}
 
@@ -858,7 +887,7 @@ export default function PlaylistDetailPage() {
                   provider={playlist.data?.provider ?? Provider.Youtube}
                   rawError={latestRun.data?.error ?? null}
                   onRetry={
-                    canWrite ? () => actions.syncNow(playlistId) : undefined
+                    canSync ? () => actions.syncNow(playlistId) : undefined
                   }
                   retrying={syncInFlight}
                 />
@@ -885,7 +914,7 @@ export default function PlaylistDetailPage() {
                   }
                   retryingFailed={retryAllFailed.isPending}
                   onCancel={
-                    canWrite && runRunning ? cancelRunningSync : undefined
+                    canSync && runRunning ? cancelRunningSync : undefined
                   }
                   cancelling={cancelling}
                 />
@@ -957,7 +986,7 @@ export default function PlaylistDetailPage() {
               {emptyStateSync ? (
                 <EmptyState
                   onSync={
-                    canWrite ? () => actions.syncNow(playlistId) : undefined
+                    canSync ? () => actions.syncNow(playlistId) : undefined
                   }
                   syncing={syncInFlight}
                 />
@@ -996,7 +1025,7 @@ export default function PlaylistDetailPage() {
                   ).map(association => {
                     /*
                      * A non-current row is told `playing: false`; the global
-                     * `isPlaying` would re-render every row on a play or a pause.
+                     * `isPlaying` would re-render every row on a play or pause.
                      */
                     const isCurrent = association.track.id === currentId;
 
@@ -1013,10 +1042,15 @@ export default function PlaylistDetailPage() {
                           )
                         }
                         onPlay={playTrack}
-                        onRetry={canWrite ? retryTrack : undefined}
-                        onFetchWhole={canWrite ? fetchWholeTrack : undefined}
-                        onRemove={canWrite ? removeTrackDeferred : undefined}
+                        onRetry={memberCanWrite ? retryTrack : undefined}
+                        onFetchWhole={
+                          memberCanWrite ? fetchWholeTrack : undefined
+                        }
+                        onRemove={
+                          memberCanWrite ? removeTrackDeferred : undefined
+                        }
                         onCopyLink={copyTrackLink}
+                        role={role}
                         skipNonMusic={playlist.data?.skipNonMusic ?? false}
                         busy={busyTrackId === association.track.id}
                         starting={

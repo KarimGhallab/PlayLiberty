@@ -30,6 +30,13 @@
     outline-offset: var(--focus-offset);
   }
 
+  &:disabled {
+    color: var(--control-disabled-fg);
+    background: var(--control-disabled-bg);
+    border-color: var(--line);
+    cursor: not-allowed;
+  }
+
   /* The bar is an overlay, so the button clears it; only its presence moves
    * the button; both pages pay for the bar either way. */
   &[data-docked='true'] {
@@ -39,5 +46,25 @@
   &__icon {
     width: var(--icon-lg);
     height: var(--icon-lg);
+  }
+
+  &__reason {
+    position: fixed;
+    inset-block-end: calc(var(--space-4) + 64px);
+    inset-inline-end: var(--space-4);
+    z-index: var(--z-sticky);
+    max-width: 220px;
+    padding: var(--space-2) var(--space-3);
+    color: var(--emphasis);
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+    background: var(--surface-raised);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-control);
+    text-align: end;
+
+    &[data-docked='true'] {
+      inset-block-end: calc(var(--player-bar-height) + var(--space-4) + 64px);
+    }
   }
 }

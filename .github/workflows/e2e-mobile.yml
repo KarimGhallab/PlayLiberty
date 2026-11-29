@@ -23,6 +23,9 @@ jobs:
       - name: Build the e2e harness the journeys drive
         run: pnpm --filter @playliberty/server run build:e2e
 
+      - name: Check the committed fixture
+        run: pnpm run fixtures:check
+
       - name: Cache Gradle
         uses: actions/cache@v6
         with:
@@ -33,13 +36,14 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
-      - name: Install Maestro
-        run: |
-          curl -Ls "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-
       - name: Generate the Android project
         run: pnpm --filter @playliberty/mobile exec expo prebuild --platform android --no-install
+
+      - name: Enable KVM group perms
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
       - name: Boot the emulator and run the journeys
         uses: reactivecircus/android-emulator-runner@v2
@@ -47,5 +51,6 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          profile: medium_phone
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: MOBILE_INSTALL_APP=1 bash e2e/mobile/scripts/mobile-journeys.sh

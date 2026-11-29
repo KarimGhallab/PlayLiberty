@@ -5,8 +5,7 @@ import type {
 
 /*
  * A stand-in for `EventSource`, which jsdom lacks and MSW cannot fake: a test
- * supplies it and drives frames by hand. A closed connection is removed, so a
- * frame after a reconnect reaches only the live one.
+ * supplies it and drives frames. A closed connection is removed.
  */
 export interface FakeEventStream {
   readonly factory: EventStreamFactory;

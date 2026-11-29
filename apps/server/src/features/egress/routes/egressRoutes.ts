@@ -1,9 +1,13 @@
-import type { FastifyInstance, FastifyReply } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 
-import { ProblemCode, UserRole, endpoints } from '@playliberty/contracts';
+import { ProblemCode, RoleAction, endpoints } from '@playliberty/contracts';
 
+import { createAccess } from '../../../shared/access/createAccess.js';
+import { RoleEntryOutcome } from '../../../shared/access/entry/entry.js';
+import { sendHiddenRoleEntryRefusal } from '../../../shared/access/roleRefusal.js';
 import type { AppContext } from '../../../shared/context.js';
 import { sendProblem } from '../../../shared/problem.js';
+import { Refusal, sendRefusal } from '../../../shared/refusal.js';
 import { registerEndpoint } from '../../../shared/registerEndpoint.js';
 
 import {
@@ -13,23 +17,23 @@ import {
   switchEgress
 } from '../service/egressService.js';
 
-function refuse(reply: FastifyReply) {
-  return sendProblem(reply, {
-    status: 404,
-    code: ProblemCode.NotFound,
-    title: 'Not Found'
-  });
-}
-
 /* The egress is operator information: a non-admin gets the same not-found a
  * missing route would give, so the surface does not announce itself. */
 export function registerEgressRoutes(
   app: FastifyInstance,
   context: AppContext
 ): void {
+  const entrypoint = createAccess(context);
+
   registerEndpoint(app, endpoints.egress, async (request, reply) => {
-    if (request.account.role !== UserRole.Admin) {
-      return refuse(reply);
+    const entry = await entrypoint.roleEntry(
+      request,
+      RoleAction.ManageEgress,
+      () => null
+    );
+
+    if (entry.outcome !== RoleEntryOutcome.Granted) {
+      return sendHiddenRoleEntryRefusal(reply, entry);
     }
 
     const agentReachable = await reconcileEgress(
@@ -47,8 +51,14 @@ export function registerEgressRoutes(
     app,
     endpoints.switchEgress,
     async (request, reply) => {
-      if (request.account.role !== UserRole.Admin) {
-        return refuse(reply);
+      const entry = await entrypoint.roleEntry(
+        request,
+        RoleAction.ManageEgress,
+        () => null
+      );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendHiddenRoleEntryRefusal(reply, entry);
       }
 
       const result = await switchEgress(
@@ -58,7 +68,7 @@ export function registerEgressRoutes(
       );
 
       if (result.outcome === 'config_unknown') {
-        return refuse(reply);
+        return sendRefusal(reply, Refusal.NotFound);
       }
 
       /* The agent was asked and refused: the active row is untouched, and the
@@ -86,8 +96,14 @@ export function registerEgressRoutes(
   );
 
   registerEndpoint(app, endpoints.checkEgress, async (request, reply) => {
-    if (request.account.role !== UserRole.Admin) {
-      return refuse(reply);
+    const entry = await entrypoint.roleEntry(
+      request,
+      RoleAction.ManageEgress,
+      () => null
+    );
+
+    if (entry.outcome !== RoleEntryOutcome.Granted) {
+      return sendHiddenRoleEntryRefusal(reply, entry);
     }
 
     const result = await checkEgress(context.database, context.egressAgent);

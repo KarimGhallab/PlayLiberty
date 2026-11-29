@@ -9,9 +9,8 @@ import type { IPangolinClient } from './pangolin.js';
 import type { IProvisioningCodes } from './provisioning.js';
 
 /*
- * Everything a feature may reach, in one shape, so a new need is visible here.
- * `youtube` is the single seam to the source, `events` the shared live bus, and
- * `kickDownloads` a callback because routes register before the worker exists.
+ * Everything a feature may reach, in one shape, so a new need is visible here:
+ * `youtube` the source seam, `events` the bus, `kickDownloads` a callback.
  */
 export interface AppContext {
   config: Config;

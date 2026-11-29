@@ -11,11 +11,12 @@ Work is tracked as local markdown under `docs/tracker/`. The engineering skills 
 
 ## Board
 
-| State      | Meaning                               |
-| ---------- | ------------------------------------- |
-| `open`     | Acknowledged, not yet triaged         |
-| `triaged`  | Carrying exactly one state role label |
-| `resolved` | Closed with the outcome recorded      |
+| State      | Meaning                                |
+| ---------- | -------------------------------------- |
+| `open`     | Acknowledged, not yet triaged          |
+| `triaged`  | Carrying exactly one state role label  |
+| `resolved` | Closed with the outcome recorded       |
+| `wontfix`  | Reviewed and deliberately not actioned |
 
 ## Issues
 

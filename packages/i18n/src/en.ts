@@ -19,11 +19,20 @@ export const en = {
   account: {
     title: 'Account',
     admin: 'Admin',
+    member: 'Member',
+    demo: 'Demo',
     loading: 'Loading the account.',
     egress: 'VPN settings',
     signOut: 'Sign out',
     signOutAsk: 'Are you sure you want to sign out?',
     version: 'Version {version}'
+  },
+  demo: {
+    createReason: 'Demo accounts cannot create playlists.',
+    manageReason:
+      'Demo accounts cannot rename, delete, cover or share this playlist.',
+    addReason: 'Demo accounts cannot add tracks.',
+    trackReason: 'Demo accounts cannot remove, retry or fetch a whole video.'
   },
   signedOut: {
     title: 'Sign in to enter the app',

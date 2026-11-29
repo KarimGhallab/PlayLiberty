@@ -13,5 +13,4 @@ The review read the hottest path in the last 100 commits. The candidate that the
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order. These four have no blocking edges, so their order is the review's order.
-- Resolve a ticket by recording the outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). These four have no blocking edges, so their order is the review's order.

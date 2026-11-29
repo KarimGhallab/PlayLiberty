@@ -18,5 +18,3 @@ Verified on the emulator at 1.0 (`/tmp/opencode/t06/compact-1.0-after2.png`) and
 centred.
 
 `TrackRow.test.tsx` asserts the two-line default; the two scale-dependent tests it replaces are gone.
-
-The root build, lint and unit run follows in the batch for this session.

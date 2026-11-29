@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import Dialog from './Dialog';
 
 /*
- * The exit is a real 180ms wait and the dialog unmounts itself when it elapses;
- * fake timers make the closing tests advance the clock rather than wait.
+ * The exit is a real 180ms wait and the dialog unmounts when it elapses; fake
+ * timers let the closing tests advance the clock rather than wait.
  */
 function runExit(): void {
   act(() => {
@@ -54,8 +54,8 @@ function Harness({ withInitialFocus = true, onRequestClose }: HarnessProps) {
 }
 
 /*
- * A dialog with nothing focusable inside, so its own container is the only place
- * focus can be held.
+ * A dialog with nothing focusable inside, so its own container is the only
+ * place focus can be held.
  */
 function BareDialog() {
   const [open, setOpen] = useState(true);

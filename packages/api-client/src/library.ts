@@ -39,8 +39,6 @@ import { apiClient } from './configure.js';
  * server's default, so a page is the same size wherever it is asked for. */
 export const LIBRARY_PAGE_SIZE = 50;
 
-/* The next page starts where the loaded pages end, and stops when they reach
- * the server's total or a page comes back empty. */
 export function nextLibraryPageOffset(page: PlaylistPage): number | undefined {
   const loaded = page.offset + page.items.length;
 
@@ -211,8 +209,6 @@ export function useCreatePlaylist(): UseMutationResult<
 
 export type StartSync = (playlistId: string) => Promise<void>;
 
-/* Start the frozen set one at a time; a `409` is counted and the loop goes on,
- * any other refusal stops it. */
 export async function runSyncAll(
   playlistIds: readonly string[],
   start: StartSync

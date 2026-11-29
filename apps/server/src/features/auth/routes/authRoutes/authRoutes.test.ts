@@ -23,7 +23,7 @@ import {
   refreshFamilies,
   refreshTokens
 } from '../../../../platform/database/schema.js';
-import { PangolinError } from '../../pangolin/PangolinClient.js';
+import { PangolinError } from '../../pangolin/PangolinClient/PangolinClient.js';
 import { challengeFor } from '../../services/ProvisioningService.js';
 import { revokePending } from '../../services/revokePending.js';
 
@@ -91,6 +91,13 @@ class FakePangolin implements IPangolinClient {
       throw new PangolinError('Pangolin is down');
     }
   }
+
+  async readOrgUser() {
+    return {
+      roles: [{ roleId: 'test', name: 'Member', isAdmin: false }],
+      isAdmin: false
+    };
+  }
 }
 
 let context: TestContext | undefined;
@@ -144,9 +151,8 @@ function provision(
     url: `/provision?${query.toString()}`,
     headers: {
       'remote-user': options.pangolinUserId ?? 'p-alice',
-      ...(options.pangolinUserRecordId === undefined
-        ? {}
-        : { 'remote-user-id': options.pangolinUserRecordId }),
+      'remote-user-id':
+        options.pangolinUserRecordId ?? options.pangolinUserId ?? 'p-alice',
       'remote-name': 'Alice',
       ...(options.assertion === undefined
         ? {}
@@ -302,7 +308,7 @@ describe('GET /provision', () => {
         displayName: 'Old name',
         email: 'old@example.com',
         avatarUrl: null,
-        role: UserRole.User,
+        role: UserRole.Member,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z'
       })
@@ -314,7 +320,7 @@ describe('GET /provision', () => {
       expect.objectContaining({
         displayName: 'Old name',
         email: 'old@example.com',
-        role: UserRole.User,
+        role: UserRole.Member,
         updatedAt: '2026-01-01T00:00:00.000Z'
       })
     ]);
@@ -481,7 +487,10 @@ describe('POST /auth/exchange', () => {
   });
 
   it('answers 503 when the instance has no Integration API', async () => {
-    context = await createTestContext({ MOBILE_REDIRECT_URIS: REDIRECT_URI });
+    context = await createTestContext(
+      { MOBILE_REDIRECT_URIS: REDIRECT_URI },
+      { pangolin: null }
+    );
 
     const response = await exchange(context, {
       code: 'any-code',
@@ -904,7 +913,10 @@ describe('POST /auth/refresh', () => {
   });
 
   it('answers 503 when the instance has no Integration API', async () => {
-    context = await createTestContext({ MOBILE_REDIRECT_URIS: REDIRECT_URI });
+    context = await createTestContext(
+      { MOBILE_REDIRECT_URIS: REDIRECT_URI },
+      { pangolin: null }
+    );
 
     const response = await refresh(context, { refresh_token: 'any' });
 

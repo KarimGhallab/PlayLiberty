@@ -100,6 +100,8 @@ Feature-scoped ticket sets live in a folder named for their spec or their audit:
 - [`32-release-the-android-app/TICKETS.md`](32-release-the-android-app/TICKETS.md).
 - [`33-refresh-mobile-access/TICKETS.md`](33-refresh-mobile-access/TICKETS.md).
 - [`34-cancel-a-sync/TICKETS.md`](34-cancel-a-sync/TICKETS.md).
+- [`35-fetch-roles-from-pangolin/TICKETS.md`](35-fetch-roles-from-pangolin/TICKETS.md).
+- [`36-client-crash-reports/TICKETS.md`](36-client-crash-reports/TICKETS.md).
 - [`mobile-ui-audit-1/TICKETS.md`](mobile-ui-audit-1/TICKETS.md): the mobile UI audit's 19 tickets, from issue
   [`105`](../issues/105-the-mobile-apps-ui-misses-its-contract.md).
 - [`mobile-ui-audit-2/TICKETS.md`](mobile-ui-audit-2/TICKETS.md): the second mobile UI audit's 12 tickets, from issue
@@ -118,12 +120,20 @@ Feature-scoped ticket sets live in a folder named for their spec or their audit:
   4 tickets, from the review of 8 November 2026.
 - [`security-review-2026-11-09/TICKETS.md`](security-review-2026-11-09/TICKETS.md): the security review's 3 tickets,
   from 9 November 2026.
+- [`mobile-e2e-clean-env/TICKETS.md`](mobile-e2e-clean-env/TICKETS.md): the committed mobile e2e environment's 7
+  tickets, from the clean-env design of 16 November 2026.
+- [`architecture-review-2026-11-28/TICKETS.md`](architecture-review-2026-11-28/TICKETS.md): the architecture review's
+  5 tickets, from 28 November 2026.
+- [`architecture-review-2026-11-28-access-and-cover/TICKETS.md`](architecture-review-2026-11-28-access-and-cover/TICKETS.md):
+  the second architecture review's 2 tickets, from 28 November 2026.
 
 ## Conventions
 
-- One file per ticket, named `NN-slug.md`, numbered in creation order.
+- One file per ticket, named `NN-slug.md`. A top-level ticket is numbered in creation order; a feature set numbers from `01` in dependency order, blockers first; an audit or review set numbers by severity.
 - The table above links every ticket reference to its file, so a reader lands on the ticket from any row.
-- Each ticket declares its blocking edges: which tickets must land before it can start. A ticket with no edges can start immediately.
+- Each ticket declares its blocking edges: which tickets must land before it can start. A ticket with no edges can start immediately; the frontier is every ticket whose blockers are resolved.
 - Each ticket is a tracer bullet: it reaches a working end state on its own, however thin, rather than being a layer of a larger change.
 - A ticket ends with its verification while it is open: the command or check that proves it is done. A resolved ticket records its outcome and a pointer instead.
+- A ticket the product no longer needs is marked **superseded** rather than deleted, so the decision it recorded stays readable.
+- A ticket's state is its row here. The `Labels` line records the roles it was triaged with, so a resolved ticket keeps them.
 - Resolve a ticket by recording the outcome in the ticket, then updating its row here. Do not delete it.

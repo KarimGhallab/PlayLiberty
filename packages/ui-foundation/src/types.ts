@@ -1,4 +1,4 @@
-/** The six track-state tones, each naming the `tone-*` token that carries it,
+/** The seven track-state tones, each naming the `tone-*` token that carries it,
  * so no colour crosses this package. */
 export enum TrackTone {
   Pending = 'pending',

@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
 /*
- * The play/pause morph's transition, reported as the `data-run` the strip
- * animates on: forward plays play to pause, reverse pause to play, and the
- * first render is not a transition. The layout effect lands before paint.
+ * The morph's transition, reported as the `data-run` the strip animates on:
+ * forward play-to-pause, reverse pause-to-play, first render excluded.
  */
 
 /** The directions a morph can play, matching the stylesheet's attribute. */

@@ -44,7 +44,7 @@ afterEach(async () => {
 
 /*
  * A reader for an event stream's frames: a blank line separates them, and a
- * comment frame the heartbeat: `nextEvent` skips it, `nextFrame` returns it.
+ * comment frame is the heartbeat, which `nextEvent` skips.
  */
 class SseReader {
   private _buffer = '';
@@ -109,7 +109,10 @@ async function openStream(
   openControllers.push(controller);
 
   const response = await fetch(`${baseUrl}/api/v1/events`, {
-    headers: { 'remote-user': pangolinUserId },
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
+    },
     signal: controller.signal
   });
 
@@ -129,7 +132,8 @@ async function createPlaylist(
     headers: {
       'Content-Type': 'application/json',
       'x-playliberty-client': 'test',
-      'remote-user': pangolinUserId
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
     },
     body: JSON.stringify({ url: PLAYLIST_URL })
   });
@@ -155,7 +159,10 @@ async function currentAccountId(
   pangolinUserId: string
 ): Promise<string> {
   const response = await fetch(`${baseUrl}/api/v1/me`, {
-    headers: { 'remote-user': pangolinUserId }
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
+    }
   });
 
   const body: unknown = await response.json();
@@ -173,7 +180,8 @@ async function grantShare(
     headers: {
       'Content-Type': 'application/json',
       'x-playliberty-client': 'test',
-      'remote-user': ownerPangolinUserId
+      'remote-user': ownerPangolinUserId,
+      'remote-user-id': ownerPangolinUserId
     },
     body: JSON.stringify({ accountId, level: 'read' })
   });
@@ -188,7 +196,8 @@ async function startSync(
     method: 'POST',
     headers: {
       'x-playliberty-client': 'test',
-      'remote-user': pangolinUserId
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
     }
   });
 }

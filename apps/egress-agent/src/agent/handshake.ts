@@ -5,9 +5,8 @@ const execFileAsync = promisify(execFile);
 const WG_TIMEOUT_MS = 5000;
 
 /*
- * `latest-handshakes` prints one `<public key>\t<epoch seconds>` line per peer.
- * A null interface means this host has not been given one yet (development or
- * the dry run), which is "not measured", not "failed".
+ * `latest-handshakes` prints one `<public key>\t<epoch seconds>` line per peer;
+ * a null interface means "not measured", not "failed".
  */
 export async function readHandshake(
   interfaceName: string | null,

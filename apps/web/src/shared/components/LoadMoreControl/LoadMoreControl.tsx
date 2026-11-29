@@ -5,9 +5,8 @@ import { useI18n } from '@playliberty/i18n';
 import styles from './LoadMoreControl.module.scss';
 
 /*
- * The foot of a paged list: the reader's reach loads the next page, and the
- * button does the same on purpose. The sentinel is its own element, hidden from
- * AT since the button is the one announcement. A failed page turns it to retry.
+ * The foot of a paged list: reach loads the next page, and the button does the
+ * same. The sentinel is hidden from AT; a failed page turns it to retry.
  */
 
 export interface LoadMoreControlProps {

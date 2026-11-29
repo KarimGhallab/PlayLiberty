@@ -1,8 +1,6 @@
 # 13: Pin a playlist
 
-Tickets for [`13-pin-a-playlist`](../../specs/13-pin-a-playlist.md). One file per ticket, numbered in dependency
-order, each declaring its blocking edges. The server tickets are verifiable through the API; the web tickets
-through the screen and its tests. One set, `01` to `05`, with the journey last.
+Tickets for [`13-pin-a-playlist`](../../specs/13-pin-a-playlist.md). The server tickets are verifiable through the API; the web tickets through the screen and its tests. One set, `01` to `05`, with the journey last.
 
 | Ticket                                                                                  | Status     | Blocked by                                         | Blocks                                             |
 | --------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------- | -------------------------------------------------- |
@@ -14,14 +12,6 @@ through the screen and its tests. One set, `01` to `05`, with the journey last.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first. `04` has no blockers and can
-  start immediately, alongside the set.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- The server tickets are tracer bullets through the contract, the database, the service and its tests. The web
-  tickets are tracer bullets through the screen, its read, its store and its tests.
-- The documentation this spec decided is already amended: "favorites" has left the three non-goal lists, the
-  glossary carries the `Pin` row and its mix-up pair, the library spec carries its forward pointer, and the
-  design work carries the section on the pinned section. No ticket repeats it.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
-- A ticket the product no longer needs is marked **superseded** rather than deleted, and its edges are dropped,
-  so the decision it recorded stays readable.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). `04` can start alongside the set. The server tickets are tracer bullets through the contract, the database, the service and its tests; the web tickets through the screen, its read, its store and its tests.
+
+- The documentation this spec decided is already amended: "favorites" has left the three non-goal lists, the glossary carries the `Pin` row and its mix-up pair, the library spec carries its forward pointer, and the design work carries the section on the pinned section. No ticket repeats it.

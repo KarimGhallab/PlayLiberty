@@ -1,7 +1,7 @@
+import type { FastifyRequest } from 'fastify';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { PlaylistAccess } from '@playliberty/contracts';
-import { ShareLevel } from '@playliberty/contracts';
+import { RoleAction, ShareLevel, UserRole } from '@playliberty/contracts';
 
 import type { TestContext } from '../../../app/testing/createTestContext.js';
 import { createTestContext } from '../../../app/testing/createTestContext.js';
@@ -14,15 +14,19 @@ import {
 } from '../../../app/testing/fixtures.js';
 
 import type { DatabaseHandle } from '../../../platform/database/client.js';
+import { Refusal } from '../../refusal.js';
 import {
   AccessNeed,
   EntryOutcome,
-  playlistEntry,
-  trackEntry
+  RoleEntryOutcome,
+  createEntry,
+  playlistGrant,
+  trackGrant
 } from './entry.js';
+import type { PlaylistGrant, RoleSource } from './entry.js';
 
-/* The entry seam is structural: a handler handed to `playlistEntry` or
- * `trackEntry` cannot run unless the access module grants the need. */
+/* The entry seam is structural: a grant comes only from the access module, and
+ * the role source gates the action. */
 
 let context: TestContext | undefined;
 
@@ -63,6 +67,15 @@ function seedCast(): {
   return { owner, reader, writer, stranger, playlistId, trackId };
 }
 
+function entrypoint(readRole: RoleSource['read']) {
+  return createEntry({
+    database: database(),
+    roleSource: { read: readRole }
+  });
+}
+
+const request = {} as FastifyRequest;
+
 describe('the playlist entry seam', () => {
   const MATRIX = [
     { level: 'owner', read: true, write: true, own: true },
@@ -90,24 +103,33 @@ describe('the playlist entry seam', () => {
         [AccessNeed.Write, write],
         [AccessNeed.Owner, own]
       ] as const) {
-        const handler = vi.fn((access: PlaylistAccess) => access);
-        const entry = playlistEntry(
+        const entry = playlistGrant(
           database(),
           cast.playlistId,
           accountId,
-          need,
-          handler
+          need
         );
+        const refusal =
+          need === AccessNeed.Read
+            ? Refusal.PlaylistNotFoundRead
+            : need === AccessNeed.Write
+              ? Refusal.PlaylistNotFoundWrite
+              : Refusal.PlaylistNotFoundManage;
 
         if (granted) {
-          expect(entry).toEqual({
-            outcome: EntryOutcome.Granted,
-            value: level
-          });
-          expect(handler).toHaveBeenCalledTimes(1);
+          expect(entry.outcome).toBe(EntryOutcome.Granted);
+
+          if (entry.outcome === EntryOutcome.Granted) {
+            expect(entry.grant.access).toBe(level);
+            expect(entry.grant.accountId).toBe(accountId);
+            expect(entry.grant.playlistId).toBe(cast.playlistId);
+            expect(entry.grant.refusal).toBe(refusal);
+          }
         } else {
-          expect(entry).toEqual({ outcome: EntryOutcome.Denied });
-          expect(handler).not.toHaveBeenCalled();
+          expect(entry).toEqual({
+            outcome: EntryOutcome.Denied,
+            refusal
+          });
         }
       }
     }
@@ -115,23 +137,172 @@ describe('the playlist entry seam', () => {
 });
 
 describe('the track entry seam', () => {
-  it('runs a write handler for the owner and a write collaborator and no one else', async () => {
+  it('grants a track write to the owner and a write collaborator and no one else', async () => {
+    context = await createTestContext();
+    const cast = seedCast();
+
+    for (const accountId of [cast.owner, cast.writer]) {
+      const entry = trackGrant(database(), cast.trackId, accountId);
+
+      expect(entry.outcome).toBe(EntryOutcome.Granted);
+
+      if (entry.outcome === EntryOutcome.Granted) {
+        expect(entry.grant.trackId).toBe(cast.trackId);
+        expect(entry.grant.accountId).toBe(accountId);
+      }
+    }
+
+    for (const accountId of [cast.reader, cast.stranger]) {
+      expect(trackGrant(database(), cast.trackId, accountId)).toEqual({
+        outcome: EntryOutcome.Denied,
+        refusal: Refusal.TrackNotFound
+      });
+    }
+  });
+});
+
+describe('the role entry seam', () => {
+  it('reads the fresh role through the source', async () => {
+    context = await createTestContext();
+    const readRole = vi.fn(async () => UserRole.Member);
+    const access = entrypoint(readRole);
+
+    expect(await access.readRole(request)).toBe(UserRole.Member);
+    expect(readRole).toHaveBeenCalledWith(request);
+  });
+
+  it('does not read the role when access is denied', async () => {
+    context = await createTestContext();
+    const cast = seedCast();
+    const readRole = vi.fn(async () => UserRole.Member);
+    const handler = vi.fn(() => 'renamed');
+
+    const entry = await entrypoint(readRole).playlistRoleEntry(
+      request,
+      cast.playlistId,
+      cast.stranger,
+      AccessNeed.Write,
+      RoleAction.ManagePlaylist,
+      handler
+    );
+
+    expect(entry).toEqual({
+      outcome: RoleEntryOutcome.Denied,
+      refusal: Refusal.PlaylistNotFoundWrite
+    });
+    expect(readRole).not.toHaveBeenCalled();
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('returns forbidden before it runs the handler', async () => {
+    context = await createTestContext();
+    const cast = seedCast();
+    const readRole = vi.fn(async () => UserRole.Demo);
+    const handler = vi.fn(() => 'renamed');
+
+    const entry = await entrypoint(readRole).playlistRoleEntry(
+      request,
+      cast.playlistId,
+      cast.owner,
+      AccessNeed.Write,
+      RoleAction.ManagePlaylist,
+      handler
+    );
+
+    expect(entry).toEqual({
+      outcome: RoleEntryOutcome.Forbidden,
+      role: UserRole.Demo
+    });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('hands the resolved access and role to the handler', async () => {
+    context = await createTestContext();
+    const cast = seedCast();
+    const readRole = vi.fn(async () => UserRole.Member);
+    const handler = vi.fn((grant: PlaylistGrant) => grant.access);
+
+    const entry = await entrypoint(readRole).playlistRoleEntry(
+      request,
+      cast.playlistId,
+      cast.owner,
+      AccessNeed.Write,
+      RoleAction.ManagePlaylist,
+      handler
+    );
+
+    expect(entry).toEqual({
+      outcome: RoleEntryOutcome.Granted,
+      value: 'owner',
+      role: UserRole.Member
+    });
+    expect(handler).toHaveBeenCalledWith(
+      expect.objectContaining({
+        access: 'owner',
+        accountId: cast.owner,
+        playlistId: cast.playlistId
+      })
+    );
+  });
+
+  it('reports an unavailable role source', async () => {
+    context = await createTestContext();
+    const cast = seedCast();
+    const readRole = vi.fn(async () => null);
+    const handler = vi.fn(() => 'renamed');
+
+    const entry = await entrypoint(readRole).playlistRoleEntry(
+      request,
+      cast.playlistId,
+      cast.owner,
+      AccessNeed.Write,
+      RoleAction.ManagePlaylist,
+      handler
+    );
+
+    expect(entry).toEqual({ outcome: RoleEntryOutcome.Unavailable });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('lets Demo sync a playlist it can write', async () => {
+    context = await createTestContext();
+    const cast = seedCast();
+    const handler = vi.fn(() => 'started');
+
+    const entry = await entrypoint(async () => UserRole.Demo).playlistRoleEntry(
+      request,
+      cast.playlistId,
+      cast.owner,
+      AccessNeed.Write,
+      RoleAction.SyncPlaylist,
+      handler
+    );
+
+    expect(entry).toEqual({
+      outcome: RoleEntryOutcome.Granted,
+      value: 'started',
+      role: UserRole.Demo
+    });
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses track curation to Demo', async () => {
     context = await createTestContext();
     const cast = seedCast();
     const handler = vi.fn(() => 'retried');
 
-    for (const accountId of [cast.owner, cast.writer]) {
-      expect(
-        trackEntry(database(), cast.trackId, accountId, handler).outcome
-      ).toBe(EntryOutcome.Granted);
-    }
+    const entry = await entrypoint(async () => UserRole.Demo).trackRoleEntry(
+      request,
+      cast.trackId,
+      cast.owner,
+      RoleAction.CurateTrack,
+      handler
+    );
 
-    for (const accountId of [cast.reader, cast.stranger]) {
-      expect(
-        trackEntry(database(), cast.trackId, accountId, handler).outcome
-      ).toBe(EntryOutcome.Denied);
-    }
-
-    expect(handler).toHaveBeenCalledTimes(2);
+    expect(entry).toEqual({
+      outcome: RoleEntryOutcome.Forbidden,
+      role: UserRole.Demo
+    });
+    expect(handler).not.toHaveBeenCalled();
   });
 });

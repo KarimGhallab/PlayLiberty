@@ -6,54 +6,18 @@ import {
   readdirSync,
   statSync
 } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/* Maestro reads its values from `-e` flags, not the environment, and its binary
- * lives outside the package manager. This forwards the variables the selected
- * flows name, and finds the binary. */
+/* The harness runner: finds Maestro, selects the flows by tag and writes its
+ * artifacts beside the run logs. The flows carry their own fixture values. */
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
-const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const defaultSuite = 'flows';
-const localFile = path.join(repoRoot, 'apps/mobile/.env.e2e');
-const variable = /\$\{([A-Z_][A-Z0-9_]*)\}/g;
 
 /* pnpm forwards its own `--` separator into the script's arguments. */
 const requested = process.argv.slice(2).filter(argument => argument !== '--');
 const targets = requested.length > 0 ? requested : [defaultSuite];
-
-/* The values belong to one instance and rarely change, so a gitignored file
- * carries them between runs. An exported one still wins for a single run. */
-function localValues() {
-  if (!existsSync(localFile)) {
-    return {};
-  }
-
-  const values = Object.create(null);
-
-  for (const line of readFileSync(localFile, 'utf8').split('\n')) {
-    const match = /^\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/.exec(
-      line
-    );
-
-    if (match !== null) {
-      values[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
-    }
-  }
-
-  return values;
-}
-
-const local = localValues();
-
-/* A value still written as `<...>` counts as unset rather than as a selector. */
-const valueOf = name => {
-  const value = (process.env[name] ?? local[name] ?? '').trim();
-
-  return /^<.*>$/.test(value) ? '' : value;
-};
 
 function flowsUnder(target) {
   const absolute = path.resolve(packageRoot, target);
@@ -76,20 +40,6 @@ function flowsUnder(target) {
 
       return /[.]ya?ml$/.test(entry.name) ? [child] : [];
     });
-}
-
-function variablesByFlow(flows) {
-  const required = new Map();
-
-  for (const { flow, source } of flows) {
-    for (const [, name] of source.matchAll(variable)) {
-      const owners = required.get(name) ?? new Set();
-      owners.add(path.relative(packageRoot, flow));
-      required.set(name, owners);
-    }
-  }
-
-  return required;
 }
 
 /* A flow's tags live in the YAML header, above the first `---`. */
@@ -123,34 +73,9 @@ function headerValue(source, key) {
 }
 
 function resolveMaestro() {
-  if (process.env.MAESTRO_BIN !== undefined) {
-    return process.env.MAESTRO_BIN;
-  }
-
-  const found = spawnSync('which', ['maestro'], { encoding: 'utf8' });
-
-  if (found.status === 0) {
-    return found.stdout.trim();
-  }
-
-  return path.join(homedir(), '.maestro', 'bin', 'maestro');
-}
-
-function missingVariables(required) {
-  return [...required].filter(([name]) => valueOf(name) === '');
-}
-
-function report(missing) {
-  const lines = missing.map(
-    ([name, flows]) => `  ${name} -> ${[...flows].join(', ')}`
+  return fileURLToPath(
+    new URL('../node_modules/.bin/maestro-runner', import.meta.url)
   );
-
-  console.error('These flows name variables that are not set:');
-  console.error(lines.join('\n'));
-  console.error(
-    `Nothing ran. Export them for one run, or write ${path.relative(repoRoot, localFile)}:\n`
-  );
-  console.error(missing.map(([name]) => `  ${name}=<value>`).join('\n'));
 }
 
 const flows = targets.flatMap(target => {
@@ -165,56 +90,51 @@ const excluded = (process.env.MAESTRO_EXCLUDE_TAGS ?? '')
   .split(',')
   .map(tag => tag.trim())
   .filter(tag => tag !== '');
+const included = (process.env.MAESTRO_INCLUDE_TAGS ?? '')
+  .split(',')
+  .map(tag => tag.trim())
+  .filter(tag => tag !== '');
 const readable = flows.map(flow => ({
   flow,
   source: readFileSync(flow, 'utf8')
 }));
 const selected = readable
-  .filter(
-    ({ source }) => ![...tagsOf(source)].some(tag => excluded.includes(tag))
-  )
+  .filter(({ source }) => {
+    const tags = tagsOf(source);
+
+    return included.length === 0
+      ? ![...tags].some(tag => excluded.includes(tag))
+      : [...tags].some(tag => included.includes(tag)) &&
+          ![...tags].some(tag => excluded.includes(tag));
+  })
   .map(entry => ({
     ...entry,
     name: headerValue(entry.source, 'name'),
     appId: headerValue(entry.source, 'appId')
   }));
-const required = variablesByFlow(selected);
-const missing = missingVariables(required);
+const selectedDevice = process.env.MAESTRO_UDID ?? process.env.ANDROID_SERIAL;
+const device = selectedDevice === undefined ? [] : ['--udid', selectedDevice];
+const excludedFlags = excluded.flatMap(tag => ['--exclude-tags', tag]);
+const maestro = resolveMaestro();
 
-if (missing.length > 0) {
-  report(missing);
+if (!existsSync(maestro)) {
+  console.error(`The npm Maestro runner is missing at ${maestro}.`);
   process.exit(1);
 }
 
-const values = [...required.keys()].flatMap(name => [
-  '-e',
-  `${name}=${valueOf(name)}`
-]);
-const device =
-  process.env.MAESTRO_UDID === undefined
-    ? []
-    : ['--udid', process.env.MAESTRO_UDID];
-const excludedFlags =
-  excluded.length === 0 ? [] : ['--exclude-tags', excluded.join(',')];
-const maestro = resolveMaestro();
+/* The harness owns the run directory: artifacts land beside the rotated logs. */
+const runRoot = process.env.E2E_RUN_DIR;
 
-/* The harness owns a live run directory, so artifacts land beside the rotated
- * logs; a live runner has none and keeps Maestro's default location. */
-const runDirectory =
-  process.env.E2E_RUN_DIR === undefined
-    ? null
-    : path.join(process.env.E2E_RUN_DIR, 'maestro');
-const artifactRoot = path.join(homedir(), '.maestro', 'tests');
-const knownArtifacts = new Set(
-  existsSync(artifactRoot) ? readdirSync(artifactRoot) : []
-);
-
-if (runDirectory !== null) {
-  mkdirSync(runDirectory, { recursive: true });
+if (runRoot === undefined) {
+  console.error('E2E_RUN_DIR is required.');
+  process.exit(1);
 }
 
-const outputFlags =
-  runDirectory === null ? [] : ['--test-output-dir', runDirectory];
+const runDirectory = path.join(runRoot, 'maestro');
+
+mkdirSync(runDirectory, { recursive: true });
+
+const outputFlags = ['--test-output-dir', runDirectory];
 
 /* Maestro may color its result lines; the escape is built from its code because
  * a literal control character is not allowed in the linted source. */
@@ -223,20 +143,17 @@ const checked = new Set();
 
 /* The stamp this run wrote, never an older one under the same root. */
 function currentStamp() {
-  const root = runDirectory ?? artifactRoot;
-
-  if (!existsSync(root)) {
+  if (!existsSync(runDirectory)) {
     return null;
   }
 
-  const names = readdirSync(root, { withFileTypes: true })
+  const names = readdirSync(runDirectory, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
     .map(entry => entry.name)
-    .filter(name => runDirectory !== null || !knownArtifacts.has(name))
     .sort();
   const newest = names.at(-1);
 
-  return newest === undefined ? null : path.join(root, newest);
+  return newest === undefined ? null : path.join(runDirectory, newest);
 }
 
 /* The flow's own capture: Maestro writes a crash report when it sees one, and
@@ -364,20 +281,24 @@ function reportCrash(entry) {
   }
 }
 
-/* Maestro prints one result line per flow in a batch, and the flow's log is
+/* A batch prints one result line per failed flow, and the flow's report is
  * complete by then; tee the stream so each failure is read. */
 function watch(stream, output) {
   let pending = '';
 
   const read = text => {
     const clean = text.replace(ANSI, '').replace(/\r$/, '');
+    const trimmed = clean.trimStart();
 
-    if (!clean.startsWith('[Failed] ')) {
+    if (!clean.startsWith('[Failed] ') && !trimmed.startsWith('✗ ')) {
       return;
     }
 
     const entry = selected.find(
-      flow => flow.name !== null && clean.startsWith(`[Failed] ${flow.name} (`)
+      flow =>
+        flow.name !== null &&
+        (clean.startsWith(`[Failed] ${flow.name} (`) ||
+          trimmed.startsWith(`✗ ${flow.name} `))
     );
 
     if (entry === undefined || checked.has(entry.flow)) {
@@ -412,21 +333,14 @@ const count = (amount, noun) => `${amount} ${noun}${amount === 1 ? '' : 's'}`;
 const flowFiles = selected.map(entry => entry.flow);
 
 console.log(
-  `maestro test ${targets.join(' ')} (${count(selected.length, 'flow')}, ${count(required.size, 'value')})`
+  `maestro-runner test ${targets.join(' ')} (${count(selected.length, 'flow')})`
 );
 
 /* Reading the result lines costs Maestro its TTY, so the console gets its plain
  * renderer; the steps, results and summaries are the same. */
 const child = spawn(
   maestro,
-  [
-    'test',
-    ...device,
-    ...excludedFlags,
-    ...values,
-    ...outputFlags,
-    ...flowFiles
-  ],
+  [...device, 'test', ...excludedFlags, ...outputFlags, ...flowFiles],
   {
     cwd: packageRoot,
     stdio: ['inherit', 'pipe', 'pipe']
@@ -454,27 +368,13 @@ child.on('close', code => {
     reportCrash(selected[0]);
   }
 
-  if (runDirectory !== null) {
-    const made = existsSync(runDirectory) ? readdirSync(runDirectory) : [];
+  const made = existsSync(runDirectory) ? readdirSync(runDirectory) : [];
 
-    if (made.length === 0) {
-      console.error(`maestro artifacts: ${runDirectory}`);
-    } else {
-      for (const name of made) {
-        console.error(`maestro artifacts: ${path.join(runDirectory, name)}`);
-      }
-    }
-
-    return;
-  }
-
-  /* Without a run directory Maestro stamps its own, so the one this run made
-   * is whatever appeared since the spawn. */
-  const stamps = existsSync(artifactRoot) ? readdirSync(artifactRoot) : [];
-
-  for (const name of stamps) {
-    if (!knownArtifacts.has(name)) {
-      console.error(`maestro artifacts: ${path.join(artifactRoot, name)}`);
+  if (made.length === 0) {
+    console.error(`maestro artifacts: ${runDirectory}`);
+  } else {
+    for (const name of made) {
+      console.error(`maestro artifacts: ${path.join(runDirectory, name)}`);
     }
   }
 });

@@ -14,5 +14,3 @@ the same chrome by construction. `listChrome.test.ts` pins the value.
 
 Verified on the emulator at 1.0: the gallery scrolled with no scrollbar at the right edge
 (`/tmp/opencode/t13/lib-scrolled.png`), and the detail scrolled the same way (`detail-scrolled.png`).
-
-The root build, lint and unit run follows in the batch for this session.

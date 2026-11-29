@@ -3,6 +3,7 @@ import {
   AccountSchema,
   AccountSummaryPageSchema,
   AddTrackResultSchema,
+  ClientReportAcceptedSchema,
   EgressReadSchema,
   MobileTokenSchema,
   PlaylistPageSchema,
@@ -14,6 +15,8 @@ import {
   SyncRunSchema,
   TrackSchema
 } from './schemas.js';
+
+export const REQUEST_ID_HEADER = 'X-Request-Id';
 
 export enum HttpMethod {
   Get = 'GET',
@@ -121,6 +124,14 @@ const VALIDATED_WRITE_ERRORS: readonly ProblemCode[] = [
 ];
 
 export const endpoints = {
+  /* One failure from the release app. The report id is the idempotency key,
+   * so a retry after a lost answer writes nothing. */
+  clientReport: defineEndpoint({
+    method: HttpMethod.Post,
+    path: '/diagnostics/reports',
+    response: ClientReportAcceptedSchema,
+    errors: [ProblemCode.InvalidRequest, ...WRITE_ERRORS]
+  }),
   playlists: defineEndpoint({
     method: HttpMethod.Get,
     path: '/playlists',
@@ -137,7 +148,7 @@ export const endpoints = {
     method: HttpMethod.Get,
     path: '/me',
     response: AccountSchema,
-    errors: READ_ERRORS
+    errors: [ProblemCode.RoleSourceUnavailable, ...READ_ERRORS]
   }),
   /* The app's provisioning entry, behind SSO: it answers a redirect to the app,
    * so it has no body. */
@@ -173,9 +184,8 @@ export const endpoints = {
       ...VALIDATED_WRITE_ERRORS
     ]
   }),
-  /* Sign-out ends the family behind the edge: the access token authenticates,
-   * the body names the refresh token, and the answer is empty whether or not
-   * anything was revoked. */
+  /* Sign-out ends the family behind the edge: the access token authenticates, the
+   * body names the refresh token, and the answer is empty whatever was revoked. */
   revokeSession: defineCommandEndpoint({
     method: HttpMethod.Post,
     path: '/session/revoke',
@@ -187,13 +197,18 @@ export const endpoints = {
     method: HttpMethod.Get,
     path: '/egress',
     response: EgressReadSchema,
-    errors: [ProblemCode.NotFound, ...READ_ERRORS]
+    errors: [
+      ProblemCode.RoleSourceUnavailable,
+      ProblemCode.NotFound,
+      ...READ_ERRORS
+    ]
   }),
   switchEgress: defineEndpoint({
     method: HttpMethod.Post,
     path: '/egress/:name/switch',
     response: EgressReadSchema,
     errors: [
+      ProblemCode.RoleSourceUnavailable,
       ProblemCode.NotFound,
       ProblemCode.EgressSwitchFailed,
       ...WRITE_ERRORS
@@ -203,7 +218,11 @@ export const endpoints = {
     method: HttpMethod.Post,
     path: '/egress/check',
     response: EgressReadSchema,
-    errors: [ProblemCode.NotFound, ...WRITE_ERRORS]
+    errors: [
+      ProblemCode.RoleSourceUnavailable,
+      ProblemCode.NotFound,
+      ...WRITE_ERRORS
+    ]
   }),
   createPlaylist: defineEndpoint({
     method: HttpMethod.Post,

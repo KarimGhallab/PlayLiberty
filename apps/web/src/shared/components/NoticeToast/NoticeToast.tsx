@@ -1,9 +1,8 @@
 import styles from './NoticeToast.module.scss';
 
 /*
- * A transient notice with nothing to press: the shuffle refusal's surface. It
- * never blocks and withdraws itself, so a refusal does not grow a control to
- * dismiss it.
+ * A transient notice with nothing to press, the shuffle refusal's surface: it
+ * never blocks and withdraws itself, so no dismiss control grows.
  */
 
 interface NoticeToastProps {

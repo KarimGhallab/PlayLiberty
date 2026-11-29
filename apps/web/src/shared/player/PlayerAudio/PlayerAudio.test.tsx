@@ -503,8 +503,8 @@ describe('PlayerAudio', () => {
     const state = usePlayerStore.getState();
 
     /*
-     * The flag is the only edge-path part jsdom can show; the queue matters: a
-     * session expiry is not a broken track, so nothing drops.
+     * The flag is the only edge-path part jsdom can show: a session expiry is
+     * not a broken track, so nothing drops.
      */
     expect(window.sessionStorage.getItem('playliberty.re-auth-attempt')).toBe(
       '1'

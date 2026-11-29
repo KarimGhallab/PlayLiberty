@@ -11,6 +11,7 @@ import {
 
 import {
   AssociationOrigin,
+  ClientReportKind,
   EgressStatus,
   FailureKind,
   PlaylistSort,
@@ -278,6 +279,43 @@ export const accessTokens = sqliteTable(
   table => [index('access_token_family_idx').on(table.familyId)]
 );
 
+/* One failure from the release app. The report id is the primary key, so a
+ * retry cannot write a second row; JSON parts stay text, never queried inside. */
+export const clientReports = sqliteTable(
+  'client_report',
+  {
+    id: text('id').primaryKey(),
+    installId: text('install_id').notNull(),
+    accountId: text('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<ClientReportKind>().notNull(),
+    appVersion: text('app_version').notNull(),
+    versionCode: integer('version_code').notNull(),
+    platform: text('platform').notNull(),
+    osVersion: text('os_version').notNull(),
+    deviceModel: text('device_model').notNull(),
+    deviceBrand: text('device_brand').notNull(),
+    abi: text('abi'),
+    route: text('route').notNull(),
+    fingerprint: text('fingerprint').notNull(),
+    stack: text('stack'),
+    nativeExit: text('native_exit'),
+    breadcrumbs: text('breadcrumbs').notNull(),
+    requestIds: text('request_ids').notNull(),
+    player: text('player'),
+    capturedAt: text('captured_at').notNull(),
+    receivedAt: text('received_at').notNull().$defaultFn(createdAt)
+  },
+  table => [
+    index('client_report_fingerprint_idx').on(
+      table.fingerprint,
+      table.receivedAt
+    ),
+    index('client_report_received_idx').on(table.receivedAt)
+  ]
+);
+
 export type AccountRow = typeof accounts.$inferSelect;
 export type PlaylistRow = typeof playlists.$inferSelect;
 export type TrackRow = typeof tracks.$inferSelect;
@@ -289,3 +327,4 @@ export type EgressConfigRow = typeof egressConfigs.$inferSelect;
 export type RefreshFamilyRow = typeof refreshFamilies.$inferSelect;
 export type RefreshTokenRow = typeof refreshTokens.$inferSelect;
 export type AccessTokenRow = typeof accessTokens.$inferSelect;
+export type ClientReportRow = typeof clientReports.$inferSelect;

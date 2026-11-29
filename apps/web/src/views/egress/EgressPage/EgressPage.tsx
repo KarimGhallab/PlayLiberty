@@ -65,7 +65,6 @@ interface ConfigPartProps {
   readonly config: EgressConfig;
 }
 
-/* The name a reader scans for, with the mark that says this is the live exit. */
 function ConfigIdentity({
   t,
   config,
@@ -95,7 +94,6 @@ function ConfigIdentity({
   );
 }
 
-/* The state word, and for a failure the code the server classified it as. */
 function ConfigState({ t, config }: ConfigPartProps) {
   return (
     <>
@@ -188,7 +186,6 @@ interface ConfigCardProps extends ConfigPartProps {
   readonly onPress: () => void;
 }
 
-/* The phone arrangement: one card per exit, its facts under their own labels. */
 function ConfigCard({
   t,
   config,

@@ -1702,7 +1702,7 @@ describe('LibraryPage', () => {
 
     await screen.findByText('Rain On The Window');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Language' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }));
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Français' }));
 
     expect(
@@ -1999,5 +1999,67 @@ describe('the egress link', () => {
     expect(
       screen.queryByRole('link', { name: 'VPN settings' })
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('the demo role', () => {
+  function demoAccount(): void {
+    server.use(
+      http.get(mockUrl(endpoints.currentAccount), () =>
+        respond(endpoints.currentAccount, {
+          id: 'account-1',
+          displayName: 'You',
+          avatarUrl: null,
+          email: 'you@example.com',
+          role: UserRole.Demo
+        })
+      )
+    );
+  }
+
+  it('keeps the create control, locked, with its reason', async () => {
+    demoAccount();
+    renderLibraryPage();
+
+    expect(
+      await screen.findByText('Demo accounts cannot create playlists.')
+    ).toBeInTheDocument();
+    const add = screen.getByRole('button', { name: 'Add a playlist' });
+
+    expect(add).toBeDisabled();
+    expect(add).toHaveAccessibleDescription(
+      'Demo accounts cannot create playlists.'
+    );
+  });
+
+  it('keeps the member menu rows, locked, with their reason', async () => {
+    demoAccount();
+    renderLibraryPage();
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'More actions for Rain On The Window'
+      })
+    );
+
+    expect(
+      await screen.findByRole('menuitem', { name: 'Rename' })
+    ).toBeDisabled();
+    expect(screen.getByRole('menuitem', { name: 'Pin' })).toBeEnabled();
+    expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeDisabled();
+    expect(
+      screen.getByText(
+        'Demo accounts cannot rename, delete, cover or share this playlist.'
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('shows the muted-accent role label', async () => {
+    demoAccount();
+    renderLibraryPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Account' }));
+
+    expect(await screen.findByText('Demo')).toBeInTheDocument();
   });
 });

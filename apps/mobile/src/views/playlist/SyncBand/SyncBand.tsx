@@ -36,7 +36,6 @@ export interface SyncBandProps {
   readonly counts: TrackFileStatusCounts;
   readonly now?: Date;
   readonly canWrite: boolean;
-  /* The sync mutation, for the failed run's own retry. */
   readonly syncing: boolean;
   readonly onSync: () => void;
   readonly retryingFailed: boolean;

@@ -7,8 +7,9 @@
 
 The release is one local command: `pnpm mobile:release` reads a properties file outside the repository
 (`~/.config/playliberty/android-release.properties` by default), requires an HTTPS `EXPO_PUBLIC_API_BASE_URL`, runs
-`expo prebuild` and `assembleRelease`, and copies the signed APK to `apps/mobile/dist/playliberty-<version>.apk`. The
-properties file and the keystore must live outside the worktree; a path inside fails with a named error.
+`expo prebuild` and `assembleRelease`, and writes the signed APK and its diagnostics artifacts to
+`apps/mobile/dist/playliberty-<version>/`. The properties file and the keystore must live outside the worktree; a path
+inside fails with a named error.
 
 A project-local Expo config plugin regenerates the release signing configuration on a clean prebuild. It adds
 `signingConfigs.release` reading the four `PLAYLIBERTY_RELEASE_*` Gradle properties, switches the release build type

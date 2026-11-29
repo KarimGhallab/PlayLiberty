@@ -52,18 +52,16 @@ const PUBLIC_ORIGIN = {
   name: 'playliberty_public_origin',
   key: 'PUBLIC_ORIGIN'
 };
-const ADMIN = {
-  name: 'pangolin_admin_user',
-  key: 'ADMIN_PANGOLIN_USER_IDS'
-};
 const PANGOLIN = {
   name: 'playliberty_pangolin',
   keys: {
     apiUrl: 'PANGOLIN_API_URL',
+    apiKey: 'PANGOLIN_API_KEY',
+    orgId: 'PANGOLIN_ORG_ID',
     resourceId: 'PANGOLIN_RESOURCE_ID',
-    integrationKey: 'PANGOLIN_INTEGRATION_API_KEY',
     redirectUris: 'MOBILE_REDIRECT_URIS'
-  }
+  },
+  optionalKeys: ['PANGOLIN_RESOURCE_ID', 'MOBILE_REDIRECT_URIS']
 };
 
 const MOBILE_CALLBACK_PATH = '/auth/callback';
@@ -79,28 +77,28 @@ unit.
 
 Options:
   --public-origin <url>       Public browser origin (https://host)
-  --admin-ids <ids>           Comma-separated Pangolin Remote-User values
   --pangolin-api-url <url>    Integration API base, including /v1
-  --pangolin-resource-id <id> Pangolin resource id
+  --pangolin-org-id <id>      Pangolin organization id for role reads
+  --pangolin-resource-id <id> Pangolin resource id (optional, enables mobile)
   --mobile-redirect-uris <uris>
                               Callbacks the app may use, comma-separated
   --replace-public-origin     Replace an existing public-origin secret
-  --replace-admin             Replace an existing admin secret
   --replace-pangolin          Replace an existing Pangolin secret
   --dry-run                   Prompt, validate and print the plan without changes
   -h, --help                  Show this help
 
 Environment:
   PLAYLIBERTY_PUBLIC_ORIGIN   Same as --public-origin
-  PLAYLIBERTY_ADMIN_IDS       Same as --admin-ids
   PLAYLIBERTY_PANGOLIN_API_URL
+  PLAYLIBERTY_PANGOLIN_ORG_ID
+  PLAYLIBERTY_PANGOLIN_API_KEY
   PLAYLIBERTY_PANGOLIN_RESOURCE_ID
-  PLAYLIBERTY_PANGOLIN_INTEGRATION_API_KEY
   PLAYLIBERTY_MOBILE_REDIRECT_URIS
 
 The edge assertion is generated when missing and is never accepted on the
-command line. The Pangolin integration key is read from the environment or
-prompted; it is never accepted on the command line.`;
+command line. The Pangolin API key is read from the environment or prompted; it
+is never accepted on the command line. Pangolin 1.26.0 or later is required,
+with the getOrgUser action on the organization API key.`;
 
 let values;
 
@@ -108,12 +106,11 @@ try {
   ({ values } = parseArgs({
     options: {
       'public-origin': { type: 'string' },
-      'admin-ids': { type: 'string' },
       'pangolin-api-url': { type: 'string' },
+      'pangolin-org-id': { type: 'string' },
       'pangolin-resource-id': { type: 'string' },
       'mobile-redirect-uris': { type: 'string' },
       'replace-public-origin': { type: 'boolean', default: false },
-      'replace-admin': { type: 'boolean', default: false },
       'replace-pangolin': { type: 'boolean', default: false },
       'dry-run': { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false }
@@ -129,18 +126,17 @@ try {
 const dryRun = values['dry-run'];
 const publicOriginInput =
   values['public-origin'] ?? process.env.PLAYLIBERTY_PUBLIC_ORIGIN ?? null;
-const adminInput =
-  values['admin-ids'] ?? process.env.PLAYLIBERTY_ADMIN_IDS ?? null;
 const pangolinApiUrlInput =
   values['pangolin-api-url'] ??
   process.env.PLAYLIBERTY_PANGOLIN_API_URL ??
   null;
+const pangolinOrgIdInput =
+  values['pangolin-org-id'] ?? process.env.PLAYLIBERTY_PANGOLIN_ORG_ID ?? null;
 const pangolinResourceIdInput =
   values['pangolin-resource-id'] ??
   process.env.PLAYLIBERTY_PANGOLIN_RESOURCE_ID ??
   null;
-const pangolinKeyInput =
-  process.env.PLAYLIBERTY_PANGOLIN_INTEGRATION_API_KEY ?? null;
+const pangolinKeyInput = process.env.PLAYLIBERTY_PANGOLIN_API_KEY ?? null;
 const mobileRedirectUrisInput =
   values['mobile-redirect-uris'] ??
   process.env.PLAYLIBERTY_MOBILE_REDIRECT_URIS ??
@@ -311,12 +307,17 @@ function inspectSecret(spec) {
 
     const keys =
       spec.keys === undefined ? [spec.key] : Object.values(spec.keys);
+    const optional = new Set(spec.optionalKeys ?? []);
     const values = {};
 
     for (const key of keys) {
       const encoded = secret?.data?.[key];
 
       if (typeof encoded !== 'string' || encoded.length === 0) {
+        if (optional.has(key)) {
+          continue;
+        }
+
         throw new Error(`missing data.${key}`);
       }
 
@@ -375,14 +376,6 @@ function createSecret(spec, values) {
   }
 }
 
-function removeSecret(spec) {
-  if (!podmanSecretExists(spec.name)) {
-    return;
-  }
-
-  runOrPrint('podman', ['secret', 'rm', spec.name]);
-}
-
 function normalizePublicOrigin(input) {
   let url;
 
@@ -415,20 +408,6 @@ function normalizePublicOrigin(input) {
   }
 
   return url.origin;
-}
-
-function normalizeAdminIds(input) {
-  if (input === null || input.trim() === '') {
-    return null;
-  }
-
-  const entries = input.split(',').map(entry => entry.trim());
-
-  if (entries.some(entry => entry.length === 0)) {
-    throw new Error('Admin IDs must not contain empty entries.');
-  }
-
-  return entries.join(',');
 }
 
 async function promptPublicOrigin() {
@@ -516,81 +495,6 @@ async function ensurePublicOrigin() {
   return normalized;
 }
 
-async function ensureAdmin() {
-  console.log('\nAdmin user');
-
-  const current = inspectSecret(ADMIN);
-  const wasMalformed = current.state === 'malformed';
-  let value = adminInput;
-
-  if (current.state === 'valid') {
-    if (!values['replace-admin']) {
-      console.log('  Existing secret is valid; keeping it.');
-      return;
-    }
-
-    if (value === null) {
-      value = await ask(
-        'Admin Remote-User values, comma-separated (empty removes): '
-      );
-    }
-
-    const normalized = normalizeAdminIds(value);
-
-    if (normalized === null) {
-      removeSecret(ADMIN);
-      console.log(dryRun ? '  Would remove the secret.' : '  Secret removed.');
-      return;
-    }
-
-    createSecret(ADMIN, normalized);
-    console.log(
-      dryRun
-        ? '  Would replace the existing secret.'
-        : '  Existing secret replaced.'
-    );
-    return;
-  }
-
-  if (current.state === 'malformed') {
-    console.log(`  Existing secret is malformed: ${current.reason}`);
-
-    if (!(await confirm('  Recreate it?'))) {
-      if (await confirm('  Remove it instead?')) {
-        removeSecret(ADMIN);
-        console.log(
-          dryRun ? '  Would remove the secret.' : '  Secret removed.'
-        );
-        return;
-      }
-
-      throw new Error(`${ADMIN.name} is malformed and was not changed.`);
-    }
-  }
-
-  if (value === null) {
-    value = isInteractive()
-      ? await ask('Admin Remote-User values, comma-separated (empty skips): ')
-      : '';
-  }
-
-  const normalized = normalizeAdminIds(value);
-
-  if (normalized === null) {
-    if (wasMalformed) {
-      removeSecret(ADMIN);
-      console.log(dryRun ? '  Would remove the secret.' : '  Secret removed.');
-    } else {
-      console.log('  Optional secret absent; no admin is configured.');
-    }
-
-    return;
-  }
-
-  createSecret(ADMIN, normalized);
-  console.log(dryRun ? '  Would prepare the secret.' : '  Secret prepared.');
-}
-
 function normalizePangolinApiUrl(input) {
   let url;
 
@@ -632,11 +536,21 @@ function normalizePangolinResourceId(input) {
   return String(value);
 }
 
+function normalizePangolinOrgId(input) {
+  const value = input.trim();
+
+  if (value.length === 0) {
+    throw new Error('The Pangolin organization id must not be empty.');
+  }
+
+  return value;
+}
+
 function normalizePangolinKey(input) {
   const value = input.trim();
 
   if (value.length === 0) {
-    throw new Error('The Pangolin integration key must not be empty.');
+    throw new Error('The Pangolin API key must not be empty.');
   }
 
   return value;
@@ -691,15 +605,21 @@ function normalizeMobileRedirectUris(input, publicOrigin) {
 }
 
 function validatePangolinInputs() {
-  const supplied = [
+  const core = [
     pangolinApiUrlInput,
-    pangolinResourceIdInput,
+    pangolinOrgIdInput,
     pangolinKeyInput
   ].filter(entry => entry !== null);
 
-  if (supplied.length > 0 && supplied.length < 3) {
+  if (core.length > 0 && core.length < 3) {
     throw new Error(
-      'PANGOLIN_API_URL, PANGOLIN_RESOURCE_ID and PANGOLIN_INTEGRATION_API_KEY must be supplied together.'
+      'PANGOLIN_API_URL, PANGOLIN_ORG_ID and PANGOLIN_API_KEY must be supplied together.'
+    );
+  }
+
+  if (pangolinResourceIdInput !== null && core.length === 0) {
+    throw new Error(
+      'PANGOLIN_RESOURCE_ID needs PANGOLIN_API_URL, PANGOLIN_ORG_ID and PANGOLIN_API_KEY.'
     );
   }
 }
@@ -724,30 +644,44 @@ async function ensurePangolin(publicOrigin) {
     }
   } else if (current.state === 'missing') {
     console.log(
-      '  Missing; the three values and the callback allowlist are required.'
+      '  Missing; the URL, organization id and API key are required. The resource id is optional.'
     );
   }
 
   const apiUrl = normalizePangolinApiUrl(
     pangolinApiUrlInput ?? (await ask('Pangolin API URL (https://host/v1): '))
   );
-  const resourceId = normalizePangolinResourceId(
-    pangolinResourceIdInput ?? (await ask('Pangolin resource id: '))
+  const orgId = normalizePangolinOrgId(
+    pangolinOrgIdInput ?? (await ask('Pangolin organization id: '))
   );
-  const integrationKey = normalizePangolinKey(
-    pangolinKeyInput ?? (await ask('Pangolin integration API key: '))
+  const apiKey = normalizePangolinKey(
+    pangolinKeyInput ?? (await ask('Pangolin API key: '))
   );
-  const redirectUris = normalizeMobileRedirectUris(
-    mobileRedirectUrisInput ?? defaultMobileRedirectUris(publicOrigin),
-    publicOrigin
-  );
+  const resourceInput =
+    pangolinResourceIdInput ??
+    (isInteractive()
+      ? await ask('Pangolin resource id (empty when mobile is off): ')
+      : null);
+  const resourceId =
+    resourceInput === null || resourceInput.trim() === ''
+      ? null
+      : normalizePangolinResourceId(resourceInput);
 
-  createSecret(PANGOLIN, {
+  const secretValues = {
     [PANGOLIN.keys.apiUrl]: apiUrl,
-    [PANGOLIN.keys.resourceId]: resourceId,
-    [PANGOLIN.keys.integrationKey]: integrationKey,
-    [PANGOLIN.keys.redirectUris]: redirectUris
-  });
+    [PANGOLIN.keys.orgId]: orgId,
+    [PANGOLIN.keys.apiKey]: apiKey
+  };
+
+  if (resourceId !== null) {
+    secretValues[PANGOLIN.keys.resourceId] = resourceId;
+    secretValues[PANGOLIN.keys.redirectUris] = normalizeMobileRedirectUris(
+      mobileRedirectUrisInput ?? defaultMobileRedirectUris(publicOrigin),
+      publicOrigin
+    );
+  }
+
+  createSecret(PANGOLIN, secretValues);
 
   console.log(dryRun ? '  Would prepare the secret.' : '  Secret prepared.');
 }
@@ -977,9 +911,8 @@ function ensureEgressFirewall(pool) {
 }
 
 /*
- * The pool is root-owned and never written here. The agent's own parser is the
- * one that reads it, and `wg-quick strip` is the one the switch will run, so a
- * file that passes both is a file the agent can apply.
+ * The pool is root-owned and never written here; a file the agent's parser and
+ * `wg-quick strip` both accept is one the agent can apply.
  */
 function ensureEgressHost() {
   console.log('\nEgress host');
@@ -1160,8 +1093,8 @@ function ensureEgressHost() {
 }
 
 /*
- * The host binary is the image's, verified against the image's committed
- * label. There is no second yt-dlp version to drift from the Containerfile.
+ * The host binary is the image's, verified against the image's committed label,
+ * so no second yt-dlp version can drift from the Containerfile.
  */
 function ensureHostYtdlp() {
   console.log('\nHost yt-dlp');
@@ -1420,7 +1353,6 @@ async function main() {
   ensureHostYtdlp();
   await ensureEdge();
   const publicOrigin = await ensurePublicOrigin();
-  await ensureAdmin();
   await ensurePangolin(publicOrigin);
   printNextSteps();
 

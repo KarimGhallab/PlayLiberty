@@ -4,7 +4,8 @@ export enum Provider {
 
 export enum UserRole {
   Admin = 'admin',
-  User = 'user'
+  Member = 'member',
+  Demo = 'demo'
 }
 
 export enum PlaylistSyncStatus {
@@ -80,6 +81,22 @@ export enum SyncRunStatus {
   Cancelled = 'cancelled'
 }
 
+/* A failure worth keeping. `error` covers an unhandled rejection; `crash`
+ * covers a fatal JavaScript error, a native exit or another process-ending failure. */
+export enum ClientReportKind {
+  Crash = 'crash',
+  Error = 'error'
+}
+
+/* The bounded trail before a failure: a route, a failed request, a playback
+ * event or an app state change. */
+export enum ClientBreadcrumbKind {
+  Route = 'route',
+  ApiFailure = 'api_failure',
+  Playback = 'playback',
+  AppState = 'app_state'
+}
+
 /* An event is an invalidation hint, never data: it names what changed and the
  * client refetches. `ready` follows a connection opening or reopening. */
 export enum LiveEventType {
@@ -116,6 +133,7 @@ export enum ProblemCode {
   InvalidGrant = 'invalid_grant',
   ProvisioningUnavailable = 'provisioning_unavailable',
   ProvisioningFailed = 'provisioning_failed',
+  RoleSourceUnavailable = 'role_source_unavailable',
   RateLimited = 'rate_limited',
   CsrfHeaderMissing = 'csrf_header_missing',
   CsrfCrossSite = 'csrf_cross_site',

@@ -27,10 +27,10 @@ name: A playlist is pinned from its card and unpinned again
       id: playlist-card
     timeout: 30000
 # The actions control is hidden from the accessibility tree, so the name cannot
-# scope it: the group's second card is the seeded unpinned playlist.
+# scope it: CI Rest is the second rest card in the fixture.
 - scrollUntilVisible:
     element:
-      text: .*${PIN_PLAYLIST}.*
+      text: .*CI Rest.*
     direction: DOWN
     timeout: 30000
 - tapOn:
@@ -48,6 +48,11 @@ name: A playlist is pinned from its card and unpinned again
       id: gallery-heading-pinned
     direction: UP
     timeout: 15000
+# The pinned row holds CI Rest itself, so a wrong card fails here.
+- assertVisible:
+    id: pinned-card
+    containsDescendants:
+      - text: .*CI Rest.*
 # The pinned section is one sideways row; one sweep brings its later cards in.
 - swipe:
     start: 85%, 33%
@@ -75,7 +80,7 @@ name: A playlist is pinned from its card and unpinned again
 # The card is back in the rest group, found by its name and its group's id.
 - scrollUntilVisible:
     element:
-      text: .*${PIN_PLAYLIST}.*
+      text: .*CI Rest.*
     direction: DOWN
     timeout: 30000
 - assertVisible:

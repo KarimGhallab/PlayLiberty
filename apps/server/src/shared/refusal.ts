@@ -1,17 +1,17 @@
 import type { FastifyReply } from 'fastify';
 
+import type { UserRole } from '@playliberty/contracts';
 import { PlaylistNotFoundReason, ProblemCode } from '@playliberty/contracts';
 
 import { sendProblem } from './problem.js';
 import type { ProblemInput } from './problem.js';
 
 /*
- * Every refusal the routes answer with a problem document. A feature names the
- * refusal its outcome carries; this table owns the status, the code and the
- * copy, so a route never authors one. A denial and a vanished row name the same
- * refusal on purpose.
+ * Every refusal the routes answer: a feature names one, this table owns the
+ * status, code and copy. A denial and a vanished row share one on purpose.
  */
 export enum Refusal {
+  NotFound = 'not_found',
   PlaylistNotFoundRead = 'playlist_not_found_read',
   PlaylistNotFoundManage = 'playlist_not_found_manage',
   PlaylistNotFoundWrite = 'playlist_not_found_write',
@@ -30,13 +30,11 @@ export enum Refusal {
   SyncRunAbsent = 'sync_run_absent'
 }
 
-/* A refusal is the outcome a feature returns when it will not act. */
 export interface Refused {
   readonly outcome: 'refused';
   readonly refusal: Refusal;
 }
 
-/* The success shape for an outcome with no body of its own. */
 export interface Succeeded {
   readonly outcome: 'ok';
 }
@@ -50,6 +48,11 @@ export type PlaylistRefusal =
   | Refusal.PlaylistNotFoundTrack;
 
 const PROBLEMS: Record<Refusal, ProblemInput> = {
+  [Refusal.NotFound]: {
+    status: 404,
+    code: ProblemCode.NotFound,
+    title: 'Not Found'
+  },
   [Refusal.PlaylistNotFoundRead]: playlistNotFound(PlaylistNotFoundReason.Read),
   [Refusal.PlaylistNotFoundManage]: playlistNotFound(
     PlaylistNotFoundReason.Manage
@@ -143,4 +146,26 @@ export function sendRefusal(
   refusal: Refusal
 ): FastifyReply {
   return sendProblem(reply, PROBLEMS[refusal]);
+}
+
+/* A role denial names the role so the client's problem surface can explain it.
+ * The matrix is the shared role policy; this only writes the document. */
+export function sendForbidden(
+  reply: FastifyReply,
+  role: UserRole
+): FastifyReply {
+  return sendProblem(reply, {
+    status: 403,
+    code: ProblemCode.Forbidden,
+    title: 'Forbidden',
+    detail: `The ${role} role cannot perform this action.`
+  });
+}
+
+export function sendRoleUnavailable(reply: FastifyReply): FastifyReply {
+  return sendProblem(reply, {
+    status: 503,
+    code: ProblemCode.RoleSourceUnavailable,
+    title: 'Service Unavailable'
+  });
 }

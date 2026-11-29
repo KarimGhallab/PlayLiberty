@@ -38,15 +38,11 @@ device instead of a browser.
 - **The app is `apps/mobile`, the Expo SDK 57 app the architecture pins** (React Native 0.86.3, React 19.2, New
   Architecture, TypeScript). This spec adds no runtime dependency beyond the pinned stack and `expo-localization`,
   which is the only capability the shell itself needs. See
-  [the mobile stack](../../ARCHITECTURE.md#the-mobile-stack).
-- **Four routes and one sheet.** The library is the root, the playlist detail is pushed, the bare track and the
-  egress console are routes of their own, and an unknown path lands on a not-found body with one way home.
-  `Decided here:` the track and egress routes are full screens with their own reads and their own back-stack, so
-  the rule that rejects a route existing only to be a state of another route does not reach them. The account is a
-  React Native modal sheet owned by the shell, not a router route, for exactly that reason.
-- **There is no tab bar, no drawer and no sidebar.** The library is the root, the detail is pushed, and the
-  platform's own back gesture and back button are the way back. `Decided here:` a header back control would be a
-  second way to do what the phone already does, and the screen inventory settled that the app has no navigation
+  [the mobile stack](../../adr/0008-the-mobile-stack.md).
+- **The shell's arrangement is [DESIGN.md's](../../DESIGN.md#the-mobile-client).** `Decided here:` the bare track
+  and egress console are full screens with their own reads and back-stack, so the rule that rejects a route existing
+  only to be a state of another does not reach them; the account is a React Native modal sheet owned by the shell,
+  not a router route. A header back control would duplicate the platform's gesture, so the app has no navigation
   chrome.
 - **The signed-out state replaces the library's content area.** It is a state of the root route, never a route of
   its own, and it holds the app's name, one sentence and one Sign in action. While it is drawn, no read is issued
@@ -95,14 +91,11 @@ device instead of a browser.
   light theme. The helper layer is built once, not per screen, and it owns the spacing, type, radius and tone
   lookups the screens call. `Decided here:` the shared values are the design system, and a component library would
   be a second one.
-- **There is one column at every width.** The web's 1056 content column and its breakpoint are the browser's; the
-  app is the phone frame the design already draws at 390, at whatever width the device has. A tablet arrangement is
-  not designed and not claimed.
-- **The accessibility baseline is the app's, not the browser's.** Every touchable has an accessible name and a role,
-  every control meets a 44 by 44 point target, Dynamic Type is respected with a capped multiplier only where a
-  fixed layout would break, and reduced motion is read from `AccessibilityInfo` once and applied. The web's focus
-  ring and its keyboard contract are dropped with the disposition recorded: touch and the platform's screen-reader
-  actions replace them, and every control still carries a name and a role.
+- **The phone frame and the accessibility baseline are [DESIGN.md's](../../DESIGN.md#the-mobile-client).** That
+  section owns the one column, the 48dp target, the accessible name and role, Dynamic Type with a capped multiplier,
+  and reduced motion from the system. `Decided here:` the web's focus ring and keyboard contract are dropped, because
+  touch and the platform's screen-reader actions replace them. Tablet and landscape arrangements are out of scope in
+  the mobile corpus.
 - **Only the token survives a kill.** The queue, its order and the position are memory-only, so a relaunch starts
   with no player. `Decided here:` the web keeps them per tab, and this is a deliberate divergence: a phone that
   resumes audio on launch is hostile, and Android kills backgrounded apps often. The cost is recorded: a listener
@@ -116,11 +109,11 @@ device instead of a browser.
   "Where a change goes" table; the glossary's `Language` row stops saying the control sits on both screens.
 - **Inherited constraints are owned by the architecture and not restated here:** identity from the forwarded edge
   headers and fail-closed
-  ([Identity comes from Pangolin's forwarded headers](../../ARCHITECTURE.md#identity-comes-from-pangolins-forwarded-headers)),
+  ([Identity comes from Pangolin's forwarded headers](../../adr/0005-identity-comes-from-pangolins-forwarded-headers.md)),
   the client header and origin checks on mutations
-  ([Mutating requests carry a client header and pass origin checks](../../ARCHITECTURE.md#mutating-requests-carry-a-client-header-and-pass-origin-checks)),
+  ([Mutating requests carry a client header and pass origin checks](../../adr/0011-mutating-requests-carry-a-client-header-and-pass-origin-checks.md)),
   and the deployment boundary
-  ([Deployment behind the Pangolin edge](../../ARCHITECTURE.md#deployment-behind-the-pangolin-edge)).
+  ([Deployment behind the Pangolin edge](../../adr/0001-deployment-behind-the-pangolin-edge.md)).
 - **A capability's package is installed by the human, not an agent.** `expo-localization` here, `expo-crypto` and `expo-web-browser` in spec `20`, `expo-clipboard` in spec `30` and `expo-image-picker` in spec `29`.
 - **The signed-out screen is written in both catalogues.** It is the first surface a person sees, so its copy is part of the product's first impression.
 - **The account sheet is the one place the mobile client is a superset of the web.** That is recorded here rather than discovered in an audit.

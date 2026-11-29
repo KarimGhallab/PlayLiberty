@@ -1,0 +1,10 @@
+{
+  "name": "application-exit",
+  "version": "1.0.0",
+  "description": "The app-owned Android process exit reader.",
+  "private": true,
+  "main": "src/index.ts",
+  "peerDependencies": {
+    "expo": "*"
+  }
+}

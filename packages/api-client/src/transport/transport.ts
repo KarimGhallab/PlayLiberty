@@ -3,7 +3,11 @@ import type {
   ApiEndpoint,
   EndpointParams
 } from '@playliberty/contracts';
-import { HttpMethod, endpointPath } from '@playliberty/contracts';
+import {
+  HttpMethod,
+  REQUEST_ID_HEADER,
+  endpointPath
+} from '@playliberty/contracts';
 
 import { apiUrl } from '../apiAddress/apiAddress.js';
 import { ApiError } from '../apiError.js';
@@ -102,7 +106,11 @@ export function createTransport(options: TransportOptions): Transport {
     const response = await request(method, path, params, init, query);
 
     if (!response.ok) {
-      throw new ApiError(response.status, await readProblem(response));
+      throw new ApiError(
+        response.status,
+        await readProblem(response),
+        response.headers.get(REQUEST_ID_HEADER)
+      );
     }
 
     return response;

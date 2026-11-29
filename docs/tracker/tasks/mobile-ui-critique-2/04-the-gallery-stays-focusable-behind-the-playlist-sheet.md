@@ -24,5 +24,3 @@ control, the same `importantForAccessibility="no-hide-descendants"` applied to t
 nodes in the dump, unchanged. The earlier `d3.xml` dump that shows both screens was therefore the same artefact. The
 real oracle is TalkBack, which needs a human, as with [ticket 11](11-the-cards-overlaid-controls-are-still-clickable-nodes.md);
 the focus-restoration criterion needs the same session.
-
-The root build, lint and unit run follows in the batch for this session.

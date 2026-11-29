@@ -12,6 +12,7 @@ import type { TrackRow } from '../../../platform/database/schema.js';
 import {
   accessTokens,
   associations,
+  clientReports,
   playlists,
   refreshFamilies,
   refreshTokens,
@@ -41,9 +42,33 @@ export interface CredentialPruneSummary {
   readonly accessTokens: number;
 }
 
+export interface ClientReportPruneOptions {
+  database: DatabaseHandle;
+  logger: FastifyBaseLogger;
+  /* The clock the retention window is read from; a test moves it. */
+  now?: () => number;
+}
+
+/* Ninety days bounds the diagnostics table; the report's capture time does
+ * not matter, only when the server received it. */
+const CLIENT_REPORT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+
+export function pruneClientReports(options: ClientReportPruneOptions): number {
+  const cutoff = new Date(
+    (options.now ?? Date.now)() - CLIENT_REPORT_RETENTION_MS
+  ).toISOString();
+  const removed = options.database.db
+    .delete(clientReports)
+    .where(lte(clientReports.receivedAt, cutoff))
+    .run().changes;
+
+  options.logger.info({ removed }, 'client report prune finished');
+
+  return removed;
+}
+
 /* Expiry, not revocation: a revoked family is already unusable, but its row is
- * removed by the same cap that bounds every family. Tokens go first, so the
- * counts are their own rows rather than the family cascade. */
+ * removed by the same cap. Tokens go first, so the counts are their own rows. */
 export function pruneExpiredCredentials(
   options: CredentialPruneOptions
 ): CredentialPruneSummary {
@@ -76,8 +101,7 @@ export function pruneExpiredCredentials(
 }
 
 /* An orphan is a track with zero associations and nothing else, so a removed
- * held track is never a candidate. The row is deleted first, conditionally, and
- * its media only then. */
+ * held track is never a candidate. The row goes first, conditionally. */
 export async function pruneOrphanTracks(
   options: PruneOptions
 ): Promise<number> {
@@ -129,9 +153,8 @@ export async function pruneOrphanTracks(
 const COVER_GRACE_MS = 60 * 60 * 1000;
 
 /*
- * A cover path is referenced by the one playlist row that names it. The sweep
- * reads the references first, and the grace window covers an upload that wrote
- * its file before the row commits.
+ * A cover path is referenced by the one playlist row that names it; the sweep
+ * reads references first, and the grace window covers an uncommitted upload.
  */
 export async function pruneOrphanCovers(
   options: PruneOptions
@@ -169,7 +192,6 @@ export async function pruneOrphanCovers(
   const now = Date.now();
 
   for (const entry of entries) {
-    // Only files; a directory in the covers root is not a cover.
     if (!entry.isFile()) {
       continue;
     }

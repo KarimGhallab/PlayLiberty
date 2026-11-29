@@ -1,8 +1,7 @@
 import type { TrackFilterState } from '@playliberty/contracts';
 
-/* The one place a query key is written. `['playlist', id]` is a prefix on
- * purpose, so one invalidation reaches every read of that playlist. A key with
- * no parameter is a constant, so it cannot be called by mistake. */
+/* The one place a query key is written. `['playlist', id]` is a prefix on purpose,
+ * so one invalidation reaches every read; a parameterless key is a constant. */
 
 export const accountsKey = ['accounts'] as const;
 

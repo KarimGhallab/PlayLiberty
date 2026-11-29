@@ -71,6 +71,20 @@
       "when": 1794232348300,
       "tag": "0009_cool_tinkerer",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795803472000,
+      "tag": "0010_member_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795872761331,
+      "tag": "0011_bored_mandrill",
+      "breakpoints": true
     }
   ]
 }

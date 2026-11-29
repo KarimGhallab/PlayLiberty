@@ -10,7 +10,7 @@ import * as SecureStore from 'expo-secure-store';
 
 import type { MobileToken } from '@playliberty/contracts';
 
-import { usePlayerStore } from '../../player/playerStore/playerStore';
+import { usePlayerStore } from '../../player/playback/playback';
 import { mobileSession } from '../session/session';
 import { sessionRecordStore } from '../sessionRecord/sessionRecord';
 import { SessionStatus, useSessionStore } from './sessionStore';

@@ -23,6 +23,10 @@ import {
   touchTarget
 } from '../../shared/styles/tokens/tokens';
 
+export type PlaylistActionRow = PlaylistAction & {
+  readonly disabled?: boolean;
+};
+
 const ICONS = {
   pin: IconPin,
   share: IconShare,
@@ -34,9 +38,11 @@ const ICONS = {
 
 export interface PlaylistActionsSheetProps {
   readonly playlistName: string | null;
-  readonly actions: readonly PlaylistAction[];
+  readonly actions: readonly PlaylistActionRow[];
   /* The refusal beside the item that caused it; the sheet stays open. */
   readonly problem?: string | null;
+  /* The reason the locked rows cannot run; drawn under them. */
+  readonly lockedReason?: string | null;
   readonly onSelect: (key: PlaylistActionKey) => void;
   readonly onClose: () => void;
   readonly onExited?: () => void;
@@ -52,6 +58,7 @@ export default function PlaylistActionsSheet({
   playlistName,
   actions,
   problem = null,
+  lockedReason = null,
   onSelect,
   onClose,
   onExited,
@@ -99,28 +106,44 @@ export default function PlaylistActionsSheet({
             ? IconPinnedOff
             : ICONS[action.key];
         const destructive = action.key === 'delete';
-        const color = destructive
-          ? tokenColor('tone-failed')
-          : tokenColor('ink');
+        const disabled = action.disabled === true;
+        const color = disabled
+          ? tokenColor('control-disabled-fg')
+          : destructive
+            ? tokenColor('tone-failed')
+            : tokenColor('ink');
 
         return (
           <Pressable
             key={action.key}
             testID={`playlist-action-${action.key}`}
             accessibilityRole="button"
+            accessibilityState={{ disabled }}
+            disabled={disabled}
             style={({ pressed }) => [
               styles.row,
               index < actions.length - 1 && styles.rule,
+              disabled && styles.disabled,
               pressed && styles.pressed
             ]}
             onPress={() => onSelect(action.key)}>
             <Icon size={tokenLength('icon-md')} color={color} />
-            <Text style={[styles.label, destructive && styles.destructive]}>
+            <Text
+              style={[
+                styles.label,
+                destructive && !disabled && styles.destructive,
+                disabled && styles.disabledLabel
+              ]}>
               {t(action.label)}
             </Text>
           </Pressable>
         );
       })}
+      {lockedReason === null ? null : (
+        <Text testID="playlist-actions-locked" style={styles.lockedReason}>
+          {lockedReason}
+        </Text>
+      )}
       {extra === undefined ? null : (
         <View testID="playlist-actions-extra" style={styles.extra}>
           {extra}
@@ -173,5 +196,17 @@ const styles = StyleSheet.create({
     fontFamily,
     fontSize: tokenLength('text-sm'),
     marginBottom: tokenLength('space-3')
+  },
+  lockedReason: {
+    color: tokenColor('emphasis'),
+    fontFamily,
+    fontSize: tokenLength('text-xs'),
+    paddingVertical: tokenLength('space-2')
+  },
+  disabled: {
+    opacity: 0.8
+  },
+  disabledLabel: {
+    color: tokenColor('control-disabled-fg')
   }
 });

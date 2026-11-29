@@ -54,6 +54,43 @@
       background: var(--accent-hover);
       border-color: var(--accent-hover);
     }
+
+    &:disabled {
+      color: var(--control-disabled-fg);
+      background: var(--control-disabled-bg);
+      border-color: var(--line);
+      cursor: not-allowed;
+    }
+  }
+
+  &__add-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  &__add-tip {
+    display: none;
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    z-index: var(--z-overlay);
+    width: max-content;
+    max-width: min(260px, calc(100dvw - var(--space-4) * 2));
+    overflow-wrap: break-word;
+    padding: var(--space-1) var(--space-2);
+    color: var(--emphasis);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-normal);
+    background-color: var(--surface-raised);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-card);
+  }
+
+  /* The reason is the locked control's tooltip, not a second line under it. */
+  &__add-wrap:hover &__add-tip,
+  &__add-wrap:focus-within &__add-tip {
+    display: block;
   }
 
   &__add-icon {

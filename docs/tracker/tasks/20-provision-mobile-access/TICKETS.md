@@ -17,9 +17,4 @@ that implementation and the spec's guarantees. They do not rebuild the flow.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Ticket `01` settles the identity the provisioning paths use; `03` then narrows the exemption on the same hook.
-- Ticket `02` settles the refusal set; `04` then records it.
-- The critical journey's "streams a track afterwards" clause cannot run until spec `23`; that clause belongs to `23`.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). `01` settles the identity the provisioning paths use, then `03` narrows the exemption on the same hook; `02` settles the refusal set, then `04` records it. The critical journey's "streams a track afterwards" clause cannot run until spec `23`, which owns it.

@@ -7,8 +7,9 @@ import { eq } from 'drizzle-orm';
 import {
   AccessNeed,
   EntryOutcome,
-  playlistEntry
+  playlistGrant
 } from '../../../shared/access/entry/entry.js';
+import type { PlaylistGrant } from '../../../shared/access/entry/entry.js';
 import type { AppContext } from '../../../shared/context.js';
 import { ChangeKind, announce } from '../../../shared/events/liveEvents.js';
 import { Refusal } from '../../../shared/refusal.js';
@@ -39,29 +40,20 @@ function nextCoverVersion(previous: string | null): string {
 
 export async function setPlaylistCoverForAccount(
   context: AppContext,
-  playlistId: string,
-  accountId: string,
+  grant: PlaylistGrant,
   image: Buffer,
   crop: CoverCrop | null = null
 ): Promise<SetPlaylistCoverResult> {
-  const entry = playlistEntry(
-    context.database,
-    playlistId,
-    accountId,
-    AccessNeed.Write,
-    () =>
-      context.database.db
-        .select()
-        .from(playlists)
-        .where(eq(playlists.id, playlistId))
-        .get() ?? null
-  );
+  const playlistId = grant.playlistId;
+  const previous = context.database.db
+    .select()
+    .from(playlists)
+    .where(eq(playlists.id, playlistId))
+    .get();
 
-  if (entry.outcome === EntryOutcome.Denied || entry.value === null) {
-    return { outcome: 'refused', refusal: Refusal.PlaylistNotFoundWrite };
+  if (previous === undefined) {
+    return { outcome: 'refused', refusal: grant.refusal };
   }
-
-  const previous = entry.value;
 
   let normalized: Buffer;
 
@@ -110,7 +102,7 @@ export async function setPlaylistCoverForAccount(
   const playlist = readPlaylistForAccount(
     context.database,
     playlistId,
-    accountId
+    grant.accountId
   );
 
   if (playlist.outcome !== PlaylistOutcome.Ok) {
@@ -124,27 +116,20 @@ export async function setPlaylistCoverForAccount(
 
 export async function removePlaylistCoverForAccount(
   context: AppContext,
-  playlistId: string,
-  accountId: string
+  grant: PlaylistGrant
 ): Promise<RemovePlaylistCoverResult> {
-  const entry = playlistEntry(
-    context.database,
-    playlistId,
-    accountId,
-    AccessNeed.Write,
-    () =>
-      context.database.db
-        .select({ coverPath: playlists.coverPath })
-        .from(playlists)
-        .where(eq(playlists.id, playlistId))
-        .get() ?? null
-  );
+  const playlistId = grant.playlistId;
+  const playlist = context.database.db
+    .select({ coverPath: playlists.coverPath })
+    .from(playlists)
+    .where(eq(playlists.id, playlistId))
+    .get();
 
-  if (entry.outcome === EntryOutcome.Denied || entry.value === null) {
-    return { outcome: 'refused', refusal: Refusal.PlaylistNotFoundWrite };
+  if (playlist === undefined) {
+    return { outcome: 'refused', refusal: grant.refusal };
   }
 
-  const coverPath = entry.value.coverPath;
+  const coverPath = playlist.coverPath;
 
   /* No cover is the state the caller asked for, so the delete is a no-op and
    * publishes nothing. */
@@ -174,29 +159,34 @@ export async function readPlaylistCoverForAccount(
   playlistId: string,
   accountId: string
 ): Promise<ReadPlaylistCoverResult> {
-  const entry = playlistEntry(
+  const entry = playlistGrant(
     context.database,
     playlistId,
     accountId,
-    AccessNeed.Read,
-    () =>
-      context.database.db
-        .select({ coverPath: playlists.coverPath })
-        .from(playlists)
-        .where(eq(playlists.id, playlistId))
-        .get() ?? null
+    AccessNeed.Read
   );
 
-  if (entry.outcome === EntryOutcome.Denied || entry.value === null) {
-    return { outcome: 'refused', refusal: Refusal.PlaylistNotFoundRead };
+  if (entry.outcome === EntryOutcome.Denied) {
+    return { outcome: 'refused', refusal: entry.refusal };
   }
 
-  if (entry.value.coverPath === null) {
+  const grant = entry.grant;
+  const playlist = context.database.db
+    .select({ coverPath: playlists.coverPath })
+    .from(playlists)
+    .where(eq(playlists.id, grant.playlistId))
+    .get();
+
+  if (playlist === undefined) {
+    return { outcome: 'refused', refusal: grant.refusal };
+  }
+
+  if (playlist.coverPath === null) {
     return { outcome: 'refused', refusal: Refusal.CoverNotFound };
   }
 
   const file = await stat(
-    join(context.mediaPaths.root, entry.value.coverPath)
+    join(context.mediaPaths.root, playlist.coverPath)
   ).catch(() => null);
 
   if (file === null || !file.isFile()) {
@@ -205,6 +195,6 @@ export async function readPlaylistCoverForAccount(
 
   return {
     outcome: 'ok',
-    coverPath: entry.value.coverPath
+    coverPath: playlist.coverPath
   };
 }

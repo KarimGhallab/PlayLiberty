@@ -59,3 +59,78 @@ export function nextCoverFailure(
 export function coverChainKey(playlist: CoverFields): string {
   return `${playlist.coverUpdatedAt ?? ''}:${playlist.coverTrackId ?? ''}`;
 }
+
+/* The player chain adds the playing track after the playlist's two images, so
+ * the bar and the notification cannot show different sleeves. */
+export enum PlayerCoverFailure {
+  None = 'none',
+  Custom = 'custom',
+  Track = 'track',
+  Playing = 'playing'
+}
+
+export type PlayerCoverLevel = CoverLevel | 'playing';
+
+export interface PlayerCoverFields {
+  readonly coverUpdatedAt: string | null;
+  readonly coverTrackId: string | null;
+  readonly playingTrackId: string;
+  readonly playingTrackHasThumbnail: boolean;
+}
+
+export interface PlayerCoverSelection {
+  readonly level: PlayerCoverLevel;
+  /** The custom version to append. A track id carries none. */
+  readonly version: string | null;
+}
+
+/* The custom image, then the cover track, then the playing track, then the
+ * sleeve. A failure falls to the next level; the latest failure skips above it. */
+export function selectPlayerCover(
+  fields: PlayerCoverFields,
+  failure: PlayerCoverFailure
+): PlayerCoverSelection {
+  if (fields.coverUpdatedAt !== null && failure === PlayerCoverFailure.None) {
+    return { level: 'custom', version: fields.coverUpdatedAt };
+  }
+
+  if (
+    fields.coverTrackId !== null &&
+    failure !== PlayerCoverFailure.Track &&
+    failure !== PlayerCoverFailure.Playing
+  ) {
+    return { level: 'track', version: null };
+  }
+
+  if (
+    fields.playingTrackHasThumbnail &&
+    failure !== PlayerCoverFailure.Playing
+  ) {
+    return { level: 'playing', version: null };
+  }
+
+  return { level: 'sleeve', version: null };
+}
+
+export function nextPlayerCoverFailure(
+  level: PlayerCoverLevel,
+  previous: PlayerCoverFailure
+): PlayerCoverFailure {
+  switch (level) {
+    case 'custom':
+      return PlayerCoverFailure.Custom;
+    case 'track':
+      return PlayerCoverFailure.Track;
+    case 'playing':
+      return PlayerCoverFailure.Playing;
+    case 'sleeve':
+      return previous;
+  }
+}
+
+/* A new track retries every image, as a new playlist image does. */
+export function playerCoverKey(fields: PlayerCoverFields): string {
+  return `${coverChainKey(fields)}:${fields.playingTrackId}:${
+    fields.playingTrackHasThumbnail ? '1' : '0'
+  }`;
+}

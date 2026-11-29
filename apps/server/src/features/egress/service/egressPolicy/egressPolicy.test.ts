@@ -187,8 +187,8 @@ describe('the egress rotation policy', () => {
   it('exhausts the pool into an open circuit after every config fails', async () => {
     const h = await harness();
 
-    /* Five on the first, five on the second, then the retry on the last one is
-     * already the whole pool failed. */
+    /* Eight failed calls exhaust the pool: the first two configs reach five
+     * consecutive failures each, and the circuit opens. */
     await fail(h.policy, 8);
 
     await expect(

@@ -38,9 +38,8 @@ export interface SwitchToOptions extends SwitchDeps {
 }
 
 /*
- * The one switch: drain what is running, kill what outlived the drain, then
- * apply the config. The interruption window is the registry's, so a route that
- * answers after the kill still reports the switch rather than the source.
+ * The one switch: drain what runs, kill what outlived it, then apply. A route
+ * answering after the kill reports the switch, not its source.
  */
 export async function switchExit(
   deps: SwitchDeps,
@@ -60,8 +59,7 @@ export async function switchExit(
 
 /*
  * A named switch: the config must be usable, the interface must exist, and the
- * loaded name moves only after the apply succeeds. The caller owns the name and
- * the loaded time through `onSwitched`.
+ * loaded name moves only after apply; `onSwitched` passes name and time out.
  */
 export async function switchTo(
   name: string,

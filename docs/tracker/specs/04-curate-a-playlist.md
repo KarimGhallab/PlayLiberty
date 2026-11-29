@@ -107,7 +107,7 @@ suppresses it, so the next sync does not put it back.
 - **The web client renders the result of the rule, not the rule.** The detail screen draws the overflow items
   and the row controls the `access` field permits, and every refusal it never draws is still enforced when it
   is asked for directly.
-- **Inherited constraints are owned by the architecture and not restated here:** identity from the forwarded edge headers and fail-closed ([Identity comes from Pangolin's forwarded headers](../../ARCHITECTURE.md#identity-comes-from-pangolins-forwarded-headers)), the client header with the origin check ([Mutating requests carry a client header and pass origin checks](../../ARCHITECTURE.md#mutating-requests-carry-a-client-header-and-pass-origin-checks)), and no transcoding ([Audio is stored as-is, never transcoded](../../ARCHITECTURE.md#audio-is-stored-as-is-never-transcoded)).
+- **Inherited constraints are owned by the architecture and not restated here:** identity from the forwarded edge headers and fail-closed ([Identity comes from Pangolin's forwarded headers](../../adr/0005-identity-comes-from-pangolins-forwarded-headers.md)), the client header with the origin check ([Mutating requests carry a client header and pass origin checks](../../adr/0011-mutating-requests-carry-a-client-header-and-pass-origin-checks.md)), and no transcoding ([Audio is stored as-is, never transcoded](../../adr/0003-audio-is-stored-as-is-never-transcoded.md)).
 
 ## Out of Scope
 

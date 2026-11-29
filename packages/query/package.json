@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/query",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "The query keys and cache effects both clients share, so a read and an invalidation cannot drift.",
   "private": true,
   "type": "module",

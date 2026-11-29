@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import { I18nProvider, Language } from '@playliberty/i18n';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
-import { usePlayerStore } from '../../playerStore/playerStore';
+import { usePlayerStore } from '../../playback/playback';
 import type { PlayerTrack } from '../../playerTrack';
 import { useBackgroundPlayback } from './useBackgroundPlayback';
 
@@ -16,7 +16,7 @@ jest.mock('expo-audio', () => ({
   )
 }));
 
-jest.mock('../backgroundPlayback', () => {
+jest.mock('../backgroundPlaybackClient', () => {
   const start = jest.fn(() => Promise.resolve(true));
   const update = jest.fn();
   const stop = jest.fn();
@@ -36,7 +36,7 @@ const playback = jest.requireMock<{
   __update: jest.Mock;
   __stop: jest.Mock;
   __addCommandListener: jest.Mock;
-}>('../backgroundPlayback');
+}>('../backgroundPlaybackClient');
 const { requestNotificationPermissionsAsync } = jest.requireMock<{
   requestNotificationPermissionsAsync: jest.Mock;
 }>('expo-audio');

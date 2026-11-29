@@ -36,7 +36,10 @@ function get(playlistId: string, pangolinUserId: string) {
   return context.app.inject({
     method: 'GET',
     url: latestUrl(playlistId),
-    headers: { 'remote-user': pangolinUserId }
+    headers: {
+      'remote-user': pangolinUserId,
+      'remote-user-id': pangolinUserId
+    }
   });
 }
 

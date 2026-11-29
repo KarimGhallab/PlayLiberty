@@ -10,7 +10,7 @@ import { readEndpoint } from '../endpoints/endpoints';
 
 /*
  * The tab's one live connection, reopened on a backoff that re-reads everything
- * the tab holds. A refusal uses the re-auth guard; the context is a test seam.
+ * the tab holds. A refusal uses the re-auth guard; context is a test seam.
  */
 
 export interface EventStreamHandlers {

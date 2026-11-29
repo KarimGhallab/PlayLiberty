@@ -6,11 +6,18 @@ import {
   PinPlaylistInputSchema,
   PlaylistTracksQuerySchema,
   RenamePlaylistInputSchema,
+  RoleAction,
   SkipNonMusicInputSchema,
   SortPlaylistInputSchema,
   endpoints
 } from '@playliberty/contracts';
 
+import { createAccess } from '../../../shared/access/createAccess.js';
+import {
+  AccessNeed,
+  RoleEntryOutcome
+} from '../../../shared/access/entry/entry.js';
+import { sendRoleEntryRefusal } from '../../../shared/access/roleRefusal.js';
 import { audit } from '../../../shared/audit.js';
 import type { AppContext } from '../../../shared/context.js';
 import { exhaust } from '../../../shared/exhaust.js';
@@ -46,6 +53,8 @@ export function registerPlaylistRoutes(
   app: FastifyInstance,
   context: AppContext
 ): void {
+  const entrypoint = createAccess(context);
+
   registerEndpoint(app, endpoints.playlists, async (request, reply) => {
     const parsed = parseBody(PageQuerySchema, request.query);
 
@@ -62,6 +71,16 @@ export function registerPlaylistRoutes(
   });
 
   registerEndpoint(app, endpoints.createPlaylist, async (request, reply) => {
+    const entry = await entrypoint.roleEntry(
+      request,
+      RoleAction.CreatePlaylist,
+      () => null
+    );
+
+    if (entry.outcome !== RoleEntryOutcome.Granted) {
+      return sendRoleEntryRefusal(reply, entry);
+    }
+
     const parsed = parseBody(CreatePlaylistInputSchema, request.body);
 
     if (!parsed.success) {
@@ -171,18 +190,27 @@ export function registerPlaylistRoutes(
     app,
     endpoints.renamePlaylist,
     async (request, reply) => {
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
+        request.params.playlistId,
+        request.account.id,
+        AccessNeed.Owner,
+        RoleAction.ManagePlaylist,
+        grant => grant
+      );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry);
+      }
+
+      const grant = entry.value;
       const parsed = parseBody(RenamePlaylistInputSchema, request.body);
 
       if (!parsed.success) {
         return sendValidationFailed(reply, parsed.issues);
       }
 
-      const result = renamePlaylistForAccount(
-        context,
-        request.params.playlistId,
-        request.account.id,
-        parsed.data.name
-      );
+      const result = renamePlaylistForAccount(context, grant, parsed.data.name);
 
       if (result.outcome === PlaylistOutcome.NotFound) {
         return sendRefusal(reply, result.refusal);
@@ -202,6 +230,20 @@ export function registerPlaylistRoutes(
     app,
     endpoints.skipNonMusic,
     async (request, reply) => {
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
+        request.params.playlistId,
+        request.account.id,
+        AccessNeed.Write,
+        RoleAction.ManagePlaylist,
+        grant => grant
+      );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry);
+      }
+
+      const grant = entry.value;
       const parsed = parseBody(SkipNonMusicInputSchema, request.body);
 
       if (!parsed.success) {
@@ -210,8 +252,7 @@ export function registerPlaylistRoutes(
 
       const result = updateSkipNonMusicForAccount(
         context,
-        request.params.playlistId,
-        request.account.id,
+        grant,
         parsed.data.skipNonMusic
       );
 
@@ -233,18 +274,27 @@ export function registerPlaylistRoutes(
     app,
     endpoints.sortPlaylist,
     async (request, reply) => {
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
+        request.params.playlistId,
+        request.account.id,
+        AccessNeed.Write,
+        RoleAction.ManagePlaylist,
+        grant => grant
+      );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry);
+      }
+
+      const grant = entry.value;
       const parsed = parseBody(SortPlaylistInputSchema, request.body);
 
       if (!parsed.success) {
         return sendValidationFailed(reply, parsed.issues);
       }
 
-      const result = updateSortForAccount(
-        context,
-        request.params.playlistId,
-        request.account.id,
-        parsed.data.sort
-      );
+      const result = updateSortForAccount(context, grant, parsed.data.sort);
 
       if (result.outcome === PlaylistOutcome.NotFound) {
         return sendRefusal(reply, result.refusal);
@@ -293,11 +343,20 @@ export function registerPlaylistRoutes(
     app,
     endpoints.deletePlaylist,
     async (request, reply) => {
-      const result = deletePlaylistForAccount(
-        context,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
-        request.account.id
+        request.account.id,
+        AccessNeed.Owner,
+        RoleAction.ManagePlaylist,
+        grant => grant
       );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry);
+      }
+
+      const result = deletePlaylistForAccount(context, entry.value);
 
       if (result.outcome === PlaylistOutcome.NotFound) {
         return sendRefusal(reply, result.refusal);
@@ -321,11 +380,20 @@ export function registerPlaylistRoutes(
     app,
     endpoints.syncPlaylist,
     async (request, reply) => {
-      const result = startSyncForPlaylist(
-        context,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
-        request.account.id
+        request.account.id,
+        AccessNeed.Write,
+        RoleAction.SyncPlaylist,
+        grant => grant
       );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry);
+      }
+
+      const result = startSyncForPlaylist(context, entry.value);
 
       if (result.outcome === 'refused') {
         return sendRefusal(reply, result.refusal);
@@ -339,11 +407,20 @@ export function registerPlaylistRoutes(
     app,
     endpoints.cancelSyncPlaylist,
     async (request, reply) => {
-      const result = cancelSyncForPlaylist(
-        context,
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
         request.params.playlistId,
-        request.account.id
+        request.account.id,
+        AccessNeed.Write,
+        RoleAction.SyncPlaylist,
+        grant => grant
       );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry);
+      }
+
+      const result = cancelSyncForPlaylist(context, entry.value);
 
       if (result.outcome === 'refused') {
         return sendRefusal(reply, result.refusal);
@@ -357,11 +434,23 @@ export function registerPlaylistRoutes(
     app,
     endpoints.removeTrack,
     async (request, reply) => {
+      const entry = await entrypoint.playlistRoleEntry(
+        request,
+        request.params.playlistId,
+        request.account.id,
+        AccessNeed.Write,
+        RoleAction.CurateTrack,
+        grant => grant
+      );
+
+      if (entry.outcome !== RoleEntryOutcome.Granted) {
+        return sendRoleEntryRefusal(reply, entry);
+      }
+
       const result = removeTrackForAccount(
         context,
-        request.params.playlistId,
-        request.params.trackId,
-        request.account.id
+        entry.value,
+        request.params.trackId
       );
 
       if (result.outcome === PlaylistOutcome.NotFound) {

@@ -2,7 +2,7 @@
 
 This runbook installs, verifies and repairs the YouTube egress on the host. The
 arrangement and its invariants are owned by
-[`docs/ARCHITECTURE.md`](../ARCHITECTURE.md#the-youtube-egress-runs-in-a-host-network-namespace).
+[the YouTube egress ADR](../adr/0002-the-youtube-egress-runs-in-a-host-network-namespace.md).
 
 Two units matter here: the system-scoped `playliberty-egress.service` owns the
 namespace, the interface, the agent and the socket; the user-scoped

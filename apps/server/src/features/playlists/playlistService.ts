@@ -6,7 +6,6 @@ import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import type {
   Page,
   Playlist,
-  PlaylistAccess,
   PlaylistTrack,
   PlaylistTracksPage,
   PlaylistWithCounts,
@@ -21,11 +20,11 @@ import {
   TrackSourceStatus
 } from '@playliberty/contracts';
 
-import type { Entry } from '../../shared/access/entry/entry.js';
+import type { PlaylistGrant } from '../../shared/access/entry/entry.js';
 import {
   AccessNeed,
   EntryOutcome,
-  playlistEntry
+  playlistGrant
 } from '../../shared/access/entry/entry.js';
 import {
   playlistAudience,
@@ -102,10 +101,9 @@ function isPinned(
  * disagree. */
 function readPlaylist(
   database: DatabaseHandle,
-  playlistId: string,
-  accountId: string,
-  access: PlaylistAccess
+  grant: PlaylistGrant
 ): Playlist | null {
+  const { playlistId, accountId, access } = grant;
   const row = database.db
     .select()
     .from(playlists)
@@ -123,18 +121,6 @@ function readPlaylist(
     isPinned(database, playlistId, accountId),
     coverTrackId(database, playlistId)
   );
-}
-
-/* A denial and a vanished row are the same not-found, never distinguished. */
-function toReadPlaylistResult(
-  entry: Entry<Playlist | null>,
-  refusal: PlaylistRefusal
-): ReadPlaylistResult {
-  if (entry.outcome === EntryOutcome.Denied || entry.value === null) {
-    return { outcome: PlaylistOutcome.NotFound, refusal };
-  }
-
-  return { outcome: PlaylistOutcome.Ok, playlist: entry.value };
 }
 
 /* Fixed locale: the order must not follow how the process started. 'base'
@@ -250,12 +236,17 @@ export function readPlaylistForAccount(
 ): ReadPlaylistResult {
   /* Access first, so an unreachable playlist never becomes a row, and the 404
    * comes from the same decision the list query makes. */
-  return toReadPlaylistResult(
-    playlistEntry(database, playlistId, accountId, AccessNeed.Read, access =>
-      readPlaylist(database, playlistId, accountId, access)
-    ),
-    Refusal.PlaylistNotFoundRead
-  );
+  const entry = playlistGrant(database, playlistId, accountId, AccessNeed.Read);
+
+  if (entry.outcome === EntryOutcome.Denied) {
+    return { outcome: PlaylistOutcome.NotFound, refusal: entry.refusal };
+  }
+
+  const playlist = readPlaylist(database, entry.grant);
+
+  return playlist === null
+    ? { outcome: PlaylistOutcome.NotFound, refusal: entry.grant.refusal }
+    : { outcome: PlaylistOutcome.Ok, playlist };
 }
 
 /* A write and its announcement share one interior: a refused write announces
@@ -276,92 +267,77 @@ function announcePlaylistChanged(
  * does. Only name and timestamp change; the rest are the source's facts. */
 export function renamePlaylistForAccount(
   context: LiveEventContext,
-  playlistId: string,
-  accountId: string,
+  grant: PlaylistGrant,
   name: string
 ): ReadPlaylistResult {
-  const result = toReadPlaylistResult(
-    playlistEntry(
-      context.database,
-      playlistId,
-      accountId,
-      AccessNeed.Owner,
-      access => {
-        context.database.db
-          .update(playlists)
-          .set({ name, updatedAt: new Date().toISOString() })
-          .where(eq(playlists.id, playlistId))
-          .run();
+  context.database.db
+    .update(playlists)
+    .set({ name, updatedAt: new Date().toISOString() })
+    .where(eq(playlists.id, grant.playlistId))
+    .run();
 
-        return readPlaylist(context.database, playlistId, accountId, access);
-      }
-    ),
-    Refusal.PlaylistNotFoundManage
-  );
+  const playlist = readPlaylist(context.database, grant);
+  const result: ReadPlaylistResult =
+    playlist === null
+      ? {
+          outcome: PlaylistOutcome.NotFound,
+          refusal: grant.refusal
+        }
+      : { outcome: PlaylistOutcome.Ok, playlist };
 
-  return announcePlaylistChanged(context, result, playlistId);
+  return announcePlaylistChanged(context, result, grant.playlistId);
 }
 
 /* Not retroactive: a track snapshots the setting at creation, so this only sets
  * the default from now on. */
 export function updateSkipNonMusicForAccount(
   context: LiveEventContext,
-  playlistId: string,
-  accountId: string,
+  grant: PlaylistGrant,
   skipNonMusic: boolean
 ): ReadPlaylistResult {
-  const result = toReadPlaylistResult(
-    playlistEntry(
-      context.database,
-      playlistId,
-      accountId,
-      AccessNeed.Write,
-      access => {
-        context.database.db
-          .update(playlists)
-          .set({ skipNonMusic, updatedAt: new Date().toISOString() })
-          .where(eq(playlists.id, playlistId))
-          .run();
+  context.database.db
+    .update(playlists)
+    .set({ skipNonMusic, updatedAt: new Date().toISOString() })
+    .where(eq(playlists.id, grant.playlistId))
+    .run();
 
-        return readPlaylist(context.database, playlistId, accountId, access);
-      }
-    ),
-    Refusal.PlaylistNotFoundWrite
-  );
+  const playlist = readPlaylist(context.database, grant);
+  const result: ReadPlaylistResult =
+    playlist === null
+      ? {
+          outcome: PlaylistOutcome.NotFound,
+          refusal: grant.refusal
+        }
+      : { outcome: PlaylistOutcome.Ok, playlist };
 
-  return announcePlaylistChanged(context, result, playlistId);
+  return announcePlaylistChanged(context, result, grant.playlistId);
 }
 
 /* Own order is stored as the absence of a value. */
 export function updateSortForAccount(
   context: LiveEventContext,
-  playlistId: string,
-  accountId: string,
+  grant: PlaylistGrant,
   sort: PlaylistSort
 ): ReadPlaylistResult {
-  const result = toReadPlaylistResult(
-    playlistEntry(
-      context.database,
-      playlistId,
-      accountId,
-      AccessNeed.Write,
-      access => {
-        context.database.db
-          .update(playlists)
-          .set({
-            sort: sort === PlaylistSort.Playlist ? null : sort,
-            updatedAt: new Date().toISOString()
-          })
-          .where(eq(playlists.id, playlistId))
-          .run();
+  context.database.db
+    .update(playlists)
+    .set({
+      sort: sort === PlaylistSort.Playlist ? null : sort,
+      updatedAt: new Date().toISOString()
+    })
+    .where(eq(playlists.id, grant.playlistId))
+    .run();
 
-        return readPlaylist(context.database, playlistId, accountId, access);
-      }
-    ),
-    Refusal.PlaylistNotFoundWrite
-  );
+  const playlist = readPlaylist(context.database, grant);
+  const result: ReadPlaylistResult =
+    playlist === null
+      ? {
+          outcome: PlaylistOutcome.NotFound,
+          refusal: grant.refusal
+        }
+      : { outcome: PlaylistOutcome.Ok, playlist };
 
-  return announcePlaylistChanged(context, result, playlistId);
+  return announcePlaylistChanged(context, result, grant.playlistId);
 }
 
 /* Existence is the pin, so pinning upserts. Access is the read need: the
@@ -372,33 +348,40 @@ export function updatePinForAccount(
   accountId: string,
   pinned: boolean
 ): ReadPlaylistResult {
-  return toReadPlaylistResult(
-    playlistEntry(database, playlistId, accountId, AccessNeed.Read, access => {
-      if (pinned) {
-        database.db
-          .insert(playlistPins)
-          .values({ accountId, playlistId })
-          .onConflictDoUpdate({
-            target: [playlistPins.accountId, playlistPins.playlistId],
-            set: { pinnedAt: new Date().toISOString() }
-          })
-          .run();
-      } else {
-        database.db
-          .delete(playlistPins)
-          .where(
-            and(
-              eq(playlistPins.accountId, accountId),
-              eq(playlistPins.playlistId, playlistId)
-            )
-          )
-          .run();
-      }
+  const entry = playlistGrant(database, playlistId, accountId, AccessNeed.Read);
 
-      return readPlaylist(database, playlistId, accountId, access);
-    }),
-    Refusal.PlaylistNotFoundRead
-  );
+  if (entry.outcome === EntryOutcome.Denied) {
+    return { outcome: PlaylistOutcome.NotFound, refusal: entry.refusal };
+  }
+
+  const grant = entry.grant;
+
+  if (pinned) {
+    database.db
+      .insert(playlistPins)
+      .values({ accountId: grant.accountId, playlistId: grant.playlistId })
+      .onConflictDoUpdate({
+        target: [playlistPins.accountId, playlistPins.playlistId],
+        set: { pinnedAt: new Date().toISOString() }
+      })
+      .run();
+  } else {
+    database.db
+      .delete(playlistPins)
+      .where(
+        and(
+          eq(playlistPins.accountId, grant.accountId),
+          eq(playlistPins.playlistId, grant.playlistId)
+        )
+      )
+      .run();
+  }
+
+  const playlist = readPlaylist(database, grant);
+
+  return playlist === null
+    ? { outcome: PlaylistOutcome.NotFound, refusal: grant.refusal }
+    : { outcome: PlaylistOutcome.Ok, playlist };
 }
 
 /* The row is already gone, so a file that survives is unreferenced; a failed
@@ -415,87 +398,55 @@ function removeCoverFile(root: string, coverPath: string): void {
  * goes with it, track media to the weekly prune, audience read before delete. */
 export function deletePlaylistForAccount(
   context: Pick<AppContext, 'database' | 'events' | 'mediaPaths'>,
-  playlistId: string,
-  accountId: string
+  grant: PlaylistGrant
 ): PlaylistMutationResult {
-  const entry = playlistEntry<PlaylistMutationResult>(
-    context.database,
-    playlistId,
-    accountId,
-    AccessNeed.Owner,
-    () => {
-      const accountIds = playlistAudience(context.database, playlistId);
+  const accountIds = playlistAudience(context.database, grant.playlistId);
 
-      const deleted = context.database.db
-        .delete(playlists)
-        .where(eq(playlists.id, playlistId))
-        .returning({ coverPath: playlists.coverPath })
-        .get();
+  const deleted = context.database.db
+    .delete(playlists)
+    .where(eq(playlists.id, grant.playlistId))
+    .returning({ coverPath: playlists.coverPath })
+    .get();
 
-      if (deleted !== undefined && deleted.coverPath !== null) {
-        removeCoverFile(context.mediaPaths.root, deleted.coverPath);
-      }
+  if (deleted !== undefined && deleted.coverPath !== null) {
+    removeCoverFile(context.mediaPaths.root, deleted.coverPath);
+  }
 
-      announce(context, {
-        kind: ChangeKind.PlaylistRemoved,
-        playlistId,
-        accountIds
-      });
+  announce(context, {
+    kind: ChangeKind.PlaylistRemoved,
+    playlistId: grant.playlistId,
+    accountIds
+  });
 
-      return { outcome: PlaylistOutcome.Ok };
-    }
-  );
-
-  return entry.outcome === EntryOutcome.Denied
-    ? {
-        outcome: PlaylistOutcome.NotFound,
-        refusal: Refusal.PlaylistNotFoundManage
-      }
-    : entry.value;
+  return { outcome: PlaylistOutcome.Ok };
 }
 
 /* The same not-found answers every denial and every absence, revealing neither
  * the playlist nor its membership. Suppression joins the delete transaction. */
 export function removeTrackForAccount(
   context: LiveEventContext,
-  playlistId: string,
-  trackId: string,
-  accountId: string
+  grant: PlaylistGrant,
+  trackId: string
 ): PlaylistMutationResult {
-  const entry = playlistEntry<PlaylistMutationResult>(
-    context.database,
-    playlistId,
-    accountId,
-    AccessNeed.Write,
-    () => {
-      const outcome = removeAssociation(context.database, {
-        playlistId,
-        trackId
-      });
+  const outcome = removeAssociation(context.database, {
+    playlistId: grant.playlistId,
+    trackId
+  });
 
-      // Only Absent is not a successful removal.
-      if (outcome === AssociationOutcome.Absent) {
-        return {
-          outcome: PlaylistOutcome.NotFound,
-          refusal: Refusal.PlaylistNotFoundTrack
-        };
-      }
+  // Only Absent is not a successful removal.
+  if (outcome === AssociationOutcome.Absent) {
+    return {
+      outcome: PlaylistOutcome.NotFound,
+      refusal: Refusal.PlaylistNotFoundTrack
+    };
+  }
 
-      announce(context, {
-        kind: ChangeKind.TracksChangedForPlaylists,
-        playlistIds: [playlistId]
-      });
+  announce(context, {
+    kind: ChangeKind.TracksChangedForPlaylists,
+    playlistIds: [grant.playlistId]
+  });
 
-      return { outcome: PlaylistOutcome.Ok };
-    }
-  );
-
-  return entry.outcome === EntryOutcome.Denied
-    ? {
-        outcome: PlaylistOutcome.NotFound,
-        refusal: Refusal.PlaylistNotFoundTrack
-      }
-    : entry.value;
+  return { outcome: PlaylistOutcome.Ok };
 }
 
 export interface ListPlaylistTracksQuery {
@@ -651,82 +602,68 @@ export function listPlaylistTracksForAccount(
   accountId: string,
   query: ListPlaylistTracksQuery
 ): ReadPlaylistTracksResult {
-  const entry = playlistEntry(
-    database,
-    playlistId,
-    accountId,
-    AccessNeed.Read,
-    () => {
-      const playlist = database.db
-        .select({ trackCount: playlists.trackCount, sort: playlists.sort })
-        .from(playlists)
-        .where(eq(playlists.id, playlistId))
-        .get();
-
-      if (playlist === undefined) {
-        return null;
-      }
-
-      const counts = fileStatusCounts(database, playlistId);
-      const retained = remoteRemovedCount(database, playlistId);
-
-      // The state narrows the page and never the counts beside it.
-      const rows = database.db
-        .select({ association: associations, track: tracks })
-        .from(associations)
-        .innerJoin(tracks, eq(associations.trackId, tracks.id))
-        .where(
-          query.state === undefined
-            ? eq(associations.playlistId, playlistId)
-            : query.state === REMOTE_REMOVED
-              ? and(
-                  eq(associations.playlistId, playlistId),
-                  eq(tracks.fileStatus, TrackFileStatus.Stored),
-                  eq(tracks.sourceStatus, TrackSourceStatus.Removed)
-                )
-              : and(
-                  eq(associations.playlistId, playlistId),
-                  eq(tracks.fileStatus, query.state)
-                )
-        )
-        .orderBy(...playlistTrackOrder(playlist.sort))
-        .limit(query.limit)
-        .offset(query.offset)
-        .all();
-
-      return {
-        items: rows.map(toPlaylistTrackView),
-        /* Unfiltered: the maintained count. Filtered: the state's bucket or the
-         * retained figure, never the whole playlist. */
-        total:
-          query.state === undefined
-            ? playlist.trackCount
-            : query.state === REMOTE_REMOVED
-              ? retained
-              : counts[query.state],
-        limit: query.limit,
-        offset: query.offset,
-        counts,
-        remoteRemoved: retained
-      };
-    }
-  );
+  const entry = playlistGrant(database, playlistId, accountId, AccessNeed.Read);
 
   if (entry.outcome === EntryOutcome.Denied) {
-    return {
-      outcome: PlaylistOutcome.NotFound,
-      refusal: Refusal.PlaylistNotFoundRead
-    };
+    return { outcome: PlaylistOutcome.NotFound, refusal: entry.refusal };
   }
 
-  if (entry.value === null) {
-    return {
-      outcome: PlaylistOutcome.NotFound,
-      refusal: Refusal.PlaylistNotFoundRead
-    };
+  const grant = entry.grant;
+  const playlist = database.db
+    .select({ trackCount: playlists.trackCount, sort: playlists.sort })
+    .from(playlists)
+    .where(eq(playlists.id, grant.playlistId))
+    .get();
+
+  if (playlist === undefined) {
+    return { outcome: PlaylistOutcome.NotFound, refusal: grant.refusal };
   }
 
-  return { outcome: PlaylistOutcome.Ok, page: entry.value };
+  const counts = fileStatusCounts(database, grant.playlistId);
+  const retained = remoteRemovedCount(database, grant.playlistId);
+
+  // The state narrows the page and never the counts beside it.
+  const rows = database.db
+    .select({ association: associations, track: tracks })
+    .from(associations)
+    .innerJoin(tracks, eq(associations.trackId, tracks.id))
+    .where(
+      query.state === undefined
+        ? eq(associations.playlistId, grant.playlistId)
+        : query.state === REMOTE_REMOVED
+          ? and(
+              eq(associations.playlistId, grant.playlistId),
+              eq(tracks.fileStatus, TrackFileStatus.Stored),
+              eq(tracks.sourceStatus, TrackSourceStatus.Removed)
+            )
+          : and(
+              eq(associations.playlistId, grant.playlistId),
+              eq(tracks.fileStatus, query.state)
+            )
+    )
+    .orderBy(...playlistTrackOrder(playlist.sort))
+    .limit(query.limit)
+    .offset(query.offset)
+    .all();
+
+  return {
+    outcome: PlaylistOutcome.Ok,
+    page: {
+      items: rows.map(toPlaylistTrackView),
+      /* Unfiltered: the maintained count. Filtered: the state's bucket or the
+       * retained figure, never the whole playlist. */
+      total:
+        query.state === undefined
+          ? playlist.trackCount
+          : query.state === REMOTE_REMOVED
+            ? retained
+            : counts[query.state],
+      limit: query.limit,
+      offset: query.offset,
+      counts,
+      remoteRemoved: retained
+    }
+  };
 }
 
 export type ReadPlaylistQueueResult =
@@ -738,36 +675,29 @@ export function listPlaylistQueueForAccount(
   playlistId: string,
   accountId: string
 ): ReadPlaylistQueueResult {
-  const entry = playlistEntry(
-    database,
-    playlistId,
-    accountId,
-    AccessNeed.Read,
-    () => {
-      const playlist = database.db
-        .select({ sort: playlists.sort })
-        .from(playlists)
-        .where(eq(playlists.id, playlistId))
-        .get();
-
-      const rows = database.db
-        .select({ association: associations, track: tracks })
-        .from(associations)
-        .innerJoin(tracks, eq(associations.trackId, tracks.id))
-        .where(eq(associations.playlistId, playlistId))
-        .orderBy(...playlistTrackOrder(playlist?.sort ?? null))
-        .all();
-
-      return rows.map(toPlaylistTrackView);
-    }
-  );
+  const entry = playlistGrant(database, playlistId, accountId, AccessNeed.Read);
 
   if (entry.outcome === EntryOutcome.Denied) {
-    return {
-      outcome: PlaylistOutcome.NotFound,
-      refusal: Refusal.PlaylistNotFoundRead
-    };
+    return { outcome: PlaylistOutcome.NotFound, refusal: entry.refusal };
   }
 
-  return { outcome: PlaylistOutcome.Ok, items: entry.value };
+  const grant = entry.grant;
+  const playlist = database.db
+    .select({ sort: playlists.sort })
+    .from(playlists)
+    .where(eq(playlists.id, grant.playlistId))
+    .get();
+
+  const rows = database.db
+    .select({ association: associations, track: tracks })
+    .from(associations)
+    .innerJoin(tracks, eq(associations.trackId, tracks.id))
+    .where(eq(associations.playlistId, grant.playlistId))
+    .orderBy(...playlistTrackOrder(playlist?.sort ?? null))
+    .all();
+
+  return {
+    outcome: PlaylistOutcome.Ok,
+    items: rows.map(toPlaylistTrackView)
+  };
 }

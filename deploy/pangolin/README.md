@@ -39,8 +39,8 @@ no auth method, Pangolin does not evaluate path rules at all (Pangolin issue 255
 
 ## The Integration API
 
-The server mints access tokens through Pangolin's Integration API, and deletes them at sign-out and on reuse. On the
-Pangolin host:
+The server reads every account's role through Pangolin's Integration API, and mints the mobile access tokens there.
+On the Pangolin host:
 
 ```yaml
 # config.yml
@@ -50,28 +50,34 @@ server:
   integration_port: 3003
 ```
 
-Create a root API key under **Server Admin → API Keys**, with permission to create **and delete** resource access
-tokens. Both actions are required: sign-out and reuse must end the token at the edge, not only on the phone. Then
-give the server:
+Pangolin 1.26.0 or later is required. Before 1.26.0 the org-user route refuses every API key, because its handler
+expects a browser session. Upgrade Pangolin before deploying this version.
 
-| Variable                       | Value                                                |
-| ------------------------------ | ---------------------------------------------------- |
-| `PANGOLIN_API_URL`             | The Integration API base, including `/v1`            |
-| `PANGOLIN_RESOURCE_ID`         | The numeric id of the PlayLiberty resource           |
-| `PANGOLIN_INTEGRATION_API_KEY` | The API key, supplied as a secret and never baked in |
-| `MOBILE_REDIRECT_URIS`         | The callbacks the app may use, comma-separated       |
+Create a root API key under **Server Admin → API Keys**, with the `getOrgUser` action for the role read and the
+resource token actions to create **and delete** the mobile tokens. Both token actions are required: sign-out and
+reuse must end the token at the edge, not only on the phone. Then give the server:
 
-In production the four values live in one Podman secret, `playliberty_pangolin`, with the keys
-`PANGOLIN_API_URL`, `PANGOLIN_RESOURCE_ID`, `PANGOLIN_INTEGRATION_API_KEY` and `MOBILE_REDIRECT_URIS`.
-`pnpm deploy:build-for-production` creates and validates the secret; `--replace-pangolin` replaces an existing one.
-The integration key is read from `PLAYLIBERTY_PANGOLIN_INTEGRATION_API_KEY` or prompted, never accepted on the
-command line.
+| Variable               | Value                                                |
+| ---------------------- | ---------------------------------------------------- |
+| `PANGOLIN_API_URL`     | The Integration API base, including `/v1`            |
+| `PANGOLIN_API_KEY`     | The API key, supplied as a secret and never baked in |
+| `PANGOLIN_ORG_ID`      | The organization whose user roles are read           |
+| `PANGOLIN_RESOURCE_ID` | Optional: the numeric id of the PlayLiberty resource |
+| `MOBILE_REDIRECT_URIS` | Optional: the callbacks the app may use              |
+
+In production the values live in one Podman secret, `playliberty_pangolin`, with the keys `PANGOLIN_API_URL`,
+`PANGOLIN_API_KEY`, `PANGOLIN_ORG_ID`, and, when mobile is served, `PANGOLIN_RESOURCE_ID` and
+`MOBILE_REDIRECT_URIS`. `pnpm deploy:build-for-production` creates and validates the secret;
+`--replace-pangolin` replaces an existing one. The API key is read from `PLAYLIBERTY_PANGOLIN_API_KEY` or prompted,
+never accepted on the command line.
 
 `MOBILE_REDIRECT_URIS` must include `https://<origin>/auth/callback` and `dev.playliberty.app://provision`. The
 build script derives the HTTPS callback from the public origin and adds the scheme.
 
-All three `PANGOLIN_*` values are set together or not at all; a partial set fails the boot. With none of them, the
-exchange and the refresh answer `503 provisioning_unavailable` and the rest of the instance is unaffected.
+`PANGOLIN_API_URL`, `PANGOLIN_API_KEY` and `PANGOLIN_ORG_ID` are set together or not at all; a partial set fails the
+boot, and production requires the group. `PANGOLIN_RESOURCE_ID` is optional: without it the mobile exchange and
+refresh are absent, while role reads still work. With none of the role source in development, the local reader
+answers `DEV_USER_ROLE`.
 
 The credential lifetimes are server configuration, not secret: `MOBILE_ACCESS_TOKEN_LIFETIME_SECONDS`,
 `MOBILE_REFRESH_TOKEN_LIFETIME_SECONDS` and `MOBILE_FAMILY_LIFETIME_SECONDS`. The defaults and the validation live in

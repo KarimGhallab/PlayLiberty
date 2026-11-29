@@ -103,8 +103,8 @@ export function createPendingTrack(
 }
 
 /*
- * Moves the oldest `pending` rows to the cap to `downloading`, returning what
- * it moved, so no download starts twice. The two statements are the guard.
+ * Moves the oldest `pending` rows to the cap to `downloading`, returning what it
+ * moved, so no download starts twice. The two statements are the guard.
  */
 export function claimPendingTracks(
   database: DatabaseHandle,

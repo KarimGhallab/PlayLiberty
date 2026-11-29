@@ -2,8 +2,8 @@ const COUNTRY_CODE = /^[^-]+-([A-Za-z]{2})(?:-|$)/;
 const TWO_LETTERS = /^[A-Za-z]{2}$/;
 
 /*
- * The pool name is `NN-CC-<slug>.conf`, so the country is the second segment.
- * The name is the operator's label; the endpoint IP is not a country signal.
+ * The pool name is `NN-CC-<slug>.conf`, so the country is the second segment;
+ * the name is the operator's label, and the endpoint IP is not a country signal.
  */
 export function countryOf(name: string): string | null {
   const code = COUNTRY_CODE.exec(name)?.[1];

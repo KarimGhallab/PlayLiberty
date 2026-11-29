@@ -222,8 +222,6 @@ function recordFailure(
   return row?.consecutiveFailures ?? null;
 }
 
-/* Round robin in file order, skipping the failed and the unusable. The active
- * row itself is never chosen. */
 function nextConfig(
   database: DatabaseHandle,
   activeName: string

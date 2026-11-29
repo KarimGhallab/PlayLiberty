@@ -1,9 +1,8 @@
 import { SourceFailureKind } from '../types.js';
 
 /*
- * What a failed read means to its caller. The two decisions travel together:
- * what the Track row stores, and whether the failure is the source's, the
- * exit's, or nobody's fault.
+ * What a failed read means to its caller: what the Track row stores, and whose
+ * fault the failure is (the source's, the exit's, or nobody's).
  */
 export enum FailureDisposition {
   /* Gone for good: the source is marked removed, never retried. */
@@ -24,8 +23,7 @@ export interface FailureMeaning {
 
 /*
  * A gone video is terminal and a SponsorBlock outage is transient: one is
- * pointless to retry, the other is the point of retrying. The phrases are
- * yt-dlp's own.
+ * pointless to retry, the other is the point of retrying. Phrases are yt-dlp's.
  */
 const UNAVAILABLE_PATTERNS: RegExp[] = [
   /video unavailable/i,
@@ -150,8 +148,7 @@ export abstract class SourceFailureError extends Error {
 
 /*
  * The one reading of an error no type claims: its message still names the kind,
- * but without a typed meaning the caller cannot count it against an exit, so it
- * stays retryable.
+ * but without a typed meaning it cannot count against an exit and stays retryable.
  */
 export function failureOf(error: unknown): FailureMeaning {
   if (error instanceof SourceFailureError) {

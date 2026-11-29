@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/library",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "The playlist and library policy both clients share: access, the action lists and the bulk-sync set.",
   "private": true,
   "type": "module",

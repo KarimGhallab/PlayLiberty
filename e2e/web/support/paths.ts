@@ -66,7 +66,6 @@ export function instancePaths(index: number): E2eInstance {
   };
 }
 
-/* One process runs all workers, or a CI shard runs one explicit instance. */
 export function e2eInstanceIndices(): number[] {
   const explicit = process.env.E2E_INSTANCE;
 

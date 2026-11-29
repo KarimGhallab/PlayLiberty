@@ -4,8 +4,8 @@ import type { ChildProcess } from 'node:child_process';
 const INTERRUPTED_WINDOW_MS = 2000;
 
 /*
- * The children a switch must drain: every yt-dlp run registers here, the
- * switch waits for them, then kills the ones that outlived the drain.
+ * The children a switch must drain: every yt-dlp run registers, the switch
+ * waits, then kills the ones that outlived the drain.
  */
 export class ChildRegistry {
   private readonly _children = new Set<ChildProcess>();

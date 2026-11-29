@@ -1,7 +1,7 @@
 /*
  * The sleeve a playlist with no artwork draws, derived from the playlist id
- * rather than stored: the same playlist keeps it across reloads and clients,
- * and nothing has to persist, migrate or backfill a colour.
+ * rather than stored: the same playlist keeps it across reloads and clients, and
+ * nothing has to persist, migrate or backfill a colour.
  */
 
 const SLEEVE_COUNT = 6;

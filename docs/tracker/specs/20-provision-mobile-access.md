@@ -73,11 +73,11 @@ spec `33`'s.
   the code.
 - **Inherited constraints are owned by the architecture and not restated here:** identity from the forwarded edge
   headers and fail-closed
-  ([Identity comes from Pangolin's forwarded headers](../../ARCHITECTURE.md#identity-comes-from-pangolins-forwarded-headers)),
+  ([Identity comes from Pangolin's forwarded headers](../../adr/0005-identity-comes-from-pangolins-forwarded-headers.md)),
   the private deployment
-  ([Deployment behind the Pangolin edge](../../ARCHITECTURE.md#deployment-behind-the-pangolin-edge)),
+  ([Deployment behind the Pangolin edge](../../adr/0001-deployment-behind-the-pangolin-edge.md)),
   and the token model
-  ([Mobile provisioning](../../ARCHITECTURE.md#mobile-provisioning)).
+  ([Mobile provisioning](../../adr/0010-mobile-provisioning.md)).
 
 ## Out of Scope
 

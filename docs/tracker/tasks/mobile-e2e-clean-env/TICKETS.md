@@ -1,0 +1,16 @@
+# The committed mobile e2e environment
+
+**Source:** the clean-env design conversation, 16 November 2026.
+**State:** `resolved`.
+
+The mobile suite runs only against a committed fixture. The seed, the live runner and the values file are removed. The fixture is a hand-maintained data file; the loader builds the database, the media tree and the derived scenario; the checker gates the whole set before an emulator boots.
+
+| Ticket                                                                                                    | State    | Blocked by     | Blocks     |
+| --------------------------------------------------------------------------------------------------------- | -------- | -------------- | ---------- |
+| [`01`](01-a-fake-egress-agent-behind-the-harness.md) A fake egress agent behind the harness               | resolved | none           | 05         |
+| [`02`](02-the-clean-instance-fixture-and-its-loader.md) The clean instance fixture and its loader         | resolved | none           | 03, 04, 06 |
+| [`03`](03-the-fixture-derives-its-source-scenario.md) The fixture derives its source scenario             | resolved | 02             | 04, 06     |
+| [`04`](04-the-journeys-carry-the-fixture-values.md) The journeys carry the fixture values                 | resolved | 02, 03         | 05, 06, 07 |
+| [`05`](05-the-egress-journeys-run-on-the-fake.md) The egress journeys run on the fake                     | resolved | 01, 04         | 06, 07     |
+| [`06`](06-a-gate-proves-the-fixture-before-the-emulator.md) A gate proves the fixture before the emulator | resolved | 02, 03, 04, 05 | 07         |
+| [`07`](07-the-harness-runs-only-the-committed-fixture.md) The harness runs only the committed fixture     | resolved | 04, 05, 06     | none       |

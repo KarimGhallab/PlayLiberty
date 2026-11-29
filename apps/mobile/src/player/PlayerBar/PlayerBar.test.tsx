@@ -26,7 +26,7 @@ import { I18nProvider, Language } from '@playliberty/i18n';
 import { touchTarget } from '../../shared/styles/tokens/tokens';
 
 import type { ApiConfig } from '../../auth/useApiConfig/useApiConfig';
-import { usePlayerStore } from '../playerStore/playerStore';
+import { usePlayerStore } from '../playback/playback';
 import type { PlayerTrack } from '../playerTrack';
 import PlayerBar from './PlayerBar';
 
@@ -112,6 +112,23 @@ describe('the player bar', () => {
       'P-Access-Token': 'token-secret',
       'User-Agent': 'PlayLiberty/1.0 (Android)'
     });
+  });
+
+  it('draws the playlist custom cover on the veil before the track artwork', async () => {
+    usePlayerStore.getState().start(
+      [track],
+      {
+        id: 'playlist-1',
+        name: 'Rain On The Window',
+        coverUpdatedAt: 'v1'
+      },
+      track.id
+    );
+    await renderBar();
+
+    expect(screen.getByTestId('player-cover-veil').props.source.uri).toBe(
+      'https://instance.test/api/v1/playlists/playlist-1/cover?v=v1'
+    );
   });
 
   it('gives the bar identity a full target', async () => {

@@ -33,9 +33,8 @@ import {
 import type { TestContext } from './createTestContext.js';
 
 /*
- * The test data builders, one owner for the schema defaults suites restated. A
- * builder inserts with raw Drizzle, never a service, so a bug cannot hide
- * behind a green fixture; membership is a separate call under test.
+ * The test data builders, one owner for the schema defaults suites restated; a
+ * builder inserts with raw Drizzle, never a service, so a bug cannot hide.
  */
 
 export interface SeededAccount {
@@ -144,7 +143,7 @@ export function seedAccount(
       displayName,
       email: options.email ?? null,
       avatarUrl: null,
-      role: options.role ?? UserRole.User
+      role: options.role ?? UserRole.Member
     })
     .run();
 

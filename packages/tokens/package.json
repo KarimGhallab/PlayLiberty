@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/tokens",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "The single source of the PlayLiberty design values, with the emitter that writes the web stylesheet.",
   "private": true,
   "type": "module",

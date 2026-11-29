@@ -54,9 +54,10 @@ function client(
   readToken: () => Promise<AccessToken | null> = async () => TOKEN,
   renewToken: (
     refused: AccessToken
-  ) => Promise<AccessToken | null> = async () => RENEWED
+  ) => Promise<AccessToken | null> = async () => RENEWED,
+  onFailure?: TokenAdapterOptions['onFailure']
 ) {
-  const options: TokenAdapterOptions = { readToken, renewToken };
+  const options: TokenAdapterOptions = { readToken, renewToken, onFailure };
 
   return createTransport({
     baseUrl: BASE,
@@ -116,8 +117,9 @@ describe('the token adapter', () => {
     const renew = jest.fn<
       (refused: AccessToken) => Promise<AccessToken | null>
     >(async () => RENEWED);
+    const onFailure = jest.fn();
 
-    const body = await client(async () => TOKEN, renew).send(health);
+    const body = await client(async () => TOKEN, renew, onFailure).send(health);
 
     const [, retryInit] = fetchMock.mock.calls[1] ?? [];
     const headers = new Headers(retryInit?.headers);
@@ -127,6 +129,35 @@ describe('the token adapter', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(headers.get(ACCESS_TOKEN_ID_HEADER)).toBe(RENEWED.id);
     expect(headers.get(ACCESS_TOKEN_HEADER)).toBe(RENEWED.secret);
+    expect(onFailure).not.toHaveBeenCalled();
+  });
+
+  it('reports the status and request id of a failed request', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ title: 'Down', status: 503 }), {
+        status: 503,
+        headers: {
+          'content-type': 'application/json',
+          'x-request-id': 'request-9'
+        }
+      })
+    );
+    const onFailure = jest.fn();
+
+    await client(
+      async () => TOKEN,
+      async () => RENEWED,
+      onFailure
+    )
+      .send(health)
+      .catch(() => undefined);
+
+    expect(onFailure).toHaveBeenCalledWith({
+      method: 'GET',
+      path: '/api/v1/healthz',
+      status: 503,
+      requestId: 'request-9'
+    });
   });
 
   it('does not sign out when a fresh pair is refused too', async () => {

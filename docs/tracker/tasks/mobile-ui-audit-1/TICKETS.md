@@ -1,8 +1,6 @@
 # mobile-ui-audit-1
 
-Tickets for [issue 105](../../issues/105-the-mobile-apps-ui-misses-its-contract.md), the mobile UI audit. One file per
-ticket, numbered in dependency order, each declaring its blocking edges. Every ticket is an issue ticket: it repairs
-what already ships.
+Tickets for [issue 105](../../issues/105-the-mobile-apps-ui-misses-its-contract.md), the mobile UI audit. Every ticket is an issue ticket: it repairs what already ships.
 
 | Ticket                                                                                                  | Status   | Blocked by    | Blocks |
 | ------------------------------------------------------------------------------------------------------- | -------- | ------------- | ------ |
@@ -28,7 +26,4 @@ what already ships.
 
 ## Conventions
 
-- One file per ticket, numbered in dependency order, blockers first.
-- A ticket with no blockers can start immediately.
-- `17` sweeps the literals the fix tickets introduce, so it runs last.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). `17` sweeps the literals the fix tickets introduce, so it runs last.

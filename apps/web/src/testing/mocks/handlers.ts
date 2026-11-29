@@ -40,7 +40,7 @@ import {
 
 /*
  * The harness: two valid playlists, one owned and one shared, in route order, so
- * a component test also exercises schema parsing, ordering and both access levels.
+ * a component test also exercises parsing, ordering and both access levels.
  */
 
 /* Every state is a key including a zero, so the chips have one to draw. */
@@ -222,7 +222,7 @@ const ACCOUNT_ONE: AccountSummary = {
 const CURRENT_ACCOUNT: Account = {
   ...ACCOUNT_ONE,
   email: 'you@example.com',
-  role: UserRole.User
+  role: UserRole.Member
 };
 
 const ACCOUNT_TWO: AccountSummary = {
@@ -324,8 +324,8 @@ const NO_CONTENT = (): HttpResponse<null> =>
 const PLAYLIST_ONE_PARAMS: EndpointParams = { playlistId: 'playlist-1' };
 
 /*
- * `state` narrows the page and its total while the counts stay whole; the
- * queue route answers every status, because the client builds and filters it.
+ * `state` narrows the page and its total while the counts stay whole; the queue
+ * route answers every status, because the client builds and filters it.
  */
 function tracksPageOf(url: string): PlaylistTracksPage {
   const state = new URL(url).searchParams.get('state');

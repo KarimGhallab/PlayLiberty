@@ -163,9 +163,13 @@ export default function AccountSheet({
           <AccountAvatar account={account} />
           <View style={styles.who}>
             <Text style={styles.name}>{account.displayName}</Text>
-            {account.role === UserRole.Admin ? (
-              <Text style={styles.mark}>{t('account.admin')}</Text>
-            ) : null}
+            <Text style={styles.mark}>
+              {account.role === UserRole.Admin
+                ? t('account.admin')
+                : account.role === UserRole.Demo
+                  ? t('account.demo')
+                  : t('account.member')}
+            </Text>
           </View>
         </View>
       )}

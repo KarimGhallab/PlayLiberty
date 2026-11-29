@@ -5,8 +5,7 @@ import styles from './VolumeToast.module.scss';
 
 /*
  * The volume notice: a short readout of the level the keyboard just set, shown
- * because the rail is visible only under the pointer. A HUD, not a dialog: no
- * scrim, no focus, no pointer events, and no entrance to replay on a press.
+ * because the rail is visible only under the pointer. A HUD, not a dialog.
  */
 
 interface VolumeToastProps {

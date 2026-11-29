@@ -9,10 +9,10 @@ import type { ReactNode } from 'react';
 import { memo, useRef, useState } from 'react';
 
 import type { PlaylistTrack } from '@playliberty/contracts';
-import { TrackFileStatus, endpoints } from '@playliberty/contracts';
+import { TrackFileStatus, UserRole, endpoints } from '@playliberty/contracts';
 import { formatDuration, trackStateFacts, useI18n } from '@playliberty/i18n';
 import { failureSentence } from '@playliberty/i18n';
-import { trackActionsFor } from '@playliberty/library';
+import { lockedTrackActionsFor, trackActionsFor } from '@playliberty/library';
 import { isPlayable } from '@playliberty/player';
 import { fileTone, trackTone } from '@playliberty/ui-foundation';
 
@@ -36,8 +36,7 @@ interface TrackRowProps {
   readonly onPlay: (trackId: string) => void;
   /** Retry a failed download. Absent when the caller cannot act on the track. */
   readonly onRetry?: (trackId: string) => void;
-  /**
-   * Re-fetch a failed fileless track whole, without trimming. Absent when the
+  /** Re-fetch a failed fileless track whole, without trimming; absent when the
    * caller cannot act on the track.
    */
   readonly onFetchWhole?: (trackId: string) => void;
@@ -52,12 +51,15 @@ interface TrackRowProps {
   /** Whether this row's press is waiting on its queue read. */
   readonly starting?: boolean;
   readonly pending?: boolean;
+  /* The reader's role; a demo keeps the member lane with writes locked. */
+  readonly role?: UserRole;
 }
 
 interface LaneItem {
   readonly label: string;
   readonly icon: ReactNode;
   readonly destructive?: boolean;
+  readonly disabled?: boolean;
   readonly run: () => void;
 }
 
@@ -73,7 +75,8 @@ function TrackRow({
   busy = false,
   skipNonMusic = false,
   starting = false,
-  pending = false
+  pending = false,
+  role = UserRole.Member
 }: TrackRowProps) {
   const { t } = useI18n();
   const { track } = association;
@@ -116,20 +119,29 @@ function TrackRow({
   /* A locked row drops the mutating items, never the menu: the shared list owns
    * the set, this lane owns the glyphs and handlers. */
   const locked = downloading || busy || pending || starting;
-  const laneItems: LaneItem[] = trackActionsFor(
+  const memberCanWrite = onRemove !== undefined;
+  const roleLocked = lockedTrackActionsFor(
     track,
-    onRemove !== undefined,
+    memberCanWrite,
     skipNonMusic,
-    locked
-  )
+    false,
+    role
+  );
+  const laneActions = [
+    ...trackActionsFor(track, memberCanWrite, skipNonMusic, locked, role).map(
+      action => ({ action, disabled: false })
+    ),
+    ...roleLocked.map(action => ({ action, disabled: true }))
+  ];
+  const laneItems: LaneItem[] = laneActions
     .filter(
-      action =>
-        action.key === 'copy' ||
-        (action.key === 'retry' && onRetry !== undefined) ||
-        (action.key === 'fetchWhole' && onFetchWhole !== undefined) ||
-        (action.key === 'remove' && onRemove !== undefined)
+      entry =>
+        entry.action.key === 'copy' ||
+        (entry.action.key === 'retry' && onRetry !== undefined) ||
+        (entry.action.key === 'fetchWhole' && onFetchWhole !== undefined) ||
+        (entry.action.key === 'remove' && onRemove !== undefined)
     )
-    .map(action => {
+    .map(({ action, disabled }) => {
       const className = styles.trackRow__menuIcon;
       const icon =
         action.key === 'copy' ? (
@@ -157,8 +169,9 @@ function TrackRow({
             focusable="false"
           />
         );
-      const run =
-        action.key === 'copy'
+      const run = disabled
+        ? () => undefined
+        : action.key === 'copy'
           ? () => onCopyLink(track.id)
           : action.key === 'retry'
             ? () => onRetry?.(track.id)
@@ -170,6 +183,7 @@ function TrackRow({
         label: t(action.label),
         icon,
         destructive: action.key === 'remove',
+        disabled,
         run
       };
     });
@@ -197,12 +211,14 @@ function TrackRow({
           label: item.label,
           icon: item.icon,
           destructive: item.destructive === true,
+          disabled: item.disabled === true,
           onSelect: item.run
         }))}
         triggerRef={menuButtonRef}
         onClose={() => setMenuOpen(false)}
         className={styles.trackRow__menu}
         itemClassName={styles.trackRow__menuItem}
+        note={roleLocked.length === 0 ? undefined : t('demo.trackReason')}
       />
     </span>
   );

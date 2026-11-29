@@ -11,7 +11,6 @@
   /* The docked player bar is an overlay, so its height is paid for here. */
   padding: 0 var(--space-4) calc(var(--player-bar-height) + var(--space-5));
 
-  /* The back link and, for a writer, the sync and add controls, one row. */
   &__wayhome {
     display: flex;
     flex-wrap: wrap;
@@ -91,6 +90,46 @@
       outline: var(--focus-width) solid var(--accent);
       outline-offset: var(--focus-offset);
     }
+
+    &:disabled {
+      color: var(--control-disabled-fg);
+      border-color: var(--line);
+      cursor: not-allowed;
+
+      &:hover {
+        background: transparent;
+      }
+    }
+  }
+
+  &__add-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  &__add-reason {
+    display: none;
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    z-index: var(--z-overlay);
+    width: max-content;
+    max-width: min(260px, calc(100dvw - var(--space-4) * 2));
+    overflow-wrap: break-word;
+    padding: var(--space-1) var(--space-2);
+    color: var(--emphasis);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-normal);
+    background-color: var(--surface-raised);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-card);
+  }
+
+  /* The reason is the locked control's tooltip, not a second line under it. */
+  &__add-wrap:hover &__add-reason,
+  &__add-wrap:focus-within &__add-reason {
+    display: block;
   }
 
   &__add-icon {
@@ -210,13 +249,11 @@
     padding-bottom: var(--space-3);
   }
 
-  /* The failed set's action, between the chips and the rows it retries. */
   &__bulk-retry {
     display: flex;
     padding-bottom: var(--space-3);
   }
 
-  /* A filter that matched nothing, under the chip row with one way back. */
   &__filter-empty {
     display: flex;
     flex-direction: column;
@@ -300,7 +337,6 @@
       );
     }
 
-    /* Full width under the header, with the side's own 20px above it. */
     &__tracks {
       margin-top: var(--space-5);
     }

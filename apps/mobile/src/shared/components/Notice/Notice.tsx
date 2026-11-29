@@ -58,8 +58,6 @@ export function dismissesOnSwipe(
   );
 }
 
-/* A transient notice that withdraws itself, and leaves at once when swiped out
- * left or right. */
 export default function Notice({
   message,
   detail = null,

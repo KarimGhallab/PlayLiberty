@@ -53,8 +53,8 @@ export function dismissesOnDrag(dy: number, vy: number): boolean {
 }
 
 /*
- * The app's one modal frame: the scrim fades while the sheet rises, so the
- * darkening is air, not a panel. The frame owns the exit and unmounts when done.
+ * The app's one modal frame: the scrim fades while the sheet rises. The frame
+ * owns the exit and unmounts itself when done.
  */
 export default function Sheet({
   visible,

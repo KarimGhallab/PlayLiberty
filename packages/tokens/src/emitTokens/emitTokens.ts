@@ -1,7 +1,7 @@
 /*
- * A build step, not a module: the package build runs the compiled file with
- * Node and nothing imports it. It is the one place CSS syntax is added (`px`,
- * `ms`, quotes, `cubic-bezier()`), so a unit lives in exactly one place.
+ * A build step, not a module: the package build runs the compiled file with Node
+ * and nothing imports it. It is the one place CSS units are added (`px`, `ms`),
+ * so a unit lives in exactly one place.
  */
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';

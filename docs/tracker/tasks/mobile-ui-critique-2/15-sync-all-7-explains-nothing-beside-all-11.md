@@ -17,5 +17,3 @@ extra line. Both catalogs carry the message: `{count} read-only playlists are no
 Verified on the emulator at 1.0 and 1.3: the dial reads `Sync all 7 playlists` with `4 read-only playlists are not
 included` on one line (`/tmp/opencode/t15/dial-after.png`, `dial-1.3.png`). `PlaylistGallery.test.tsx` covers one
 read-only playlist and the fully writable case where the line is absent.
-
-The root build, lint and unit run follows in the batch for this session.

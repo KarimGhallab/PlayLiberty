@@ -29,6 +29,7 @@ import {
   useAccountDirectory,
   useAddTrack,
   useCancelSyncPlaylist,
+  useCurrentAccount,
   useDeletePlaylist,
   useFetchTrackWhole,
   useLatestSyncRun,
@@ -45,12 +46,7 @@ import {
   useUpdateSort
 } from '@playliberty/api-client';
 import type { PlaylistTrack, TrackFilterState } from '@playliberty/contracts';
-import {
-  AddTrackOutcome,
-  PlaylistSort,
-  PlaylistSyncStatus,
-  SyncRunStatus
-} from '@playliberty/contracts';
+import { AddTrackOutcome, PlaylistSort } from '@playliberty/contracts';
 import {
   cannotPlayNotice,
   problemDetail,
@@ -62,11 +58,8 @@ import {
   type PlaylistActionKey,
   type TrackActionKey,
   UNDO_WINDOW_MS,
-  canWritePlaylist,
-  playlistActionsFor,
-  trackActionsFor
+  canWritePlaylist
 } from '@playliberty/library';
-import { orderTracksByQueue } from '@playliberty/player';
 import { STATUS_CHIPS, standardEasingBezier } from '@playliberty/ui-foundation';
 
 import { useReduceMotion } from '../../../shared/a11y/useReduceMotion/useReduceMotion';
@@ -93,8 +86,8 @@ import {
 import { useDeferredAction } from '../../../shared/useDeferredAction';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
+import { usePlayerStore } from '../../../player/playback/playback';
 import { usePlayerBarHeight } from '../../../player/playerBarSize/PlayerBarSizeContext';
-import { usePlayerStore } from '../../../player/playerStore/playerStore';
 import {
   type StartIntent,
   applyPlaylistRefetch,
@@ -103,7 +96,9 @@ import {
   startAtTrack
 } from '../../../player/startPlayback/startPlayback';
 import CoverSheet from '../../library/CoverSheet/CoverSheet';
-import PlaylistActionsSheet from '../../library/PlaylistActionsSheet';
+import PlaylistActionsSheet, {
+  type PlaylistActionRow
+} from '../../library/PlaylistActionsSheet';
 import RenameSheet from '../../library/RenameSheet/RenameSheet';
 import ShareSheet from '../../library/ShareSheet/ShareSheet';
 import { holdLeftPlaylistNotice } from '../../track/leftPlaylistNotice';
@@ -120,9 +115,16 @@ import PlaylistIdentity, {
 } from '../PlaylistIdentity/PlaylistIdentity';
 import PlaylistNotFound from '../PlaylistNotFound';
 import SyncBand from '../SyncBand/SyncBand';
-import TrackActionsSheet from '../TrackActionsSheet/TrackActionsSheet';
+import TrackActionsSheet, {
+  type TrackActionRow
+} from '../TrackActionsSheet/TrackActionsSheet';
 import TrackListSkeleton from '../TrackListSkeleton';
 import TrackRow from '../TrackRow/TrackRow';
+import {
+  playlistQueueFor,
+  playlistRowsFor,
+  playlistViewFor
+} from '../playlistView/playlistView';
 import { claimsPull, commitsPull } from './pullDismiss/pullDismiss';
 
 const LOAD_MORE_DISTANCE = tokenLength('space-9') * 8;
@@ -173,15 +175,20 @@ export default function PlaylistDetail({
   const headerEdge = useRef(0);
   const playlist = usePlaylist(playlistId);
   const playlists = usePlaylists();
+  const me = useCurrentAccount();
   const [filter, setFilter] = useState<TrackFilterState | null>(null);
   const currentId = usePlayerStore(state => state.currentId);
   const isPlaying = usePlayerStore(state => state.isPlaying);
   const shuffled = usePlayerStore(state => state.shuffle);
-  const playerPlaylistId = usePlayerStore(state => state.playlistId);
+  const playerPlaylistId = usePlayerStore(state => state.queueKey);
   const playlistData = playlist.data;
-  const isQueue =
-    playlistData !== undefined && playerPlaylistId === playlistData.id;
-  const listShuffled = isQueue && shuffled;
+  const queueView = playlistQueueFor({
+    playlistId: playlistData?.id,
+    queueKey: playerPlaylistId,
+    shuffled
+  });
+  const isQueue = queueView.isQueue;
+  const listShuffled = queueView.shuffled;
   /* The filter is the visit's, and it steps aside while the queue's own order
    * is on screen; the chips are disabled there. */
   const activeFilter = listShuffled ? null : filter;
@@ -284,12 +291,14 @@ export default function PlaylistDetail({
   const redirectingLink = useRef(false);
   const [linkSettled, setLinkSettled] = useState(linkTarget === null);
   const mirroredAddress = useRef<string | null | undefined>(undefined);
-  const drawnRows = tracks.isSuccess
-    ? tracks.items.filter(entry => !hiddenTrackIds.has(entry.track.id))
-    : [];
-  const rows = listShuffled
-    ? orderTracksByQueue(drawnRows, playerQueue)
-    : drawnRows;
+  const rows = playlistRowsFor({
+    playlistId: playlistData?.id,
+    items: tracks.isSuccess ? tracks.items : [],
+    hiddenIds: hiddenTrackIds,
+    queueKey: playerPlaylistId,
+    queueIds: playerQueue.map(track => track.id),
+    shuffled
+  });
   /* Until the current row is loaded, the pages are a walk with no list to
    * read; drawing each page on the way would freeze the screen. */
   const landing =
@@ -753,34 +762,39 @@ export default function PlaylistDetail({
 
   const data = playlist.data;
   const ownerName = ownerNameFrom(directory.data ?? [], data.ownerAccountId);
-  const syncing =
-    latestRun.data?.status === SyncRunStatus.Running &&
-    (data.syncStatus === PlaylistSyncStatus.Idle ||
-      data.syncStatus === PlaylistSyncStatus.Syncing);
-  const syncInFlight =
-    sync.isPending || syncing || data.syncStatus === PlaylistSyncStatus.Syncing;
   const actionTarget =
     actionTargetId === null
       ? null
       : (tracks.items.find(entry => entry.track.id === actionTargetId) ?? null);
-  const actions =
-    actionTarget === null
-      ? []
-      : trackActionsFor(
-          actionTarget.track,
-          canWritePlaylist(data),
-          data.skipNonMusic,
-          busyTrackId === actionTarget.track.id
-        );
+  const view = playlistViewFor({
+    playlist: data,
+    role: me.data?.role,
+    header: { includePin: false, omitSync: true },
+    latestRun: latestRun.data ?? null,
+    syncPending: sync.isPending,
+    trackTarget: actionTarget,
+    trackBusy: actionTarget !== null && busyTrackId === actionTarget.track.id,
+    items: tracks.isSuccess ? tracks.items : [],
+    hiddenIds: hiddenTrackIds,
+    queueKey: playerPlaylistId,
+    queueIds: playerQueue.map(track => track.id),
+    shuffled
+  });
+  const role = view.role;
+  const canWrite = view.canWrite;
+  const canSync = view.canSync;
+  const syncInFlight = view.sync.inFlight;
+  const actions: readonly TrackActionRow[] = view.track.actions;
+  const trackLockedReason =
+    view.track.lockedReason === null ? null : t(view.track.lockedReason);
 
   const problemMessage = (error: Error, fallback: string): string =>
     problemDetail(t, error instanceof ApiError ? error.problem : null) ??
     fallback;
 
-  /* The state line's cell is the detail's sync; the menu does not repeat it. */
-  const headerActions = playlistActionsFor(data, { includePin: false }).filter(
-    action => action.key !== 'sync'
-  );
+  const headerActions: readonly PlaylistActionRow[] = view.header.actions;
+  const headerLockedReason =
+    view.header.lockedReason === null ? null : t(view.header.lockedReason);
 
   const chooseSort = (value: PlaylistSort): void => {
     sort.mutate(value, {
@@ -807,7 +821,7 @@ export default function PlaylistDetail({
       ? []
       : playlists.data.items
           .slice(0, playlists.data.limit)
-          .filter(canWritePlaylist);
+          .filter(item => canWritePlaylist(item, role));
   const addTruncated =
     playlists.data !== undefined && playlists.data.total > playlists.data.limit;
   const addProblem = addTrack.isError
@@ -820,8 +834,9 @@ export default function PlaylistDetail({
   const pageInset = tokenLength('space-4');
   const dialOffset = playerOffset + pageInset;
   const floatingOffset =
-    (canWritePlaylist(data) ? actionDialSize + tokenLength('space-3') : 0) +
-    dialOffset;
+    (view.canWriteAsMember || canSync
+      ? actionDialSize + tokenLength('space-3')
+      : 0) + dialOffset;
 
   const openAdd = (): void => {
     addTrack.reset();
@@ -902,7 +917,7 @@ export default function PlaylistDetail({
         counts={bandCounts}
         remoteRemoved={tracks.remoteRemoved ?? 0}
         now={now}
-        canWrite={canWritePlaylist(data)}
+        canWrite={canWrite}
         syncing={syncInFlight}
         onSync={() => {
           sync.mutate(data.id);
@@ -911,12 +926,7 @@ export default function PlaylistDetail({
         onRetryFailed={() => {
           retryFailed.mutate();
         }}
-        onCancel={
-          canWritePlaylist(data) &&
-          latestRun.data?.status === SyncRunStatus.Running
-            ? cancelRunningSync
-            : undefined
-        }
+        onCancel={view.sync.canCancel ? cancelRunningSync : undefined}
         cancelling={cancelSync.isPending && cancelSync.variables === data.id}
       />
     ) : null;
@@ -1120,7 +1130,7 @@ export default function PlaylistDetail({
       testID="detail-skip"
       label={t('skipSetting.label')}
       checked={data.skipNonMusic}
-      disabled={!canWritePlaylist(data) || skipSetting.isPending}
+      disabled={!canWrite || skipSetting.isPending}
       onChange={chooseSkip}
     />
   );
@@ -1134,7 +1144,7 @@ export default function PlaylistDetail({
     starting,
     shuffled: listShuffled,
     playing: isQueue && currentId !== null && isPlaying,
-    onSync: canWritePlaylist(data) ? syncFromDial : undefined,
+    onSync: canSync ? syncFromDial : undefined,
     onPlay: queueEmpty
       ? undefined
       : () => {
@@ -1174,7 +1184,7 @@ export default function PlaylistDetail({
         testID="playlist-scroll"
         data={
           tracks.isSuccess && !landing && !filterEmpty && data.trackCount > 0
-            ? rows
+            ? view.rows
             : []
         }
         keyExtractor={entry => entry.track.id}
@@ -1195,7 +1205,7 @@ export default function PlaylistDetail({
             {showControls ? (
               <PlaylistControls
                 sort={data.sort}
-                canEdit={canWritePlaylist(data)}
+                canEdit={canWrite}
                 shuffled={listShuffled}
                 saving={sort.isPending}
                 counts={tracks.counts}
@@ -1220,7 +1230,7 @@ export default function PlaylistDetail({
               data.lastSyncedAt === null ? (
                 <PlaylistEmpty
                   onSync={
-                    canWritePlaylist(data)
+                    canSync
                       ? () => {
                           sync.mutate(data.id);
                         }
@@ -1318,7 +1328,7 @@ export default function PlaylistDetail({
           }, 50);
         }}
       />
-      {canWritePlaylist(data) ? (
+      {view.canWriteAsMember || canSync ? (
         <ActionDial
           label={t('detail.fabActions')}
           testID="detail-fab"
@@ -1328,6 +1338,8 @@ export default function PlaylistDetail({
               testID: 'detail-add-track',
               label: t('detail.addTrack'),
               icon: 'add',
+              detail: canWrite ? undefined : t('demo.addReason'),
+              disabled: !canWrite,
               onPress: openAdd
             },
             {
@@ -1362,6 +1374,7 @@ export default function PlaylistDetail({
       <TrackActionsSheet
         trackTitle={actionTarget?.track.title ?? null}
         actions={actions}
+        lockedReason={trackLockedReason}
         onSelect={chooseTrackAction}
         onClose={() => setActionTargetId(null)}
         onExited={() => deferred.startAll()}
@@ -1370,6 +1383,7 @@ export default function PlaylistDetail({
         playlistName={headerOpen ? data.name : null}
         actions={headerActions}
         problem={headerProblem}
+        lockedReason={headerLockedReason}
         summary={band}
         extra={skipControl}
         onSelect={chooseHeaderAction}

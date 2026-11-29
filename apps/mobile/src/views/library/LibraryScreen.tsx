@@ -1,6 +1,10 @@
 import { useState } from 'react';
 
-import type { Account, TrackFilterState } from '@playliberty/contracts';
+import {
+  type Account,
+  type TrackFilterState,
+  UserRole
+} from '@playliberty/contracts';
 import type { LibraryScope } from '@playliberty/library';
 
 import LibraryHeader from '../../shared/components/LibraryHeader/LibraryHeader';
@@ -42,6 +46,7 @@ export default function LibraryScreen({
       />
       <PlaylistGallery
         config={config}
+        role={account?.role ?? UserRole.Demo}
         scope={scope}
         statusFilter={statusFilter}
         onScopeChange={setScope}

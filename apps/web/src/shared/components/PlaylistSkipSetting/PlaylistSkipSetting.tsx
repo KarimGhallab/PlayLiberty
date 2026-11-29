@@ -6,8 +6,7 @@ import styles from './PlaylistSkipSetting.module.scss';
 
 /*
  * The playlist's skip-non-music setting, as a switch. The owner and a write
- * collaborator may change it; a reader sees the same control disabled. The
- * change is not retroactive: it is the default for tracks created from now on.
+ * collaborator may change it; the default applies to tracks created from now on.
  */
 
 interface PlaylistSkipSettingProps {

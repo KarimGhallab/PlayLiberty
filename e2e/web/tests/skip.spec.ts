@@ -7,8 +7,7 @@ import { expect, test } from '../support/test';
 
 /*
  * Journey: the skip-non-music setting. The switch round-trips and survives a
- * reload, and a track keeps the value it was born with when its playlist
- * changes, because the write is not retroactive.
+ * reload, and a track keeps its born value because the write is not retroactive.
  */
 
 const OWNER = 'dev-user';
@@ -51,7 +50,9 @@ async function readTrack(
 ): Promise<{ id: string; skipNonMusic: boolean }> {
   const response = await request.get(
     `http://127.0.0.1:${SERVER_PORT}/api/v1/playlists/${playlistId}/tracks`,
-    { headers: { 'Remote-User': OWNER } }
+    {
+      headers: { 'Remote-User': OWNER, 'Remote-User-Id': OWNER }
+    }
   );
 
   expect(response.ok()).toBe(true);
@@ -153,7 +154,9 @@ test('a track already created keeps its setting when a playlist changes', async 
 
   const persisted = await request.get(
     `http://127.0.0.1:${SERVER_PORT}/api/v1/playlists/${secondPlaylist}`,
-    { headers: { 'Remote-User': OWNER } }
+    {
+      headers: { 'Remote-User': OWNER, 'Remote-User-Id': OWNER }
+    }
   );
   expect((await persisted.json()).skipNonMusic).toBe(false);
 

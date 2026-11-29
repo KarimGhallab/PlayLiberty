@@ -1,6 +1,6 @@
 {
   "name": "@playliberty/api-client",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "The shared client for the API: one transport, the wire protocol and one hook per endpoint.",
   "private": true,
   "type": "module",

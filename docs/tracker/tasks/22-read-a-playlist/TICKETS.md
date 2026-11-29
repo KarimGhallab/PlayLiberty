@@ -1,8 +1,6 @@
 # 22: Read a playlist on mobile
 
-Tickets for [`22-read-a-playlist`](../../specs/22-read-a-playlist.md). One file per ticket, numbered in dependency
-order, each declaring its blocking edges. The shell, the gallery, the request client, the sheet frame and the player
-store already exist, so these tickets carry the detail's reads, its rows, its queue start, its bands, its sheets and
+Tickets for [`22-read-a-playlist`](../../specs/22-read-a-playlist.md). The shell, the gallery, the request client, the sheet frame and the player store already exist, so these tickets carry the detail's reads, its rows, its queue start, its bands, its sheets and
 its journeys.
 
 | Ticket                                                                            | Status   | Blocked by                                                                                                                         | Blocks                                                                                                                                                                            |
@@ -22,16 +20,10 @@ its journeys.
 
 ## Conventions
 
-- One file per ticket, numbered from `01` in dependency order, blockers first.
-- A ticket with no blockers can start immediately; the frontier is every ticket whose blockers are done.
-- Each ticket is a tracer bullet: a complete path through the screen and the reads it makes, demoable on its own.
-- The human installs `expo-clipboard` before `04`. The repo rule bars the agent from installing packages; `04` keeps
-  Copy link once the package is there.
-- The player bar, queue sheet, seek and audio focus are spec `23`'s. `22` starts the queue and marks the playing row;
-  it draws no transport.
-- The sort and chips, the row sheet, the skip switch and the add-track sheet are spec `22`'s surfaces. Specs `27`,
-  `25` and `30` still own their full behaviour and extend these controls rather than replacing the screen.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). This set's tracer bullets run through the screen and the reads it makes.
+
+- The human installs `expo-clipboard` before `04`. The repo rule bars the agent from installing packages; `04` keeps Copy link once the package is there.
+- The player bar, queue sheet, seek and audio focus are spec `23`'s. `22` starts the queue and marks the playing row; it draws no transport.
+- The sort and chips, the row sheet, the skip switch and the add-track sheet are spec `22`'s surfaces. Specs `27`, `25` and `30` still own their full behaviour and extend these controls rather than replacing the screen.
 - The detail's last row pays the add action's height here and the player bar's height in `23`.
-- Prior art is the web detail's page tests for `01`, `02`, `08` and `09`, the web's `TrackRow` tests for `03` and
-  `04`, the web's `AddTrackDialog` tests for `11`, and the web's player tests for `06`.
-- Resolve a ticket by recording its outcome in the ticket and updating its row here. Do not delete it.
+- Prior art is the web detail's page tests for `01`, `02`, `08` and `09`, the web's `TrackRow` tests for `03` and `04`, the web's `AddTrackDialog` tests for `11`, and the web's player tests for `06`.

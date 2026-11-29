@@ -14,6 +14,8 @@ export interface Scenario {
   downloads?: Record<string, 'ok' | 'fail' | 'gone'>;
   /** Slows a successful download so a test can watch the states. */
   downloadDelayMs?: number;
+  /** Slows a source listing so a sync's running state stays observable. */
+  listDelayMs?: number;
   /** The audio file's real length, so a seek is measurable. */
   audioFixture?: 'short' | 'long';
 }

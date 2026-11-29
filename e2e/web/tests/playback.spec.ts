@@ -3,8 +3,7 @@ import { expect, test } from '../support/test';
 
 /*
  * Journey 3: play a stored track and seek, in a real browser. The fake copies a
- * real two-second M4A, so `currentTime` is the browser's own number and a seek
- * is actually heard, which a fake element cannot prove.
+ * real two-second M4A, so `currentTime` is the browser's and the seek is heard.
  */
 
 const PLAYLIST_ID = 'E2Eplaylist';
