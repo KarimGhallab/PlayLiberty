@@ -6,7 +6,7 @@ import { useI18n } from '@playliberty/i18n';
 
 import type { ApiConfig } from '../../../auth/useApiConfig/useApiConfig';
 import { currentTrack, usePlayerStore } from '../../playback/playback';
-import { backgroundPlayback } from '../backgroundPlayback';
+import { backgroundPlayback } from '../backgroundPlaybackClient';
 import {
   type BackgroundPlaybackLabels,
   backgroundPlaybackState
