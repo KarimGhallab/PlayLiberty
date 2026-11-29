@@ -135,6 +135,7 @@ function writerHeaders(account: {
 
 test('a demo plays, pins, copies and syncs with the writes locked', async ({
   browser,
+  browserName,
   baseURL,
   request
 }) => {
@@ -144,7 +145,9 @@ test('a demo plays, pins, copies and syncs with the writes locked', async ({
   const context = await browser.newContext({
     baseURL,
     extraHTTPHeaders: demo,
-    permissions: ['clipboard-read', 'clipboard-write']
+    // Only Chromium accepts clipboard-write; Firefox and WebKit allow the
+    // click's gesture-backed write without it.
+    permissions: browserName === 'chromium' ? ['clipboard-write'] : undefined
   });
   const demoPage = await context.newPage();
   await mutePlayback(demoPage);
