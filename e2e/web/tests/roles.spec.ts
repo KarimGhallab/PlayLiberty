@@ -154,7 +154,9 @@ test('a demo plays, pins, copies and syncs with the writes locked', async ({
 
   try {
     await demoPage.goto('/', { waitUntil: 'domcontentloaded' });
+    await demoPage.getByRole('button', { name: 'Account' }).click();
     await expect(demoPage.getByText('Demo', { exact: true })).toBeVisible();
+    await demoPage.keyboard.press('Escape');
     const addPlaylist = demoPage
       .getByRole('button', { name: 'Add a playlist', exact: true })
       .first();

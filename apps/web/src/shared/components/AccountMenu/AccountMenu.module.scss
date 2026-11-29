@@ -1,0 +1,209 @@
+/* The playlist actions menu's raised panel, with an avatar trigger. */
+
+%account-panel {
+  z-index: var(--z-overlay);
+  background: var(--surface-raised);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+  transform-origin: top right;
+  animation: account-menu-arrive var(--motion-base) var(--ease-standard);
+}
+
+@keyframes account-menu-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accountMenu__panel {
+    animation: none;
+  }
+}
+
+.accountFace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-chip);
+}
+
+.accountFace__image {
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--radius-chip);
+  background: var(--surface-raised);
+}
+
+.accountFace__monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  /* background-color, not the shorthand, so the sleeve var stays a colour. */
+  background-color: var(--sleeve, var(--surface-raised));
+  border-radius: var(--radius-chip);
+
+  &[data-sleeve='1'] {
+    --sleeve: var(--sleeve-1);
+  }
+
+  &[data-sleeve='2'] {
+    --sleeve: var(--sleeve-2);
+  }
+
+  &[data-sleeve='3'] {
+    --sleeve: var(--sleeve-3);
+  }
+
+  &[data-sleeve='4'] {
+    --sleeve: var(--sleeve-4);
+  }
+
+  &[data-sleeve='5'] {
+    --sleeve: var(--sleeve-5);
+  }
+
+  &[data-sleeve='6'] {
+    --sleeve: var(--sleeve-6);
+  }
+}
+
+.accountMenu {
+  position: relative;
+  display: inline-flex;
+
+  &__trigger {
+    position: relative;
+    display: inline-flex;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-chip);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--accent);
+      outline-offset: var(--focus-offset);
+    }
+
+    /* The 32px face keeps a 44px touch target through the pseudo element. */
+    @media (max-width: 767px) {
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -6px;
+      }
+    }
+  }
+
+  &__panel {
+    @extend %account-panel;
+
+    width: 232px;
+    padding: var(--space-2);
+  }
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-2) var(--space-2);
+  }
+
+  &__who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__name {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-tight);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__role {
+    color: var(--muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-tight);
+
+    /* A rule leads into the demo stamp, so it reads as a mode, not a badge. */
+    &[data-role='demo'] {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--emphasis);
+      font-weight: var(--weight-semibold);
+      letter-spacing: 0.1em;
+      line-height: var(--leading-normal);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+  }
+
+  &__rule {
+    margin: var(--space-2) 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    height: 34px;
+    padding: 0 var(--space-3);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--surface);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-width) solid var(--accent);
+      outline-offset: calc(-1 * var(--focus-offset));
+    }
+
+    &[data-destructive='true'] {
+      color: var(--tone-failed);
+    }
+  }
+
+  /* Holds its width when hidden, so the labels do not shift between languages. */
+  &__check {
+    flex-shrink: 0;
+    color: var(--accent-hover);
+    opacity: 0;
+
+    &[data-visible='true'] {
+      opacity: 1;
+    }
+  }
+}

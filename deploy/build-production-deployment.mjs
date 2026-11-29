@@ -80,6 +80,8 @@ Options:
   --pangolin-api-url <url>    Integration API base, including /v1
   --pangolin-org-id <id>      Pangolin organization id for role reads
   --pangolin-resource-id <id> Pangolin resource id (optional, enables mobile)
+  --pangolin-logout-url <url>
+                              Pangolin dashboard logout endpoint
   --mobile-redirect-uris <uris>
                               Callbacks the app may use, comma-separated
   --replace-public-origin     Replace an existing public-origin secret
@@ -93,6 +95,7 @@ Environment:
   PLAYLIBERTY_PANGOLIN_ORG_ID
   PLAYLIBERTY_PANGOLIN_API_KEY
   PLAYLIBERTY_PANGOLIN_RESOURCE_ID
+  PLAYLIBERTY_PANGOLIN_LOGOUT_URL
   PLAYLIBERTY_MOBILE_REDIRECT_URIS
 
 The edge assertion is generated when missing and is never accepted on the
@@ -109,6 +112,7 @@ try {
       'pangolin-api-url': { type: 'string' },
       'pangolin-org-id': { type: 'string' },
       'pangolin-resource-id': { type: 'string' },
+      'pangolin-logout-url': { type: 'string' },
       'mobile-redirect-uris': { type: 'string' },
       'replace-public-origin': { type: 'boolean', default: false },
       'replace-pangolin': { type: 'boolean', default: false },
@@ -135,6 +139,11 @@ const pangolinOrgIdInput =
 const pangolinResourceIdInput =
   values['pangolin-resource-id'] ??
   process.env.PLAYLIBERTY_PANGOLIN_RESOURCE_ID ??
+  null;
+const pangolinLogoutUrlInput =
+  values['pangolin-logout-url'] ??
+  process.env.PLAYLIBERTY_PANGOLIN_LOGOUT_URL ??
+  process.env.VITE_PANGOLIN_LOGOUT_URL ??
   null;
 const pangolinKeyInput = process.env.PLAYLIBERTY_PANGOLIN_API_KEY ?? null;
 const mobileRedirectUrisInput =
@@ -620,6 +629,26 @@ function validatePangolinInputs() {
   if (pangolinResourceIdInput !== null && core.length === 0) {
     throw new Error(
       'PANGOLIN_RESOURCE_ID needs PANGOLIN_API_URL, PANGOLIN_ORG_ID and PANGOLIN_API_KEY.'
+    );
+  }
+}
+
+function validateWebLogoutUrl() {
+  if (pangolinLogoutUrlInput === null) {
+    throw new Error(
+      'The Pangolin logout URL is required: pass --pangolin-logout-url or set PLAYLIBERTY_PANGOLIN_LOGOUT_URL. The account menu cannot sign out without it.'
+    );
+  }
+
+  try {
+    const parsed = new URL(pangolinLogoutUrlInput);
+
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      throw new Error('not http');
+    }
+  } catch {
+    throw new Error(
+      `The Pangolin logout URL is not an absolute HTTP URL: ${pangolinLogoutUrlInput}`
     );
   }
 }
@@ -1221,9 +1250,16 @@ function buildImages() {
   ];
 
   for (const image of images) {
-    runOrPrint('podman', ['build', '-f', image.file, '-t', image.tag, '.'], {
-      stdio: 'inherit'
-    });
+    const buildArgs =
+      image.file === 'apps/web/Containerfile'
+        ? ['--build-arg', `VITE_PANGOLIN_LOGOUT_URL=${pangolinLogoutUrlInput}`]
+        : [];
+
+    runOrPrint(
+      'podman',
+      ['build', ...buildArgs, '-f', image.file, '-t', image.tag, '.'],
+      { stdio: 'inherit' }
+    );
   }
 
   if (dryRun) {
@@ -1338,6 +1374,7 @@ async function main() {
   }
 
   validatePangolinInputs();
+  validateWebLogoutUrl();
 
   if (dryRun) {
     console.log(

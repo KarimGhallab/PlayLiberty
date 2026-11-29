@@ -1702,7 +1702,7 @@ describe('LibraryPage', () => {
 
     await screen.findByText('Rain On The Window');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Language' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }));
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Français' }));
 
     expect(
@@ -2057,6 +2057,8 @@ describe('the demo role', () => {
   it('shows the muted-accent role label', async () => {
     demoAccount();
     renderLibraryPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Account' }));
 
     expect(await screen.findByText('Demo')).toBeInTheDocument();
   });

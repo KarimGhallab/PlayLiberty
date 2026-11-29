@@ -32,10 +32,9 @@ import {
 import type { LibraryScope } from '@playliberty/library';
 
 import { problemSentence } from '../../../shared/api/problem/problem';
-import DemoRoleLabel from '../../../shared/components/DemoRoleLabel/DemoRoleLabel';
+import AccountMenu from '../../../shared/components/AccountMenu/AccountMenu';
 import EgressLink from '../../../shared/components/EgressLink/EgressLink';
 import FloatingAction from '../../../shared/components/FloatingAction/FloatingAction';
-import LanguageMenu from '../../../shared/components/LanguageMenu/LanguageMenu';
 import NoticeToast from '../../../shared/components/NoticeToast/NoticeToast';
 import ReadFailure from '../../../shared/components/ReadFailure/ReadFailure';
 import SyncControl from '../../../shared/components/SyncControl/SyncControl';
@@ -272,7 +271,6 @@ export default function LibraryPage() {
         <h1 className={styles.library__title}>{t('app.name')}</h1>
         <div className={styles.library__actions}>
           {roleAllows(role, RoleAction.ManageEgress) ? <EgressLink /> : null}
-          <LanguageMenu />
           {bulk.count === 0 ? null : (
             <SyncControl
               label={
@@ -319,7 +317,7 @@ export default function LibraryPage() {
               ) : null}
             </div>
           )}
-          <DemoRoleLabel role={me.data?.role} />
+          <AccountMenu account={me.data ?? null} />
         </div>
       </div>
       {playlists.isSuccess &&

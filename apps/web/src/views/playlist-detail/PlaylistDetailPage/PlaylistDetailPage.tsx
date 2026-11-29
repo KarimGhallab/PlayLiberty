@@ -58,12 +58,11 @@ import {
 } from '@playliberty/player';
 
 import { problemSentence } from '../../../shared/api/problem/problem';
+import AccountMenu from '../../../shared/components/AccountMenu/AccountMenu';
 import AddTrackDialog from '../../../shared/components/AddTrackDialog/AddTrackDialog';
-import DemoRoleLabel from '../../../shared/components/DemoRoleLabel/DemoRoleLabel';
 import EgressLink from '../../../shared/components/EgressLink/EgressLink';
 import EmptyState from '../../../shared/components/EmptyState/EmptyState';
 import FloatingAction from '../../../shared/components/FloatingAction/FloatingAction';
-import LanguageMenu from '../../../shared/components/LanguageMenu/LanguageMenu';
 import LoadMoreControl from '../../../shared/components/LoadMoreControl/LoadMoreControl';
 import NoticeToast from '../../../shared/components/NoticeToast/NoticeToast';
 import PlaylistFilterChips from '../../../shared/components/PlaylistFilterChips/PlaylistFilterChips';
@@ -766,7 +765,6 @@ export default function PlaylistDetailPage() {
         </Link>
         <div className={styles.playlistDetail__actions}>
           {roleAllows(role, RoleAction.ManageEgress) ? <EgressLink /> : null}
-          <LanguageMenu />
           {canSync && !emptyStateSync && !syncErrorShown ? (
             <SyncControl
               label={
@@ -821,7 +819,7 @@ export default function PlaylistDetailPage() {
               )}
             </div>
           ) : null}
-          <DemoRoleLabel role={me.data?.role} />
+          <AccountMenu account={me.data ?? null} />
         </div>
       </nav>
 
