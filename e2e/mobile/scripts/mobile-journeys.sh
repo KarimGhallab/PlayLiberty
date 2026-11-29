@@ -26,6 +26,8 @@ transition_scale=
 animator_scale=
 animations_saved=0
 env_saved=0
+chrome_debug_app=null
+chrome_prepared=0
 
 if ! adb devices | tail -n +2 | grep -qw device; then
   echo 'No Android device is attached. Start the emulator or plug in the phone.' >&2
@@ -104,6 +106,22 @@ restore_animations() {
   restore_animation animator_duration_scale "$animator_scale"
 }
 
+restore_chrome() {
+  if [ "$chrome_prepared" = 0 ]; then
+    return
+  fi
+
+  if [ "$chrome_debug_app" = 'null' ] || [ -z "$chrome_debug_app" ]; then
+    adb shell am clear-debug-app > /dev/null 2>&1 || true
+  else
+    adb shell am set-debug-app --persistent "$chrome_debug_app" \
+      > /dev/null 2>&1 || true
+  fi
+
+  adb shell rm -f /data/local/tmp/chrome-command-line \
+    > /dev/null 2>&1 || true
+}
+
 # Expo's dev bundle merges the .env files over the process environment and
 # .env.development.local is last, so the harness owns that file and leaves the
 # developer's .env.local alone. A file a killed run left behind is discarded.
@@ -141,6 +159,7 @@ restore_env() {
 cleanup() {
   restore_env
   restore_animations
+  restore_chrome
 
   for pid in "$server_pid" "$web_pid" "$metro_pid"; do
     if [ -n "$pid" ]; then
@@ -290,6 +309,20 @@ done
 if [ "$app_loaded" = 0 ]; then
   echo 'The dev client never reached the app after two 60-second waits.' >&2
   exit 1
+fi
+
+# Chrome's first-run screens stop the auth tab before it loads the URL.
+if adb shell pm path com.android.chrome | grep -q '^package:'; then
+  chrome_debug_app=$(adb shell settings get global debug_app | tr -d '\r')
+  adb shell am force-stop com.android.chrome > /dev/null 2>&1 || true
+
+  if [ "${MOBILE_INSTALL_APP:-0}" = 1 ]; then
+    adb shell pm clear com.android.chrome > /dev/null
+  fi
+
+  adb shell am set-debug-app --persistent com.android.chrome > /dev/null
+  adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+  chrome_prepared=1
 fi
 
 # The egress journeys run with the fake agent; export MAESTRO_EXCLUDE_TAGS=egress
