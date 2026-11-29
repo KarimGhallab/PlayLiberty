@@ -44,6 +44,7 @@
     "deps-cruise:check": "npx dependency-cruiser .",
     "deps-cruise:graph": "npx dependency-cruiser . --output-type archi | dot -T svg > dependency-graph.svg",
     "script:check-consistent-dependencies": "npx syncpack lint",
+    "script:check-mobile-version-bump": "node apps/mobile/scripts/check-mobile-version-bump.mjs",
     "script:unused-code": "npx knip",
     "script:check-updates": "npx ncu --workspaces --interactive",
     "prepare": "husky"

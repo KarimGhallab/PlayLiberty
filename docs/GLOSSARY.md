@@ -69,6 +69,12 @@ A row states two facts, one word each. The file fact is **retained** (French **c
 | Queue         | Per-client playback state. Not stored on the server.                    |
 | Offline       | A client-side copy for playback without the server. Out of scope in v1. |
 
+## Distribution
+
+| Term    | Meaning                                                                                                                                                                                      |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Release | One signed APK for one version of the mobile package, published as the asset of the GitHub Release named `mobile-v<version>`. Never the GitHub Release page itself, and never a debug build. |
+
 ## Egress
 
 | Term   | Meaning                                                                                 |
@@ -97,3 +103,4 @@ A row states two facts, one word each. The file fact is **retained** (French **c
 - **Pin** vs **Favorite**: a pin is one account's placement of a playlist above the rest of its own gallery; a favorite would be a judgement about a thing. The feature is a pin, so the two words are never one.
 - **Playlist cover** vs **track thumbnail**: a playlist cover belongs to the playlist and every reader sees the same image; a track thumbnail belongs to the track. The first track's thumbnail is only the fallback for a playlist with no custom cover.
 - **Interface language** vs **user content**: the interface language is the app's and switches with the language button; a playlist name, a track title and an account name are the source's or the user's and are never translated.
+- **Release** vs **release build**: a release is the published APK for one version. A release build is the Gradle variant that produces it, and it can run many times without a release.
