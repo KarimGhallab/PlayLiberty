@@ -70,9 +70,15 @@ jobs:
           KEY_PASSWORD: ${{ secrets.PLAYLIBERTY_RELEASE_KEY_PASSWORD }}
         run: |
           umask 077
-          for name in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+          for pair in \
+            "KEYSTORE_BASE64=PLAYLIBERTY_RELEASE_KEYSTORE_BASE64" \
+            "STORE_PASSWORD=PLAYLIBERTY_RELEASE_STORE_PASSWORD" \
+            "KEY_ALIAS=PLAYLIBERTY_RELEASE_KEY_ALIAS" \
+            "KEY_PASSWORD=PLAYLIBERTY_RELEASE_KEY_PASSWORD"; do
+            name=${pair%%=*}
+            secret=${pair#*=}
             if [ -z "${!name}" ]; then
-              echo "$name is empty. Set the android-release environment secrets." >&2
+              echo "$secret is empty. Set the android-release environment secrets." >&2
               exit 1
             fi
           done

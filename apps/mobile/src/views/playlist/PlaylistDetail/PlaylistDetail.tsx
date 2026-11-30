@@ -291,6 +291,16 @@ export default function PlaylistDetail({
   const redirectingLink = useRef(false);
   const [linkSettled, setLinkSettled] = useState(linkTarget === null);
   const mirroredAddress = useRef<string | null | undefined>(undefined);
+  /* Opening the queue's playlist lands on its current row once. An open with
+   * no row to land on ends the opportunity, so a later start stays put. */
+  if (
+    playlistData !== undefined &&
+    landingPlaylist.current !== playlistData.id
+  ) {
+    landingPlaylist.current = playlistData.id;
+    landingTarget.current = isQueue && currentId !== null ? currentId : null;
+    landed.current = landingTarget.current === null;
+  }
   const rows = playlistRowsFor({
     playlistId: playlistData?.id,
     items: tracks.isSuccess ? tracks.items : [],
@@ -299,16 +309,18 @@ export default function PlaylistDetail({
     queueIds: playerQueue.map(track => track.id),
     shuffled
   });
-  /* Until the current row is loaded, the pages are a walk with no list to
+  const landingTrackId = landingTarget.current;
+  /* Until the captured row is loaded, the pages are a walk with no list to
    * read; drawing each page on the way would freeze the screen. */
   const landing =
+    !landed.current &&
     isQueue &&
-    currentId !== null &&
+    landingTrackId !== null &&
     tracks.isSuccess &&
     !tracks.isPlaceholderData &&
     tracks.hasMore &&
     !tracks.isFetchNextPageError &&
-    !rows.some(entry => entry.track.id === currentId);
+    !rows.some(entry => entry.track.id === landingTrackId);
   const filterEmpty =
     activeFilter !== null &&
     tracks.isSuccess &&
@@ -417,16 +429,6 @@ export default function PlaylistDetail({
     onAddressChange(next);
   }, [currentId, isQueue, linkSettled, linkTarget, onAddressChange]);
 
-  /* Opening the queue's playlist lands on its current row once; a later start
-   * or skip does not move the list under the reader. */
-  if (
-    playlistData !== undefined &&
-    landingPlaylist.current !== playlistData.id
-  ) {
-    landingPlaylist.current = playlistData.id;
-    landingTarget.current = isQueue ? currentId : null;
-    landed.current = false;
-  }
   const busyTrackId = retry.isPending
     ? retry.variables
     : fetchWhole.isPending
@@ -538,35 +540,15 @@ export default function PlaylistDetail({
     setViewabilityReady(false);
   }, [playlistId]);
 
-  /* A current row beyond the loaded pages is awaited page by page; the row's
-   * own layout does the scroll once it exists. */
+  /* The captured row beyond the loaded pages is awaited page by page; the
+   * walker runs from the skeleton's own condition, so the two cannot diverge. */
   useEffect(() => {
-    const target = landingTarget.current;
-
-    if (target === null || landed.current || !tracks.isSuccess) {
+    if (!landing || tracks.isFetchingNextPage) {
       return;
     }
 
-    if (rows.some(entry => entry.track.id === target)) {
-      return;
-    }
-
-    if (
-      tracks.hasMore &&
-      !tracks.isFetchingNextPage &&
-      !tracks.isFetchNextPageError
-    ) {
-      tracks.fetchNextPage();
-    }
-  }, [
-    rows,
-    tracks.fetchNextPage,
-    tracks.hasMore,
-    tracks.isFetchingNextPage,
-    tracks.isFetchNextPageError,
-    tracks.isSuccess,
-    linkSettled
-  ]);
+    tracks.fetchNextPage();
+  }, [landing, tracks.fetchNextPage, tracks.isFetchingNextPage]);
 
   /* The list owns the scroll: once the target is loaded and the first
    * viewability pass says it is not on screen, the list jumps to its index. */
@@ -579,7 +561,17 @@ export default function PlaylistDetail({
 
     const index = rows.findIndex(entry => entry.track.id === target);
 
-    if (index < 0 || !viewabilityReady) {
+    if (index < 0) {
+      /* A row that the remaining pages cannot hold, such as one filtered out,
+       * ends the landing rather than leaving the latch open forever. */
+      if (!tracks.hasMore) {
+        landed.current = true;
+      }
+
+      return;
+    }
+
+    if (!viewabilityReady) {
       return;
     }
 
@@ -594,7 +586,14 @@ export default function PlaylistDetail({
       animated: false,
       viewOffset: tokenLength('space-4')
     });
-  }, [landing, rows, tracks.isSuccess, viewabilityReady, viewable]);
+  }, [
+    landing,
+    rows,
+    tracks.hasMore,
+    tracks.isSuccess,
+    viewabilityReady,
+    viewable
+  ]);
 
   const settleSheet = useCallback((): void => {
     if (reduceMotion) {
