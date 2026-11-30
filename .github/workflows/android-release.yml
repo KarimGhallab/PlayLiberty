@@ -1,0 +1,124 @@
+name: Android release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish the Android APK
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    environment: android-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Install JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install the Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-release-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.json') }}
+          restore-keys: |
+            gradle-release-${{ runner.os }}-
+
+      - name: Read the mobile version
+        id: version
+        run: |
+          version=$(node -p "require('./apps/mobile/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Decide whether to publish
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "mobile-v$VERSION" > /dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "mobile-v$VERSION exists. This run builds the APK and skips publication."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Write the release signing files
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PLAYLIBERTY_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.PLAYLIBERTY_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PLAYLIBERTY_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PLAYLIBERTY_RELEASE_KEY_PASSWORD }}
+        run: |
+          umask 077
+          for pair in \
+            "KEYSTORE_BASE64=PLAYLIBERTY_RELEASE_KEYSTORE_BASE64" \
+            "STORE_PASSWORD=PLAYLIBERTY_RELEASE_STORE_PASSWORD" \
+            "KEY_ALIAS=PLAYLIBERTY_RELEASE_KEY_ALIAS" \
+            "KEY_PASSWORD=PLAYLIBERTY_RELEASE_KEY_PASSWORD"; do
+            name=${pair%%=*}
+            secret=${pair#*=}
+            if [ -z "${!name}" ]; then
+              echo "$secret is empty. Set the android-release environment secrets." >&2
+              exit 1
+            fi
+          done
+          signing_dir="$RUNNER_TEMP/playliberty"
+          mkdir -p "$signing_dir"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$signing_dir/release.jks"
+          {
+            printf 'PLAYLIBERTY_RELEASE_STORE_FILE=%s\n' "$signing_dir/release.jks"
+            printf 'PLAYLIBERTY_RELEASE_STORE_PASSWORD=%s\n' "$STORE_PASSWORD"
+            printf 'PLAYLIBERTY_RELEASE_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'PLAYLIBERTY_RELEASE_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+          } > "$signing_dir/android-release.properties"
+          echo "PLAYLIBERTY_RELEASE_PROPERTIES=$signing_dir/android-release.properties" >> "$GITHUB_ENV"
+
+      - name: Build the workspace
+        run: pnpm run build
+
+      - name: Build the signed APK
+        env:
+          EXPO_PUBLIC_API_BASE_URL: ${{ vars.PLAYLIBERTY_API_BASE_URL }}
+        run: pnpm mobile:release
+
+      - name: Keep the release evidence
+        if: steps.publish.outputs.publish == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-evidence-${{ steps.version.outputs.version }}
+          path: |
+            apps/mobile/dist/playliberty-${{ steps.version.outputs.version }}/
+            !apps/mobile/dist/playliberty-${{ steps.version.outputs.version }}/*.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish the GitHub Release
+        if: steps.publish.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "mobile-v$VERSION" \
+            "apps/mobile/dist/playliberty-$VERSION/playliberty-$VERSION.apk" \
+            --title "PlayLiberté $VERSION" \
+            --generate-notes

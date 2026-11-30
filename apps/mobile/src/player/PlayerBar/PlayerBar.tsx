@@ -10,6 +10,7 @@ import {
   type GestureResponderHandlers,
   PanResponder,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -19,15 +20,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { endpoints } from '@playliberty/contracts';
 import { useI18n } from '@playliberty/i18n';
+import type {
+  PlayerCoverFields,
+  PlayerCoverSelection
+} from '@playliberty/ui-foundation';
 import {
   PlayerCoverFailure,
   nextPlayerCoverFailure,
   playerCoverKey,
   selectPlayerCover
-} from '@playliberty/ui-foundation';
-import type {
-  PlayerCoverFields,
-  PlayerCoverSelection
 } from '@playliberty/ui-foundation';
 
 import { useReduceMotion } from '../../shared/a11y/useReduceMotion/useReduceMotion';
@@ -328,20 +329,100 @@ function PlayOrb({
   );
 }
 
+/* A title wider than the bar travels past it, then starts again from a second
+ * copy placed after the gap, so the reset never shows. */
 function Title({ view }: { readonly view: BarView }) {
+  const titleMarquee = {
+    speed: 40,
+    hold: 1400,
+    gap: tokenLength('space-6')
+  };
   const scale = useTextScale(MAX_BAR_TEXT_SCALE);
+  const reduceMotion = useReduceMotion();
+  const scrollX = useRef(new Animated.Value(0)).current;
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [textWidth, setTextWidth] = useState(0);
+  const copyWidth = Math.ceil(textWidth);
+  const overflowing = viewportWidth > 0 && textWidth > viewportWidth + 1;
+  const scrolling = overflowing && !reduceMotion;
+  const titleStyle = [
+    styles.title,
+    { lineHeight: lineHeightFor('text-md', 'leading-tight', scale) }
+  ];
+
+  useEffect(() => {
+    scrollX.setValue(0);
+
+    if (!scrolling) {
+      return;
+    }
+
+    const distance = copyWidth + titleMarquee.gap;
+    const loop = Animated.loop(
+      Animated.timing(scrollX, {
+        toValue: -distance,
+        duration: Math.round((distance / titleMarquee.speed) * 1000),
+        delay: titleMarquee.hold,
+        easing: Easing.linear,
+        useNativeDriver: true
+      })
+    );
+
+    loop.start();
+
+    return () => loop.stop();
+  }, [copyWidth, scrollX, scrolling, view.track.id]);
 
   return (
-    <Text
-      testID="player-title"
-      numberOfLines={1}
-      maxFontSizeMultiplier={MAX_BAR_TEXT_SCALE}
-      style={[
-        styles.title,
-        { lineHeight: lineHeightFor('text-md', 'leading-tight', scale) }
-      ]}>
-      {view.track.title}
-    </Text>
+    <View
+      testID="player-title-viewport"
+      style={styles.titleViewport}
+      onLayout={event => setViewportWidth(event.nativeEvent.layout.width)}>
+      <ScrollView
+        horizontal
+        scrollEnabled={false}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={styles.titleMeasure}>
+        <Text
+          testID="player-title-measure"
+          maxFontSizeMultiplier={MAX_BAR_TEXT_SCALE}
+          style={titleStyle}
+          onLayout={event => setTextWidth(event.nativeEvent.layout.width)}>
+          {view.track.title}
+        </Text>
+      </ScrollView>
+      {scrolling ? (
+        <Animated.View
+          style={[styles.titleTrack, { transform: [{ translateX: scrollX }] }]}>
+          <Text
+            testID="player-title"
+            numberOfLines={1}
+            maxFontSizeMultiplier={MAX_BAR_TEXT_SCALE}
+            style={[titleStyle, { width: copyWidth }]}>
+            {view.track.title}
+          </Text>
+          <View style={styles.titleGap} />
+          <Text
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            numberOfLines={1}
+            maxFontSizeMultiplier={MAX_BAR_TEXT_SCALE}
+            style={[titleStyle, { width: copyWidth }]}>
+            {view.track.title}
+          </Text>
+        </Animated.View>
+      ) : (
+        <Text
+          testID="player-title"
+          numberOfLines={1}
+          maxFontSizeMultiplier={MAX_BAR_TEXT_SCALE}
+          style={titleStyle}>
+          {view.track.title}
+        </Text>
+      )}
+    </View>
   );
 }
 
@@ -807,6 +888,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: touchTarget,
     gap: tokenLength('space-3')
+  },
+  titleViewport: {
+    width: '100%',
+    overflow: 'hidden'
+  },
+  titleMeasure: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    opacity: 0
+  },
+  titleTrack: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
+  titleGap: {
+    width: tokenLength('space-6')
   },
   title: {
     color: tokenColor('ink'),

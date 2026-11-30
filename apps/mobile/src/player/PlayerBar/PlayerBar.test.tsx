@@ -99,7 +99,7 @@ describe('the player bar', () => {
     startPlaylist();
     await renderBar();
 
-    expect(screen.getByText('First Song')).toBeOnTheScreen();
+    expect(screen.getByTestId('player-title')).toHaveTextContent('First Song');
     expect(screen.getByText('Rain On The Window')).toBeOnTheScreen();
 
     const image = screen.getByTestId('player-bar-artwork');
@@ -112,6 +112,70 @@ describe('the player bar', () => {
       'P-Access-Token': 'token-secret',
       'User-Agent': 'PlayLiberty/1.0 (Android)'
     });
+  });
+
+  it('prints the title once when it fits and scrolls it when it does not', async () => {
+    jest
+      .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+      .mockResolvedValue(false);
+    const loop = jest
+      .spyOn(Animated, 'loop')
+      .mockReturnValue({ start: jest.fn(), stop: jest.fn() } as never);
+
+    startPlaylist();
+    await renderBar();
+
+    await fireEvent(screen.getByTestId('player-title-viewport'), 'layout', {
+      nativeEvent: { layout: { width: 300, height: 20 } }
+    });
+    await fireEvent(
+      screen.getByTestId('player-title-measure', {
+        includeHiddenElements: true
+      }),
+      'layout',
+      {
+        nativeEvent: { layout: { width: 120, height: 20 } }
+      }
+    );
+
+    expect(loop).not.toHaveBeenCalled();
+
+    await fireEvent(
+      screen.getByTestId('player-title-measure', {
+        includeHiddenElements: true
+      }),
+      'layout',
+      {
+        nativeEvent: { layout: { width: 480, height: 20 } }
+      }
+    );
+
+    expect(loop).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a long title still when the system asks for less motion', async () => {
+    jest
+      .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+      .mockResolvedValue(true);
+    const loop = jest.spyOn(Animated, 'loop');
+
+    startPlaylist();
+    await renderBar();
+
+    await fireEvent(screen.getByTestId('player-title-viewport'), 'layout', {
+      nativeEvent: { layout: { width: 120, height: 20 } }
+    });
+    await fireEvent(
+      screen.getByTestId('player-title-measure', {
+        includeHiddenElements: true
+      }),
+      'layout',
+      {
+        nativeEvent: { layout: { width: 480, height: 20 } }
+      }
+    );
+
+    expect(loop).not.toHaveBeenCalled();
   });
 
   it('draws the playlist custom cover on the veil before the track artwork', async () => {
@@ -230,7 +294,9 @@ describe('the player bar', () => {
     await fireEvent.press(screen.getByLabelText('Next track, First Song'));
 
     await waitFor(() => {
-      expect(screen.getByText('Second Song')).toBeOnTheScreen();
+      expect(screen.getByTestId('player-title')).toHaveTextContent(
+        'Second Song'
+      );
     });
     expect(usePlayerStore.getState().currentId).toBe('track-2');
     expect(usePlayerStore.getState().isPlaying).toBe(true);
@@ -250,7 +316,9 @@ describe('the player bar', () => {
     await fireEvent.press(screen.getByLabelText('Previous track, Second Song'));
 
     await waitFor(() => {
-      expect(screen.getByText('First Song')).toBeOnTheScreen();
+      expect(screen.getByTestId('player-title')).toHaveTextContent(
+        'First Song'
+      );
     });
     expect(usePlayerStore.getState().currentId).toBe('track-1');
     expect(usePlayerStore.getState().isPlaying).toBe(true);
@@ -364,7 +432,7 @@ describe('the player bar', () => {
     usePlayerStore.getState().startBareTrack(track);
     await renderBar();
 
-    expect(screen.getByText('First Song')).toBeOnTheScreen();
+    expect(screen.getByTestId('player-title')).toHaveTextContent('First Song');
     expect(screen.queryByText('Rain On The Window')).not.toBeOnTheScreen();
     expect(screen.queryByTestId('player-open-playlist')).not.toBeOnTheScreen();
   });

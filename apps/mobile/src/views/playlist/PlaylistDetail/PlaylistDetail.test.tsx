@@ -1433,6 +1433,25 @@ describe('the playlist detail', () => {
     expect(tracksFetchNextPage).not.toHaveBeenCalled();
   });
 
+  it('keeps the loaded rows when the current track moves past them after landing', async () => {
+    startQueue(['track-1', 'track-2', 'track-3'], 'track-1');
+    await renderDetail({
+      tracks: { ...page, items: [track, secondTrack], total: 3 },
+      hasMore: true,
+      queue: [track, secondTrack, thirdTrack]
+    });
+
+    await reportViewable(['track-1']);
+    expect(screen.queryByTestId('playlist-skeleton')).not.toBeOnTheScreen();
+
+    await act(() => {
+      usePlayerStore.getState().play('track-3');
+    });
+
+    expect(screen.queryByTestId('playlist-skeleton')).not.toBeOnTheScreen();
+    expect(screen.getByTestId('track-slot-track-1')).toBeOnTheScreen();
+  });
+
   it('does not land when another playlist is the queue', async () => {
     startQueue(['track-1'], 'track-1', 'playlist-2');
     const scrollToIndex = jest

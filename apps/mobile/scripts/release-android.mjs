@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { collectReleaseArtifacts } from './releaseArtifacts/releaseArtifacts.mjs';
+import { collectReleaseArtifacts } from './collectReleaseArtifacts.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const repoRoot = path.resolve(root, '../..');

@@ -19,3 +19,16 @@ jobs:
 
       - name: Audit the installed dependencies
         run: pnpm audit --audit-level=high
+
+  version-bump:
+    name: Mobile version bump
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+
+      - name: Require a version bump when the mobile bundle changes
+        run: pnpm run script:check-mobile-version-bump "origin/${{ github.base_ref }}"

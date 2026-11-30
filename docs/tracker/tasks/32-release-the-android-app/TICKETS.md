@@ -10,4 +10,4 @@ Tickets for [`32-release-the-android-app`](../../specs/32-release-the-android-ap
 
 ## Conventions
 
-The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). The release is a local, human-run procedure; no CI job signs and no cloud build is used.
+The ticket rules are [TASKS_TRACKER.md's](../TASKS_TRACKER.md#conventions). The normal release is built and signed by GitHub Actions on every push to `main`; the local build remains the fallback.
