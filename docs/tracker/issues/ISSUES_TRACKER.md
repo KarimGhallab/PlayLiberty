@@ -135,6 +135,8 @@ Work is tracked as local markdown under `docs/tracker/`. The engineering skills 
 | [`121-the-mobile-harness-commits-its-own-runtime-artifacts`](121-the-mobile-harness-commits-its-own-runtime-artifacts.md)                                 | `resolved` | `bug`         | The runtime directory is ignored and untracked; the README and the seed use the ports the script binds.                                   |
 | [`122-the-harness-borrows-the-developers-env-file-and-metro`](122-the-harness-borrows-the-developers-env-file-and-metro.md)                               | `resolved` | `bug`         | The harness owns `.env.development.local` for the run, leaves `.env.local` untouched, and documents the two Metros.                       |
 | [`123-a-second-design-critique-scores-the-mobile-app-26-40`](123-a-second-design-critique-scores-the-mobile-app-26-40.md)                                 | `resolved` | `bug`         | A second critique scores 26/40: the retention view names survival with the word for loss, and Dynamic Type breaks the bar at 2.0.         |
+| [`124-a-failed-exit-is-never-retried`](124-a-failed-exit-is-never-retried.md)                                                                             | `triaged`  | `bug`         | A config marked failed is excluded from rotation; only a manual switch and check can re-enable it.                                       |
+| [`125-the-bot-check-reads-as-a-generic-refusal`](125-the-bot-check-reads-as-a-generic-refusal.md)                                                         | `triaged`  | `enhancement` | A bot check reads as a generic YouTube refusal on the egress page and the failed track row.                                                |
 
 ## Conventions
 

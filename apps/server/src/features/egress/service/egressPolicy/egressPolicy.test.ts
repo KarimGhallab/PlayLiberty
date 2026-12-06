@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EgressStatus } from '@playliberty/contracts';
@@ -55,7 +56,8 @@ afterEach(async () => {
 
 async function harness(
   options: {
-    list?: () => Promise<YoutubeSource>;
+    list?: (active: string) => Promise<YoutubeSource>;
+    failed?: string[];
     limit?: number;
     cooldownMs?: number;
   } = {}
@@ -87,7 +89,7 @@ async function harness(
   const inner: IYoutubeClient = {
     listSource: async () => {
       if (options.list !== undefined) {
-        return options.list();
+        return options.list(status.active);
       }
 
       throw new EgressSourceUnavailableError(SourceFailureKind.Blocked);
@@ -100,6 +102,15 @@ async function harness(
   };
 
   context = await createTestContext({}, { egressAgent: agent });
+
+  for (const name of options.failed ?? []) {
+    context.database.db
+      .update(egressConfigs)
+      .set({ status: EgressStatus.Failed })
+      .where(eq(egressConfigs.name, name))
+      .run();
+  }
+
   const policy = new EgressPolicyClient(inner, {
     database: context.database,
     agent,
@@ -182,6 +193,85 @@ describe('the egress rotation policy', () => {
       consecutiveFailures: 0
     });
     expect(row?.lastAttemptAt).not.toBeNull();
+  });
+
+  it('recovers an all-failed pool from the next listing without a manual switch', async () => {
+    let calls = 0;
+    const h = await harness({
+      limit: 3,
+      list: async () => {
+        calls += 1;
+
+        if (calls <= 8) {
+          throw new EgressSourceUnavailableError(SourceFailureKind.Blocked);
+        }
+
+        return SOURCE;
+      }
+    });
+
+    for (let index = 0; index < 4; index += 1) {
+      await expect(
+        h.policy.listSource('https://www.youtube.com/playlist?list=PL1')
+      ).rejects.toBeInstanceOf(EgressSourceUnavailableError);
+    }
+
+    await expect(
+      h.policy.listSource('https://www.youtube.com/playlist?list=PL1')
+    ).rejects.toBeInstanceOf(EgressCircuitOpenError);
+
+    expect(h.rows().every(row => row.status === EgressStatus.Failed)).toBe(
+      true
+    );
+
+    await expect(
+      h.policy.listSource('https://www.youtube.com/playlist?list=PL1')
+    ).resolves.toEqual(SOURCE);
+
+    expect(h.switched).toEqual(['02-ch', '03-us', '01-fr']);
+
+    const rows = byName(h.rows());
+    expect(rows['01-fr']).toMatchObject({
+      active: true,
+      status: EgressStatus.Ok,
+      consecutiveFailures: 0,
+      lastError: null
+    });
+    expect(rows['02-ch']?.status).toBe(EgressStatus.Failed);
+    expect(rows['03-us']?.status).toBe(EgressStatus.Failed);
+  });
+
+  it('returns a previously failed config to rotation at the failure limit', async () => {
+    const h = await harness({
+      limit: 1,
+      failed: ['02-ch'],
+      list: async active => {
+        if (active === '02-ch') {
+          return SOURCE;
+        }
+
+        throw new EgressSourceUnavailableError(SourceFailureKind.Blocked);
+      }
+    });
+
+    await expect(
+      h.policy.listSource('https://www.youtube.com/playlist?list=PL1')
+    ).resolves.toEqual(SOURCE);
+
+    expect(h.switched).toEqual(['02-ch']);
+
+    const rows = byName(h.rows());
+    expect(rows['01-fr']).toMatchObject({
+      active: false,
+      status: EgressStatus.Failed,
+      consecutiveFailures: 1
+    });
+    expect(rows['02-ch']).toMatchObject({
+      active: true,
+      status: EgressStatus.Ok,
+      consecutiveFailures: 0
+    });
+    expect(rows['03-us']?.status).toBe(EgressStatus.Unknown);
   });
 
   it('exhausts the pool into an open circuit after every config fails', async () => {
