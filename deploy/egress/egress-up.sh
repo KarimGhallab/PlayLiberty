@@ -186,6 +186,21 @@ nft add rule inet playliberty_egress forward \
   ip saddr "$NS_IP" ip daddr . udp dport @endpoints accept
 nft add rule inet playliberty_egress forward ip saddr "$NS_IP" drop
 
+# UFW's routed policy is a second forward filter; the nftables table cannot
+# override its drop. Add each pool endpoint and let UFW skip existing rules.
+if command -v ufw >/dev/null 2>&1; then
+  ufw_status="$(ufw status)"
+  if printf '%s\n' "$ufw_status" | grep -qE '^Status:[[:space:]]+active'; then
+    for element in "${endpoint_elements[@]}"; do
+      read -r ufw_host _ ufw_port <<<"$element"
+      ufw route allow in on "$VETH_HOST" out on "$wan" \
+        to "$ufw_host" port "$ufw_port" proto udp
+      ufw route allow in on "$wan" out on "$VETH_HOST" \
+        from "$ufw_host" port "$ufw_port" proto udp
+    done
+  fi
+fi
+
 # The socket directory belongs to the pod's uid; the agent owns the socket
 # inside it at 0600. No host port is opened.
 install -d -m 0700 -o "$PEER_UID" "$SOCKET_DIR"
