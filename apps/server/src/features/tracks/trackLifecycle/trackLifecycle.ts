@@ -180,6 +180,8 @@ export function storedFailureKind(kind: SourceFailureKind): FailureKind {
       return FailureKind.Private;
     case SourceFailureKind.Blocked:
       return FailureKind.Blocked;
+    case SourceFailureKind.SignIn:
+      return FailureKind.SignIn;
     case SourceFailureKind.Network:
       return FailureKind.Network;
     case SourceFailureKind.Unknown:

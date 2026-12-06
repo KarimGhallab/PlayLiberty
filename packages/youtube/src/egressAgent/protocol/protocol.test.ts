@@ -88,6 +88,10 @@ describe('the wire table', () => {
         outcome: AgentErrorCode.SourceUnavailable,
         reason: SourceFailureKind.Blocked
       },
+      {
+        outcome: AgentErrorCode.SourceUnavailable,
+        reason: SourceFailureKind.SignIn
+      },
       { outcome: AgentErrorCode.Switching },
       { outcome: AgentErrorCode.Unavailable },
       { outcome: AgentErrorCode.SponsorBlock },
@@ -257,6 +261,12 @@ describe('the response bodies', () => {
     expect(
       parseCheckFacts({ ...CHECK, listing: true, failure: null })
     ).toMatchObject({ listing: true, failure: null });
+    expect(
+      parseCheckFacts({
+        ...CHECK,
+        failure: SourceFailureKind.SignIn
+      })
+    ).toMatchObject({ failure: SourceFailureKind.SignIn });
   });
 
   it('refuses check facts that are not a kind', () => {

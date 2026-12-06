@@ -8,6 +8,7 @@ import {
   TrackFileStatus,
   TrackSourceStatus
 } from '@playliberty/contracts';
+import { SourceFailureKind } from '@playliberty/youtube';
 
 import type { TestContext } from '../../../app/testing/createTestContext.js';
 import { createTestContext } from '../../../app/testing/createTestContext.js';
@@ -26,7 +27,8 @@ import {
   resetDownloadingTracks,
   retryTrack,
   storeThumbnail,
-  storeTrack
+  storeTrack,
+  storedFailureKind
 } from './trackLifecycle.js';
 
 let context: TestContext | undefined;
@@ -178,6 +180,24 @@ describe('storing and failing a claimed download', () => {
     expect(row?.fileStatus).toBe(TrackFileStatus.Failed);
     expect(row?.failureKind).toBe(FailureKind.Unknown);
     expect(row?.failureReason).toBe('the download failed');
+  });
+
+  it('stores the sign-in kind the adapter classified', async () => {
+    context = await createTestContext();
+    const { trackId } = seedTrack(database(), {
+      fileStatus: TrackFileStatus.Downloading,
+      durationSeconds: null
+    });
+
+    const result = failTrack(
+      database(),
+      trackId,
+      storedFailureKind(SourceFailureKind.SignIn),
+      'Sign in to confirm you are not a bot'
+    );
+
+    expect(result.outcome).toBe(TrackTransitionOutcome.Applied);
+    expect(readTrack(trackId)?.failureKind).toBe(FailureKind.SignIn);
   });
 
   it('refuses to fail a stored track', async () => {

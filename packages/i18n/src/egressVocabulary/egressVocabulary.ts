@@ -51,6 +51,8 @@ export function egressReasonLabel(
   switch (reason) {
     case 'blocked':
       return t('egress.reason.blocked');
+    case 'signIn':
+      return t('egress.reason.signIn');
     case 'unavailable':
     case 'private':
       return t('egress.reason.unavailable');

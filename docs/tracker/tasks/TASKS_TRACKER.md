@@ -58,6 +58,8 @@ Actionable tickets with blocking edges, written by `/to-tickets`. One file per t
 | [`49-clients-for-the-library-account-and-egress`](49-clients-for-the-library-account-and-egress.md)                         | resolved | [`48`](48-one-optimistic-frame-and-a-playlist-client.md) | none                                                      |
 | [`50-share-a-track`](18-share-a-track/TICKETS.md)                                                                           | resolved | none                                                     | none                                                      |
 | [`51-the-e2e-projects-own-their-suites`](51-the-e2e-projects-own-their-suites.md)                                           | resolved | none                                                     | none                                                      |
+| [`52-a-failed-exit-returns-to-rotation`](52-a-failed-exit-returns-to-rotation.md)                                           | ready-for-agent | none                                              | none                                                      |
+| [`53-the-bot-check-reads-as-a-sign-in-challenge`](53-the-bot-check-reads-as-a-sign-in-challenge.md)                         | ready-for-agent | none                                              | none                                                      |
 
 Tickets `06` and `07` scaffolded the mobile app and provisioned its access. The rest of spec
 [`19`](../specs/19-the-mobile-shell.md) is in [`19-the-mobile-shell/TICKETS.md`](19-the-mobile-shell/TICKETS.md),

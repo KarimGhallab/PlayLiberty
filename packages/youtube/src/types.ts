@@ -81,6 +81,7 @@ export enum SourceFailureKind {
   Unavailable = 'unavailable',
   Private = 'private',
   Blocked = 'blocked',
+  SignIn = 'signIn',
   Network = 'network',
   Unknown = 'unknown'
 }

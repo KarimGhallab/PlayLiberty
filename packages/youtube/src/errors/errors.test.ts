@@ -60,7 +60,15 @@ describe('the failure vocabulary', () => {
     expect(classifySourceFailure('ERROR: Video unavailable')).toBe(
       SourceFailureKind.Unavailable
     );
+    expect(
+      classifySourceFailure(
+        "ERROR: Sign in to confirm you're not a bot"
+      )
+    ).toBe(SourceFailureKind.SignIn);
     expect(classifySourceFailure('HTTP Error 403: Forbidden')).toBe(
+      SourceFailureKind.Blocked
+    );
+    expect(classifySourceFailure('HTTP Error 429: Too Many Requests')).toBe(
       SourceFailureKind.Blocked
     );
     expect(classifySourceFailure('Connection refused')).toBe(
@@ -82,6 +90,17 @@ describe('the failure vocabulary', () => {
 
       expect(meaning.disposition).toBe(FailureDisposition.ExitFault);
     }
+  });
+
+  it('gives the bot check its own sentence and leaves blocked generic', () => {
+    expect(failureMeaning(SourceFailureKind.SignIn)).toMatchObject({
+      kind: SourceFailureKind.SignIn,
+      disposition: FailureDisposition.ExitFault,
+      sentence: 'YouTube asked this exit to sign in.'
+    });
+    expect(failureMeaning(SourceFailureKind.Blocked).sentence).toBe(
+      'YouTube refused the request from the exit.'
+    );
   });
 
   it('blames the exit for a timeout, a DNS failure and a refused connection', () => {

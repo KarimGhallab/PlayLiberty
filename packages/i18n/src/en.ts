@@ -138,6 +138,7 @@ export const en = {
     noEndpoint: 'Not set',
     reason: {
       blocked: 'YouTube refused the exit.',
+      signIn: 'YouTube asked this exit to sign in.',
       unavailable: 'The check video is unavailable.',
       network: 'The exit could not be reached.',
       unknown: 'The check failed.'
@@ -212,6 +213,7 @@ export const en = {
       unavailable: 'This video is no longer available.',
       private: 'This video is private.',
       blocked: 'YouTube blocked this download.',
+      signIn: 'YouTube asked for a sign-in before this download.',
       network: 'YouTube could not be reached.',
       unknown: 'The download failed.'
     },
