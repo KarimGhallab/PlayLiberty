@@ -1,3 +1,4 @@
+import { usePlayerStore } from './playback/playback';
 import {
   type SourceResolver,
   usePlaybackAudio
@@ -9,12 +10,19 @@ export interface PlayerAudioProps {
   readonly classifyFailure: StreamFailureClassifier;
 }
 
-/** The player's mounting point, so its status updates stay off the app shell. */
-export default function PlayerAudio({
+function ActivePlayerAudio({
   resolveSource,
   classifyFailure
 }: PlayerAudioProps) {
   usePlaybackAudio(resolveSource, classifyFailure);
 
   return null;
+}
+
+/* The audio player is absent at rest so expo-audio does not publish an empty
+ * media session the watch can bind to before playback starts. */
+export default function PlayerAudio(props: PlayerAudioProps) {
+  const currentId = usePlayerStore(state => state.currentId);
+
+  return currentId === null ? null : <ActivePlayerAudio {...props} />;
 }
