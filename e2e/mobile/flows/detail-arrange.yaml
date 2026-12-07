@@ -46,6 +46,7 @@ name: The detail arranges the list and returns to the whole of it
     id: filter-all
 - tapOn:
     id: detail-sort
+    enabled: true
 - extendedWaitUntil:
     visible:
       id: playlist-sort-sheet
@@ -60,6 +61,7 @@ name: The detail arranges the list and returns to the whole of it
     timeout: 15000
 - tapOn:
     id: detail-sort
+    enabled: true
 - extendedWaitUntil:
     visible:
       id: playlist-sort-sheet
@@ -73,6 +75,7 @@ name: The detail arranges the list and returns to the whole of it
 # The reopened sheet reads the saved value, not the choice just made in it.
 - tapOn:
     id: detail-sort
+    enabled: true
 - extendedWaitUntil:
     visible:
       id: playlist-sort-sheet
