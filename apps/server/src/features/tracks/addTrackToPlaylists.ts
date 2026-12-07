@@ -51,7 +51,9 @@ export async function addTrackToPlaylists(
     if (existing !== undefined) {
       existingTrackId = existing.id;
     } else {
-      const source = await context.youtube.listSource(info.url);
+      const source = await context.listingGate.withListingSlot(() =>
+        context.youtube.listSource(info.url)
+      );
       const entry = source.entries[0];
 
       if (entry === undefined) {

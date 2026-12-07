@@ -5,6 +5,7 @@ import type { Config } from '../platform/config/types.js';
 import type { DatabaseHandle } from '../platform/database/client.js';
 import type { MediaPaths } from '../platform/media/mediaPaths.js';
 import type { EventBus } from './events/eventBus/EventBus.js';
+import type { ListingGate } from './listingGate.js';
 import type { IPangolinClient } from './pangolin.js';
 import type { IProvisioningCodes } from './provisioning.js';
 
@@ -17,6 +18,8 @@ export interface AppContext {
   database: DatabaseHandle;
   mediaPaths: MediaPaths;
   youtube: IYoutubeClient;
+  /* The one gate every source listing takes a slot through. */
+  listingGate: ListingGate;
   /* The egress agent: the pool and the loaded config, never a policy. */
   egressAgent: IEgressAgentClient;
   kickDownloads: () => void;

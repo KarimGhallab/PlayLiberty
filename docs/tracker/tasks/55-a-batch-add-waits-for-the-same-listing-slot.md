@@ -1,6 +1,6 @@
 # 55: A batch add waits for the same listing slot
 
-**Status:** blocked
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [`54`](54-a-sync-waits-for-a-listing-slot.md)
 

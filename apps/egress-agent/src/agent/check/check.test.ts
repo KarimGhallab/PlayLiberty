@@ -36,7 +36,7 @@ describe('checkActive', () => {
     });
   });
 
-  it('classifies a blocked listing', async () => {
+  it('classifies a sign-in listing', async () => {
     const facts = await checkActive(
       deps({
         listSource: async () => {
@@ -47,7 +47,7 @@ describe('checkActive', () => {
 
     expect(facts).toMatchObject({
       listing: false,
-      failure: 'blocked',
+      failure: 'signIn',
       exitIp: '185.0.0.9'
     });
   });

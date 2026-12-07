@@ -1,6 +1,6 @@
 # 54: A sync waits for a listing slot
 
-**Status:** ready
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** None. Can start immediately.
 

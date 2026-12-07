@@ -52,6 +52,8 @@ export interface Config {
   egressFailureLimit: number;
   egressDrainTimeoutMs: number;
   egressSwitchCooldownMs: number;
+  /* How many source listings may run at once, taken through the listing gate. */
+  listingConcurrency: number;
   pruneCron: string;
   ytdlpBinary: string;
   youtubeTransport: YoutubeListTransport;
