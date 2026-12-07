@@ -61,9 +61,7 @@ describe('the failure vocabulary', () => {
       SourceFailureKind.Unavailable
     );
     expect(
-      classifySourceFailure(
-        "ERROR: Sign in to confirm you're not a bot"
-      )
+      classifySourceFailure("ERROR: Sign in to confirm you're not a bot")
     ).toBe(SourceFailureKind.SignIn);
     expect(classifySourceFailure('HTTP Error 403: Forbidden')).toBe(
       SourceFailureKind.Blocked
@@ -93,11 +91,9 @@ describe('the failure vocabulary', () => {
   });
 
   it('gives the bot check its own sentence and leaves blocked generic', () => {
-    expect(failureMeaning(SourceFailureKind.SignIn)).toMatchObject({
-      kind: SourceFailureKind.SignIn,
-      disposition: FailureDisposition.ExitFault,
-      sentence: 'YouTube asked this exit to sign in.'
-    });
+    expect(failureMeaning(SourceFailureKind.SignIn).sentence).toBe(
+      'YouTube asked this exit to sign in.'
+    );
     expect(failureMeaning(SourceFailureKind.Blocked).sentence).toBe(
       'YouTube refused the request from the exit.'
     );

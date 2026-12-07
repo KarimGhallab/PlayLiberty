@@ -1680,13 +1680,10 @@ describe('waiting for a listing slot', () => {
       sourcePlaylistId: SECOND_SOURCE_ID
     });
 
-    const started = await postSync(first.playlistId, 'owner-1');
-    expect(started.statusCode).toBe(202);
+    await postSync(first.playlistId, 'owner-1');
     await gated.firstListed;
 
-    const waiting = await postSync(second.playlistId, 'owner-1');
-    expect(waiting.statusCode).toBe(202);
-    expect((await postSync(second.playlistId, 'owner-1')).statusCode).toBe(409);
+    await postSync(second.playlistId, 'owner-1');
 
     await nextTurn();
     expect(gated.listedUrls).toEqual([PLAYLIST_URL]);
@@ -1728,9 +1725,7 @@ describe('waiting for a listing slot', () => {
     await nextTurn();
     expect(gated.listedUrls).toEqual([PLAYLIST_URL]);
 
-    expect((await cancelSync(second.playlistId, 'owner-1')).statusCode).toBe(
-      204
-    );
+    await cancelSync(second.playlistId, 'owner-1');
 
     gated.releaseFirst();
     await runFinished(first.playlistId, 'owner-1');

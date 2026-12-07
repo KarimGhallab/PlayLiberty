@@ -1,6 +1,6 @@
 # 124: A failed exit is never retried
 
-**Status:** ready
+**Status:** done
 **Category:** `bug`
 **Labels:** `bug`, `ready-for-agent`
 **Blocked by:** None. Can start immediately.

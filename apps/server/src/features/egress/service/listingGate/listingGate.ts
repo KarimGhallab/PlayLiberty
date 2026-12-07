@@ -9,8 +9,7 @@ export interface ListingGateOptions {
 
 type Release = () => void;
 
-/* One in-process FIFO gate: at most `concurrency` operations hold a slot.
- * A waiter inherits the freed slot, so no later caller jumps the queue. */
+/* One in-process FIFO gate: at most `concurrency` operations hold a slot. */
 export function createListingGate(options: ListingGateOptions): ListingGate {
   let active = 0;
   const waiting: Array<(release: Release) => void> = [];

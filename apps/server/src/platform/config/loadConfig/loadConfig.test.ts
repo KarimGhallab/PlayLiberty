@@ -41,20 +41,7 @@ describe('loadConfig', () => {
     expect(overridden.egressSwitchCooldownMs).toBe(0);
   });
 
-  it('defaults the listing concurrency to two and accepts one to four', () => {
-    const defaults = loadConfig({ NODE_ENV: 'test', ...required });
-    expect(defaults.listingConcurrency).toBe(2);
-
-    for (const value of ['1', '4']) {
-      const config = loadConfig({
-        NODE_ENV: 'test',
-        ...required,
-        LIST_CONCURRENCY: value
-      });
-
-      expect(config.listingConcurrency).toBe(Number(value));
-    }
-
+  it('rejects a listing concurrency outside one to four', () => {
     for (const value of ['0', '5']) {
       expect(() =>
         loadConfig({

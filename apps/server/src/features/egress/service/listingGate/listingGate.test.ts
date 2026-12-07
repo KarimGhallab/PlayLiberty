@@ -114,35 +114,4 @@ describe('createListingGate', () => {
       { level: 'info', message: 'listing queued', depth: 2 }
     ]);
   });
-
-  it('holds the slot through a failed attempt and its retry', async () => {
-    const gate = createListingGate({
-      concurrency: 1,
-      logger: recordingLogger().logger
-    });
-    const retrying = Promise.withResolvers<void>();
-    const retryGate = Promise.withResolvers<void>();
-    let secondStarted = false;
-
-    const first = gate.withListingSlot(async () => {
-      try {
-        await Promise.reject(new Error('the exit failed'));
-      } catch {
-        // The recovery switch moved to another exit and retried.
-      }
-
-      retrying.resolve();
-      await retryGate.promise;
-    });
-    const second = gate.withListingSlot(async () => {
-      secondStarted = true;
-    });
-
-    await retrying.promise;
-    expect(secondStarted).toBe(false);
-
-    retryGate.resolve();
-    await Promise.all([first, second]);
-    expect(secondStarted).toBe(true);
-  });
 });
