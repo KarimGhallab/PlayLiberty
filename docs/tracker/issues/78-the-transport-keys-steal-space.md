@@ -1,6 +1,6 @@
 # 78: The transport keys steal Space from a focused control
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

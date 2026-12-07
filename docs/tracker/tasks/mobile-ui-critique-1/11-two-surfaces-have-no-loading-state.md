@@ -1,6 +1,6 @@
 # 11: The account sheet and the bare track have no loading state
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [A design critique scores the mobile app 26/40](../../issues/108-a-design-critique-scores-the-mobile-app-26-40.md)
 

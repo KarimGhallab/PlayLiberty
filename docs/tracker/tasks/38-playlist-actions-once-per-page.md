@@ -1,6 +1,6 @@
 # 38: Playlist actions once per page
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

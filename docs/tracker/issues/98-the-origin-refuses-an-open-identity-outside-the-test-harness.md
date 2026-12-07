@@ -1,6 +1,6 @@
 # 98: The origin refuses an open identity outside the test harness
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

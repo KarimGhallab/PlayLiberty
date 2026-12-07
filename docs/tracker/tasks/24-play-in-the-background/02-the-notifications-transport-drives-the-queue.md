@@ -1,6 +1,6 @@
 # 02: The notification's transport drives the queue
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

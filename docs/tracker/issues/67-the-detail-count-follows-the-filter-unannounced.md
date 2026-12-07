@@ -1,6 +1,6 @@
 # 67: The detail count follows the filter without saying so
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

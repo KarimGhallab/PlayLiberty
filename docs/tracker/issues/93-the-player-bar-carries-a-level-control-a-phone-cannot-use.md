@@ -1,6 +1,6 @@
 # 93: The player bar carries a level control a phone cannot use
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

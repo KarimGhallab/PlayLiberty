@@ -1,6 +1,6 @@
 # 23: The origin refuses anything that did not come through the edge
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

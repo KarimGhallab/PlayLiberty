@@ -1,6 +1,6 @@
 # 01: A consumed refresh token returns the current pair
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 
 ## Outcome

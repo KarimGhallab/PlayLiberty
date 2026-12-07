@@ -1,6 +1,6 @@
 # 03: Rename a playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 # 43: Exact duplicate cases
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

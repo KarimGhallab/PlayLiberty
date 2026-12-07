@@ -1,6 +1,6 @@
 # 46: One responder for a refusal, across the Playlist and Track endpoints
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

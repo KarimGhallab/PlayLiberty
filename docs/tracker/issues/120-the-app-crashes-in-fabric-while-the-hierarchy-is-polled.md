@@ -1,6 +1,7 @@
 # 120: The app crashes in Fabric while the hierarchy is polled
 
-**State:** `wontfix`
+**Status:** done
+**Labels:** `wontfix`
 **Category:** `bug`
 
 **Blocked by:** None. Can start immediately.

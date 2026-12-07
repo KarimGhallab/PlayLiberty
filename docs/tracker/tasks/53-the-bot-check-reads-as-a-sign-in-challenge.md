@@ -1,6 +1,6 @@
 # 53: The bot check reads as a sign-in challenge
 
-**Status:** ready-for-agent
+**Status:** ready
 **Labels:** `enhancement`, `ready-for-agent`
 **Source:** [The bot check reads as a generic refusal](../issues/125-the-bot-check-reads-as-a-generic-refusal.md)
 **Blocked by:** None. Can start immediately.

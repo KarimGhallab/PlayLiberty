@@ -1,6 +1,6 @@
 # 65: Make the entry seam the only door
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

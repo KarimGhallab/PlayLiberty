@@ -1,6 +1,6 @@
 # Set a playlist cover on mobile
 
-Status: resolved
+Status: done
 Labels: `enhancement`, `ready-for-agent`
 
 ## Problem Statement

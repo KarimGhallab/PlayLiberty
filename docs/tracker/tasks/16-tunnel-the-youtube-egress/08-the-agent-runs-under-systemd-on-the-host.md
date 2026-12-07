@@ -1,6 +1,6 @@
 # 08: The agent runs under systemd on the host
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

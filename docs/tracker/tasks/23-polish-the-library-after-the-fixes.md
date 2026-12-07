@@ -1,6 +1,6 @@
 # 23: Polish the library after the fixes
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

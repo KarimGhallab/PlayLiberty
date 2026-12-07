@@ -1,6 +1,6 @@
 # 09: The sync band
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

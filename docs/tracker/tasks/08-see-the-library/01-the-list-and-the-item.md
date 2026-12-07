@@ -1,6 +1,6 @@
 # 01: The list and the item
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

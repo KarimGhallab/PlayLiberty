@@ -1,6 +1,6 @@
 # 06: Sign-out revokes the family at the edge
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

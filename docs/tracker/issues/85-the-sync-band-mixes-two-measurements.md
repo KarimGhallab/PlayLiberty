@@ -1,6 +1,6 @@
 # 85: The sync band mixes two measurements
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

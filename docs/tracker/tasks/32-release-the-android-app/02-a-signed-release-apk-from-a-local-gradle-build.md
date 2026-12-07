@@ -1,6 +1,6 @@
 # 02: A signed release APK from a local Gradle build
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

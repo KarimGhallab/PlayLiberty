@@ -1,6 +1,6 @@
 # 51: The e2e projects own their suites
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

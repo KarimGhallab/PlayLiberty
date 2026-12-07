@@ -1,6 +1,6 @@
 # 104: The landing draws every paged list on the way to the current track
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 66: The filter rail hides a chip at desktop widths
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # Upload a playlist cover
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 ## Problem Statement

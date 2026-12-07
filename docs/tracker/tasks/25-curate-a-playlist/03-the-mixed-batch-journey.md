@@ -1,6 +1,6 @@
 # 03: The mixed-batch journey
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

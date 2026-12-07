@@ -1,6 +1,6 @@
 # 06: Enforce the demo ceiling on playlists
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

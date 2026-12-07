@@ -1,6 +1,6 @@
 # 81: A missing thumbnail file draws an empty box
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 01: The stream, and a playlist's sync progress reaches the library
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

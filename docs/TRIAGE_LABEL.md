@@ -1,10 +1,14 @@
 # Triage labels
 
-The skills speak in terms of five canonical triage roles. This file maps those roles to the label strings used in this repo's tracker.
+The skills speak in terms of five canonical triage roles. This file maps those
+roles to the label strings used in this repo's tracker.
 
-## State roles
+Status and labels are separate. Every item carries one `Status` from
+`docs/tracker/TRACKERS.md`. Labels do not replace a status.
 
-Exactly one per triaged issue.
+## Triage labels
+
+At most one per item.
 
 | Role              | Label             | Meaning                                  |
 | ----------------- | ----------------- | ---------------------------------------- |
@@ -23,4 +27,6 @@ Exactly one per categorised issue.
 | `bug`         | `bug`         | Something is broken        |
 | `enhancement` | `enhancement` | New feature or improvement |
 
-When a skill mentions a role (for example "apply the AFK-ready triage label"), use the corresponding label string from these tables. Edit the mapping if the tracker vocabulary changes.
+When a skill mentions a role (for example "apply the AFK-ready triage label"),
+use the corresponding label string from these tables. Edit the mapping if the
+tracker vocabulary changes.

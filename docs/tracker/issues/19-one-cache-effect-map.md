@@ -1,6 +1,6 @@
 # 19: One cache-effect map
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 04: The row's lane and sheet
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

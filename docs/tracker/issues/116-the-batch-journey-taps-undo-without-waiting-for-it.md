@@ -1,6 +1,6 @@
 # 116: The batch journey taps Undo without waiting for it
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 107: Five gaps remain in the mobile UI
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

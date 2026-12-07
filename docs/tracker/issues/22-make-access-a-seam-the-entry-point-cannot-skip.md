@@ -1,6 +1,6 @@
 # 22: Make access a seam the entry point cannot skip
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

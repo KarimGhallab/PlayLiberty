@@ -1,6 +1,6 @@
 # 72: The phone gallery card truncates the playlist name
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 04: The sync line, the state words and the counts
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

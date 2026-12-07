@@ -1,6 +1,6 @@
 # 03: Copy a track's link from its row
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

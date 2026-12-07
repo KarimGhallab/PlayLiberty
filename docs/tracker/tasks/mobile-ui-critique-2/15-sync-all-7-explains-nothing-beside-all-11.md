@@ -1,6 +1,6 @@
 # 15: "Sync all 7" explains nothing beside "All 11"
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Source:** [A second design critique scores the mobile app 26/40](../../issues/123-a-second-design-critique-scores-the-mobile-app-26-40.md)
 

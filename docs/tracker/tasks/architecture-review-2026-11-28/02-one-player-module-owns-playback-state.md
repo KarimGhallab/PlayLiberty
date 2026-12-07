@@ -1,6 +1,6 @@
 # 02: One player module owns playback state
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Blocked by:** None. Can start immediately.
 

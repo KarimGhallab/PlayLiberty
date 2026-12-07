@@ -1,6 +1,6 @@
 # 03: The service follows the queue's lifetime
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

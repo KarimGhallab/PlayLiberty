@@ -1,6 +1,6 @@
 # 04: Move the optimistic patch into the query package
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

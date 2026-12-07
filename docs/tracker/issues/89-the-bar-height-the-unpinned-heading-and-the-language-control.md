@@ -1,6 +1,6 @@
 # 89: The bar height, the unpinned heading and the language control
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

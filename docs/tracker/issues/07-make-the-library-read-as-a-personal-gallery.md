@@ -1,6 +1,6 @@
 # 07: Make the library read as a personal gallery
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

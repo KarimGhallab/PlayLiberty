@@ -1,6 +1,6 @@
 # 01: Scaffold the shared client packages
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

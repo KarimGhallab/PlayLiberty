@@ -1,6 +1,6 @@
 # 04: Treat a SponsorBlock failure as retryable, not a gone video
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

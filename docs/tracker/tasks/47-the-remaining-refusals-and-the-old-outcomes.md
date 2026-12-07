@@ -1,6 +1,6 @@
 # 47: The remaining refusals cross the responder, and the old outcomes go
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 01: Freeze the skip-non-music setting on a playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

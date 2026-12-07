@@ -1,6 +1,6 @@
 # 05: A failed sync changes nothing
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

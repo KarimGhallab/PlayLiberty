@@ -1,6 +1,6 @@
 # 04: The app refreshes before the access token lapses
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

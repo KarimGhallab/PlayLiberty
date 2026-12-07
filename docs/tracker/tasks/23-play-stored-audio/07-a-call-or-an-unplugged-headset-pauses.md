@@ -1,6 +1,6 @@
 # 07: A call or an unplugged headset pauses
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

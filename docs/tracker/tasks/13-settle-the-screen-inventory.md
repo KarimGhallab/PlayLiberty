@@ -1,6 +1,6 @@
 # Settle the screen inventory
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

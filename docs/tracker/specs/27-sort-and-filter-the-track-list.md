@@ -1,6 +1,6 @@
 # Sort and filter the track list on mobile
 
-Status: resolved
+Status: done
 Labels: `enhancement`, `ready-for-agent`
 
 ## Problem Statement

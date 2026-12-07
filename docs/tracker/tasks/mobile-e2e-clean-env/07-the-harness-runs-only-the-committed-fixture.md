@@ -1,6 +1,6 @@
 # 07: The harness runs only the committed fixture
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

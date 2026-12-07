@@ -1,6 +1,6 @@
 # 08: The cover journey
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

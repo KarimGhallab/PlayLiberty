@@ -1,6 +1,6 @@
 # 05: Set a cover from the playlist actions
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

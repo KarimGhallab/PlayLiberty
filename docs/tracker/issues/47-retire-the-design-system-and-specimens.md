@@ -1,6 +1,6 @@
 # 47: Retire the design system and the specimens
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

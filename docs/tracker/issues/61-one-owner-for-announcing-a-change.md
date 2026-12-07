@@ -1,6 +1,6 @@
 # 61: One owner for announcing a change
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

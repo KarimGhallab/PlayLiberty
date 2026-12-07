@@ -1,6 +1,6 @@
 # 14: The detail draws zero-count chips and the gallery hides them
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [A design critique scores the mobile app 26/40](../../issues/108-a-design-critique-scores-the-mobile-app-26-40.md)
 

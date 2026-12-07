@@ -1,6 +1,6 @@
 # 07: The list pages and lands
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

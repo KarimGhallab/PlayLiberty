@@ -1,6 +1,6 @@
 # 04: A sync lists through the tunnel
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

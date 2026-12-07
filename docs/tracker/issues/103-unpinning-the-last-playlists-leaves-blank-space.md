@@ -1,6 +1,6 @@
 # 103: Unpinning the last playlists leaves blank space in the pinned row
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

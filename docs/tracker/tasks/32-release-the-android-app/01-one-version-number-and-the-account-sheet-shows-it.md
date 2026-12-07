@@ -1,6 +1,6 @@
 # 01: One version number, and the account sheet shows it
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # Prepare the production deployment
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 ## Problem Statement

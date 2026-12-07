@@ -1,6 +1,6 @@
 # 06: Recover an interrupted download and stop cleanly
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

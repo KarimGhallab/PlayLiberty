@@ -1,6 +1,6 @@
 # 124: A failed exit is never retried
 
-**State:** `triaged`
+**Status:** ready
 **Category:** `bug`
 **Labels:** `bug`, `ready-for-agent`
 **Blocked by:** None. Can start immediately.

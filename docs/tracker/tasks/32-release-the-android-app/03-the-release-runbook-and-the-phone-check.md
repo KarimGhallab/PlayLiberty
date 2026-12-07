@@ -1,6 +1,6 @@
 # 03: The release runbook and the phone check
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # The mobile shell
 
-Status: resolved
+Status: done
 Labels: `enhancement`, `ready-for-agent`
 
 ## Problem Statement

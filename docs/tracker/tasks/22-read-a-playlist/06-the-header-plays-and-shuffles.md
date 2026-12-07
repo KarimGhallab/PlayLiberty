@@ -1,6 +1,6 @@
 # 06: The header plays and shuffles
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

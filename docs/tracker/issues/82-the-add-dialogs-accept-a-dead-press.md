@@ -1,6 +1,6 @@
 # 82: The add dialogs accept a dead press
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

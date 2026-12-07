@@ -1,6 +1,6 @@
 # 02: Store a track with non-music parts skipped
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

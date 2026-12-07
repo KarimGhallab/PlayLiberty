@@ -1,6 +1,6 @@
 # 42: Type-shape duplication
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 03: Retain a track whose source video is gone
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

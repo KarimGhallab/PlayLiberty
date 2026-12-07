@@ -1,6 +1,6 @@
 # 05: Fetch one fileless track whole
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

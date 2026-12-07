@@ -1,6 +1,6 @@
 # 08: Gate the web client on the role
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

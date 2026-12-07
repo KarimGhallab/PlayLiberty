@@ -1,6 +1,6 @@
 # 03: The link's failing outcomes
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

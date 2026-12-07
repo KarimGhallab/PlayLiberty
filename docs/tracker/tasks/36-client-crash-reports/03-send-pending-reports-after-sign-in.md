@@ -1,6 +1,6 @@
 # 03: Send pending reports after sign-in
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [`02`](02-build-and-store-a-report-on-the-phone.md).
 

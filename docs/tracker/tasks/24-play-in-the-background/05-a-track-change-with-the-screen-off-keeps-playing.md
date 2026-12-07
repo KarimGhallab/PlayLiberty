@@ -1,6 +1,6 @@
 # 05: A track change with the screen off keeps playing
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

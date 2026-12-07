@@ -1,6 +1,6 @@
 # Release the Android app
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 Amended on 2026-11-29. The normal release is built, signed and published by GitHub Actions

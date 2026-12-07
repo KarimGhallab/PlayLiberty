@@ -9,11 +9,11 @@ write-accessible playlists at once".
 The design is settled first: the dialog, and the control's place and access rule, are all decided. The code
 landed with the design, so the set below is the record of what was built rather than a plan to build it.
 
-| Ticket                                                                | Status   | Blocked by                            | Blocks |
-| --------------------------------------------------------------------- | -------- | ------------------------------------- | ------ |
-| [`08-the-add-a-track-control`](08-the-add-a-track-control.md)         | resolved | none                                  | none   |
-| [`09-the-add-a-track-dialog`](09-the-add-a-track-dialog.md)           | resolved | [`08`](08-the-add-a-track-control.md) | none   |
-| [`10-the-add-a-track-e2e-journey`](10-the-add-a-track-e2e-journey.md) | resolved | [`09`](09-the-add-a-track-dialog.md)  | none   |
+| Ticket                                                                | Status | Blocked by                            | Blocks |
+| --------------------------------------------------------------------- | ------ | ------------------------------------- | ------ |
+| [`08-the-add-a-track-control`](08-the-add-a-track-control.md)         | done   | none                                  | none   |
+| [`09-the-add-a-track-dialog`](09-the-add-a-track-dialog.md)           | done   | [`08`](08-the-add-a-track-control.md) | none   |
+| [`10-the-add-a-track-e2e-journey`](10-the-add-a-track-e2e-journey.md) | done   | [`09`](09-the-add-a-track-dialog.md)  | none   |
 
 ## Conventions
 

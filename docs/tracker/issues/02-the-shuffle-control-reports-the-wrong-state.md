@@ -1,6 +1,6 @@
 # 02: The shuffle control reports pressed on every playlist
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

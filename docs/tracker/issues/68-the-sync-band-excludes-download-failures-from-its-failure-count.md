@@ -1,6 +1,6 @@
 # 68: The sync band's failure count excludes download failures
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 05: Share one queue core for the player
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

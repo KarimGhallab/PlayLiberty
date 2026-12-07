@@ -1,6 +1,6 @@
 # 01: Record the batch-add route shape
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

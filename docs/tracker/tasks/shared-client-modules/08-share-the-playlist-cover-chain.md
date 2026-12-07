@@ -1,6 +1,6 @@
 # 08: Share the playlist cover chain
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

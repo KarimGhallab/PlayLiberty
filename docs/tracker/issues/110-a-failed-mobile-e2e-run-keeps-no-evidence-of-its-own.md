@@ -1,6 +1,6 @@
 # 110: A failed mobile e2e run keeps no evidence of its own
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

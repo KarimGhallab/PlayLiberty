@@ -1,6 +1,6 @@
 # 03: One owner for the invalidation map
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

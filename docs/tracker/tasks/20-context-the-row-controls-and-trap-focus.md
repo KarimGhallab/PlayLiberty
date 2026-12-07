@@ -1,6 +1,6 @@
 # 20: Name the row controls and trap the dialog's focus
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 
 ## Outcome

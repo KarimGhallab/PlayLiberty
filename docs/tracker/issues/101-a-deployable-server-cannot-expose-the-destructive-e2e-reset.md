@@ -1,6 +1,6 @@
 # 101: A deployable server cannot expose the destructive e2e reset
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

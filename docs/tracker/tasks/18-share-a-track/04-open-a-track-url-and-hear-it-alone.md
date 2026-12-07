@@ -1,6 +1,6 @@
 # 04: Open a track's own URL and hear it alone
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

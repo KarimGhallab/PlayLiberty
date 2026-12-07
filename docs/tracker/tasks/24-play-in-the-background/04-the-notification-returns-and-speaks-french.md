@@ -1,6 +1,6 @@
 # 04: The notification returns and speaks French
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

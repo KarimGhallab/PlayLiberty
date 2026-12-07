@@ -1,6 +1,6 @@
 # 09: Gate the mobile client on the role
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

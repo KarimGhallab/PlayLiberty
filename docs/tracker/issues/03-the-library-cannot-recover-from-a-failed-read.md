@@ -1,6 +1,6 @@
 # 03: The library cannot recover from a failed read
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

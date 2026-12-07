@@ -1,6 +1,6 @@
 # Define the mobile client stack
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

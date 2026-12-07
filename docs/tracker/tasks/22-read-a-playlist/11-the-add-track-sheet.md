@@ -1,6 +1,6 @@
 # 11: The add-track sheet
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

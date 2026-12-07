@@ -1,6 +1,6 @@
 # 26: A source entry id that is not a video id never reaches the filesystem
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

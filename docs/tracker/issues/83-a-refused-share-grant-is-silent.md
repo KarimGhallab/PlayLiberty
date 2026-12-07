@@ -1,6 +1,6 @@
 # 83: A refused share grant is silent
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

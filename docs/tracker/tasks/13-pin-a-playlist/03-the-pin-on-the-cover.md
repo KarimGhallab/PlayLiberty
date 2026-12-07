@@ -1,6 +1,6 @@
 # 03: The pin on the cover
 
-**Status:** superseded
+**Status:** done
 
 ## Outcome
 

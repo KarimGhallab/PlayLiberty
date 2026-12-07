@@ -1,6 +1,6 @@
 # 06: The bulk sync
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

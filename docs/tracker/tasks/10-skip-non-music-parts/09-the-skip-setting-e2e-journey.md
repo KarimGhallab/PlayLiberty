@@ -1,6 +1,6 @@
 # 09: The skip setting end-to-end journey
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

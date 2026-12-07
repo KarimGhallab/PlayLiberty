@@ -1,6 +1,6 @@
 # 03: A mutation reaches the other screen and the other account
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

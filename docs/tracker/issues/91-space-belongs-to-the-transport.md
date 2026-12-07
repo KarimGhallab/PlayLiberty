@@ -1,6 +1,6 @@
 # 91: Space belongs to the transport, not to the focused control
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

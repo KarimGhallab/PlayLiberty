@@ -1,6 +1,6 @@
 # 11: Prove the demo journey on mobile
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

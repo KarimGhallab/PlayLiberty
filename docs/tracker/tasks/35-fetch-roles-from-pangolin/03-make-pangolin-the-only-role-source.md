@@ -1,6 +1,6 @@
 # 03: Make the Pangolin role the only role source
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

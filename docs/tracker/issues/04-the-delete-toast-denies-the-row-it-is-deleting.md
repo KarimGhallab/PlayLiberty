@@ -1,6 +1,6 @@
 # 04: The delete toast denies the row it is deleting
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

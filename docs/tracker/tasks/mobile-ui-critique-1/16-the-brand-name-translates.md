@@ -1,6 +1,6 @@
 # 16: The brand name translates
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-human`
 **Source:** [A design critique scores the mobile app 26/40](../../issues/108-a-design-critique-scores-the-mobile-app-26-40.md)
 

@@ -1,6 +1,6 @@
 # 32: Wake the worker where the work is queued
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

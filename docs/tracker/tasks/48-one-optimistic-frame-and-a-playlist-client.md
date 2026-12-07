@@ -1,6 +1,6 @@
 # 48: One optimistic frame, and a Playlist client for the detail
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

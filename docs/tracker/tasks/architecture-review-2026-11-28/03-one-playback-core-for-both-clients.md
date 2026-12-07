@@ -1,6 +1,6 @@
 # 03: One playback core for both clients
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [02](02-one-player-module-owns-playback-state.md)
 

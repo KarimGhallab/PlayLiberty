@@ -1,6 +1,6 @@
 # 08: Symbolicate a report and read it with SQL
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [`01`](01-accept-a-client-report.md) and [`07`](07-keep-the-release-artifacts.md).
 

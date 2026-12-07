@@ -1,6 +1,6 @@
 # 06: The add-playlist dialog carries the skip setting
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

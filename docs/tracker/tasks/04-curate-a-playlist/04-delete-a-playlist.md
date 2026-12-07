@@ -1,6 +1,6 @@
 # 04: Delete a playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

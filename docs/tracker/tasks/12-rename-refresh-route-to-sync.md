@@ -1,6 +1,6 @@
 # Rename the manual sync route from /refresh to /sync
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

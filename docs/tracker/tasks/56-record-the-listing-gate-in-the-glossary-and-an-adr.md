@@ -1,6 +1,6 @@
 # 56: Record the listing gate in the glossary and an ADR
 
-**Status:** ready-for-agent
+**Status:** blocked
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [`54`](54-a-sync-waits-for-a-listing-slot.md), [`55`](55-a-batch-add-waits-for-the-same-listing-slot.md)
 

@@ -1,6 +1,6 @@
 # 01: List the accounts on the instance
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

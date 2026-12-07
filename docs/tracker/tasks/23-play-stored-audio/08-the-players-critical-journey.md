@@ -1,6 +1,6 @@
 # 08: The player's critical journey
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

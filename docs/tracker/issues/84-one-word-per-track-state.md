@@ -1,6 +1,6 @@
 # 84: One word per track state
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

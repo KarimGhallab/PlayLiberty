@@ -1,6 +1,6 @@
 # 36: Retire the utils package
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

@@ -1,6 +1,7 @@
 # 112: One stalled flow ends the batch on a different result
 
-**State:** `wontfix`
+**Status:** done
+**Labels:** `wontfix`
 **Category:** `enhancement`
 
 **Blocked by:** None. Can start immediately.

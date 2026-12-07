@@ -1,6 +1,6 @@
 # 04: Draw the custom cover and its fallback
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

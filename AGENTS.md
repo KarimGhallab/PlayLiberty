@@ -57,8 +57,8 @@ The vocabulary is `docs/GLOSSARY.md`; decisions live in `docs/adr/`. Use `/domai
 
 ### Issue tracker
 
-Work is tracked as local markdown under `docs/tracker/`. The board and the tracker conventions are `docs/tracker/issues/ISSUES_TRACKER.md`.
+Work is tracked as local markdown under `docs/tracker/`. The tracker binding and status rules are `docs/tracker/TRACKERS.md`. The board is `docs/tracker/issues/ISSUES_TRACKER.md`.
 
 ### Triage labels
 
-The five canonical state roles plus `bug` and `enhancement`. See `docs/TRIAGE_LABEL.md`.
+The five canonical triage labels plus `bug` and `enhancement`. See `docs/TRIAGE_LABEL.md`.

@@ -1,6 +1,6 @@
 # 19: Record the library item's deliberate actions
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 01: Download and store a pending track
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

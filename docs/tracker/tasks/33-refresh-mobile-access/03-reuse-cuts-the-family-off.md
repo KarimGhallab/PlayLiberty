@@ -1,6 +1,6 @@
 # 03: Reuse cuts the family off
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

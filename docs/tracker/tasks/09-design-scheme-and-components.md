@@ -1,6 +1,6 @@
 # Design the color scheme and components
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,7 @@
 # 102: A background track change goes silent on Android
 
-**State:** `wontfix`
+**Status:** done
+**Labels:** `wontfix`
 **Category:** `bug`
 
 ## Observed

@@ -1,6 +1,6 @@
 # 08: Fetch a fileless track whole from the row
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 # 01: One access act produces the grant or the refusal
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

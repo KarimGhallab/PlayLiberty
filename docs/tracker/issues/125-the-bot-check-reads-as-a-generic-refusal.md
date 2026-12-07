@@ -1,6 +1,6 @@
 # 125: The bot check reads as a generic refusal
 
-**State:** `triaged`
+**Status:** ready
 **Category:** `enhancement`
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** None. Can start immediately.

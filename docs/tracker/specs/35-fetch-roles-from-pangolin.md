@@ -1,6 +1,6 @@
 # Fetch roles from Pangolin
 
-Status: resolved
+Status: done
 Labels: `enhancement`, `ready-for-agent`
 
 ## Problem Statement

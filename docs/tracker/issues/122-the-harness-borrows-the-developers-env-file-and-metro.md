@@ -1,6 +1,6 @@
 # 122: The harness borrows the developer's env file and Metro
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

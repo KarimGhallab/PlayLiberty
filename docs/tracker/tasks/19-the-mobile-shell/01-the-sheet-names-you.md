@@ -1,6 +1,6 @@
 # 01: The account sheet names you
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

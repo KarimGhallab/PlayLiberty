@@ -1,6 +1,6 @@
 # 06: Capture a native exit on Android 11 and later
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [`03`](03-send-pending-reports-after-sign-in.md).
 

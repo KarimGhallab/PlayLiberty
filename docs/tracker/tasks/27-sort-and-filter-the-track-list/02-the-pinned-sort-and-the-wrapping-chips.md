@@ -1,6 +1,6 @@
 # 02: The pinned sort and the wrapping chips
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

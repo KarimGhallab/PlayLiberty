@@ -1,6 +1,6 @@
 # 07: An operator can switch an exit by hand
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

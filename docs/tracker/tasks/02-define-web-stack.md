@@ -1,6 +1,6 @@
 # Define the web client stack
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

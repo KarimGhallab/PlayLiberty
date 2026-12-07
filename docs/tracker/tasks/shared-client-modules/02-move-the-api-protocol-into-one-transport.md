@@ -1,6 +1,6 @@
 # 02: Move the API protocol into one transport
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

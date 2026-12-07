@@ -1,6 +1,6 @@
 # 02: Stop a prune cleanly
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 # 03: Cancel a running sync from the mobile detail
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 18: One owner for the track lifecycle
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

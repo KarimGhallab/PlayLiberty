@@ -1,6 +1,6 @@
 # 01: A failure the screen never explains, and a sync nobody can watch
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug` (the silent failure) with an `enhancement` half (live progress)
 
 ## Outcome

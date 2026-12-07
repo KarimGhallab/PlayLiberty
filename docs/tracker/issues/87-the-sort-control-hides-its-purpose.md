@@ -1,6 +1,6 @@
 # 87: The sort control hides its purpose
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

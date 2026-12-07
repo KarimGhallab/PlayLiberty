@@ -1,6 +1,6 @@
 # 74: The filter chips and the sort are 36px targets
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

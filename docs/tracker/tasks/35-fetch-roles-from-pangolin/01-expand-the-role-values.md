@@ -1,6 +1,6 @@
 # 01: Expand the role values and migrate the stored role
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

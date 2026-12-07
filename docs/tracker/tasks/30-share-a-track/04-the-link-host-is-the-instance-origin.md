@@ -1,6 +1,6 @@
 # 04: The link host is the instance origin
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

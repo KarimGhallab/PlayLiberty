@@ -1,6 +1,6 @@
 # 96: The playlist detail's sync action belongs in the page header
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

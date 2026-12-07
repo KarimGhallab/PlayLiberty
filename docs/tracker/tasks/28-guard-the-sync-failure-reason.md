@@ -1,6 +1,6 @@
 # 28: Guard the sync failure's reason
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

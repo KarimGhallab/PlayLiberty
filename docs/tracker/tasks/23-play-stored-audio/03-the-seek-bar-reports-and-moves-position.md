@@ -1,6 +1,6 @@
 # 03: The seek bar reports and moves position
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 02: The gallery draws the playlists
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

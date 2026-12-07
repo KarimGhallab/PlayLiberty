@@ -1,6 +1,6 @@
 # Client crash reports
 
-Status: resolved
+Status: done
 Labels: `enhancement`, `ready-for-agent`
 
 ## Problem Statement

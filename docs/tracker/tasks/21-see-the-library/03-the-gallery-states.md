@@ -1,6 +1,6 @@
 # 03: The gallery's three other states
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,7 @@
 # 117: The emulator cannot hold the app under test
 
-**State:** `wontfix`
+**Status:** done
+**Labels:** `wontfix`
 **Category:** `bug`
 
 **Blocked by:** None. Can start immediately.

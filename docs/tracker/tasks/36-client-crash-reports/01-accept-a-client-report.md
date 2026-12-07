@@ -1,6 +1,6 @@
 # 01: Accept a client report on the server
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** None.
 

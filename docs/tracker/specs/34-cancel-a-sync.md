@@ -1,6 +1,6 @@
 # Cancel a sync
 
-Status: resolved
+Status: done
 Labels: `enhancement`, `ready-for-agent`
 
 ## Problem Statement

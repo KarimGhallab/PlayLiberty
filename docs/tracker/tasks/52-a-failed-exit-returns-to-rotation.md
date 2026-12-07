@@ -1,6 +1,6 @@
 # 52: A failed exit returns to rotation
 
-**Status:** ready-for-agent
+**Status:** ready
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [A failed exit is never retried](../issues/124-a-failed-exit-is-never-retried.md)
 **Blocked by:** None. Can start immediately.

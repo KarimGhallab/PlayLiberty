@@ -1,6 +1,6 @@
 # 02: The cover sheet saves a chosen image
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

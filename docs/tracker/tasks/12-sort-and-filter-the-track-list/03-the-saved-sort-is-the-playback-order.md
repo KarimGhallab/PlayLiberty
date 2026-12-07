@@ -1,6 +1,6 @@
 # 03: The saved sort is the playback order
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

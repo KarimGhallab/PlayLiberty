@@ -1,6 +1,6 @@
 # Provision mobile access through browser SSO
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

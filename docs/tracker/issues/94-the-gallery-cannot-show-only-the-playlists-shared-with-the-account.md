@@ -1,6 +1,6 @@
 # 94: The gallery cannot show only the playlists shared with the account
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

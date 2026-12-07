@@ -1,6 +1,6 @@
 # 01: The saved sort on a playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

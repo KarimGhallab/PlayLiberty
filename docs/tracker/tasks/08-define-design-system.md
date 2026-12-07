@@ -1,6 +1,6 @@
 # Define the design system token layer
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 01: The playlist link opens at its track
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

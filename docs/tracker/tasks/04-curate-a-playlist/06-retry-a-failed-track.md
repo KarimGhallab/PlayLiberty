@@ -1,6 +1,6 @@
 # 06: Retry a failed track
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

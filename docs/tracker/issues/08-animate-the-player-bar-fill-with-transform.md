@@ -1,6 +1,6 @@
 # 08: Animate the player-bar fill with transform, not width
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

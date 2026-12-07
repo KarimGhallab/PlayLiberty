@@ -1,6 +1,6 @@
 # 76: Failures cannot be retried in bulk
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 02: Build and store a report on the phone
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [`01`](01-accept-a-client-report.md).
 

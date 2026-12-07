@@ -1,6 +1,6 @@
 # 105: The mobile app's UI misses its contract
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

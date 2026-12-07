@@ -1,6 +1,6 @@
 # 37: One fixture module for the server test data
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

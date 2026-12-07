@@ -1,6 +1,6 @@
 # 01: The exchange issues the pair and the app holds one record
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

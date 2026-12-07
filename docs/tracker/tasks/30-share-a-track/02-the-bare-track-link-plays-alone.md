@@ -1,6 +1,6 @@
 # 02: The bare track link plays alone
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

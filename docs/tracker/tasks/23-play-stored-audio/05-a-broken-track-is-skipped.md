@@ -1,6 +1,6 @@
 # 05: A broken track is skipped and a refusal is explained
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

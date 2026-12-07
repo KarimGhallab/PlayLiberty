@@ -1,6 +1,6 @@
 # 31: The library at phone width is a card grid
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

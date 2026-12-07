@@ -1,6 +1,6 @@
 # 58: The web client's unkept contracts
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 **Blocked by:** None. Can start immediately.

@@ -1,6 +1,6 @@
 # 45: e2e presentation and fully-shadowed journeys
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

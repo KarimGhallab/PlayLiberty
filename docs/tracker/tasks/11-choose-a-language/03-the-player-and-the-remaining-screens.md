@@ -1,6 +1,6 @@
 # 03: The player and the remaining screens
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

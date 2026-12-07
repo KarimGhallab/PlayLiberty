@@ -1,6 +1,6 @@
 # 06: Five failures rotate the exit, and an exhausted pool blocks the sync
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

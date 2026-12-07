@@ -1,6 +1,6 @@
 # 04: One view model for the Playlist detail screen
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** None. Can start immediately.
 

@@ -1,6 +1,6 @@
 # 09: The gallery journeys
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

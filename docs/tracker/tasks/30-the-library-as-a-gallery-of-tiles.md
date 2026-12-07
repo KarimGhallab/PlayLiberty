@@ -1,6 +1,6 @@
 # 30: The library as a gallery of tiles
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

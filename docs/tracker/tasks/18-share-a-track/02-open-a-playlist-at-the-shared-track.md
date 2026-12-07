@@ -1,6 +1,6 @@
 # 02: Open a playlist at the shared track
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

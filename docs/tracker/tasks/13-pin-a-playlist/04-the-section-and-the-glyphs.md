@@ -1,6 +1,6 @@
 # 04: The section in the design and the two glyphs in the pinned set
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 10: One action per egress row, named for what it does
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

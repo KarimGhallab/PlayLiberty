@@ -1,6 +1,6 @@
 # 02: Build the production deployment script
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

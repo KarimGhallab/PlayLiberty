@@ -1,6 +1,6 @@
 # 01: Read the tracks of a playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 # 02: The audio element and the browser controls
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

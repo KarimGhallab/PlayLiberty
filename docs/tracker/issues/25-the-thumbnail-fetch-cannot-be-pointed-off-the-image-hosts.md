@@ -1,6 +1,6 @@
 # 25: The thumbnail fetch cannot be pointed off the image hosts
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

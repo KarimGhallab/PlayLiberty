@@ -1,6 +1,6 @@
 # 03: The two actions and the busy card
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

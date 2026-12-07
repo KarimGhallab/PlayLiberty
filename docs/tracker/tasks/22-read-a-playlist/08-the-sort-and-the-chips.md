@@ -1,6 +1,6 @@
 # 08: The sort and the chips
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

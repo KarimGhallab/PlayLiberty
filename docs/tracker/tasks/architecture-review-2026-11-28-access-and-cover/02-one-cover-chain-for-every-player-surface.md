@@ -1,6 +1,6 @@
 # 02: One cover chain for every player surface
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 
 ## Outcome

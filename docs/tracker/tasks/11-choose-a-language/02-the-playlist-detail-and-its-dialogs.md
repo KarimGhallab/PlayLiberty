@@ -1,6 +1,6 @@
 # 02: The playlist detail and its dialogs
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

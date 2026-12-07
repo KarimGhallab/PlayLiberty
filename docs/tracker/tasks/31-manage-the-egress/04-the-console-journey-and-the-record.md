@@ -1,6 +1,6 @@
 # 04: The console journey and the record
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

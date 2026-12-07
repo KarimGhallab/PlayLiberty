@@ -1,6 +1,6 @@
 # 111: A crashed app is reported as a screen that never appeared
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

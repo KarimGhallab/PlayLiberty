@@ -1,6 +1,6 @@
 # 03: Revoke a share
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,7 @@
 # 119: The harness writes its data to an NTFS mount
 
-**State:** `wontfix`
+**Status:** done
+**Labels:** `wontfix`
 **Category:** `bug`
 
 **Blocked by:** None. Can start immediately.

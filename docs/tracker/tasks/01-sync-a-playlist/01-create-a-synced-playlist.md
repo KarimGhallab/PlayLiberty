@@ -1,6 +1,6 @@
 # 01: Create a synced playlist and run its first sync
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 # 04: Route every credentialed request through one session
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 
 ## Outcome

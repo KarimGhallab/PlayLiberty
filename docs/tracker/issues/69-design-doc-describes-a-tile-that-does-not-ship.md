@@ -1,6 +1,6 @@
 # 69: DESIGN.md describes a library tile that does not ship
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

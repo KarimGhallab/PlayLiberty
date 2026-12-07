@@ -1,6 +1,6 @@
 # 34: One writability rule
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

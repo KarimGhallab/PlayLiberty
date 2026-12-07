@@ -1,6 +1,6 @@
 # 38: One dismissible-menu seam
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome
