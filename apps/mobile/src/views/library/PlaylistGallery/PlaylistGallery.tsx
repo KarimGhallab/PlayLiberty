@@ -100,25 +100,15 @@ import { clampScrollOffset } from './clampScrollOffset';
 
 const LOAD_MORE_DISTANCE = tokenLength('space-9') * 8;
 
-type GalleryRow =
-  | {
-      readonly kind: 'heading';
-      readonly key: string;
-      readonly group: 'syncing';
-      readonly title: string;
-    }
-  | {
-      readonly kind: 'cards';
-      readonly key: string;
-      readonly group: 'syncing' | 'rest';
-      readonly items: readonly PlaylistWithCounts[];
-    };
+interface GalleryRow {
+  readonly key: string;
+  readonly items: readonly PlaylistWithCounts[];
+}
 
 /* The grid rows are pre-chunked, so one list row is one line of cards. */
 function cardRows(
   items: readonly PlaylistWithCounts[],
-  columns: number,
-  group: 'syncing' | 'rest'
+  columns: number
 ): GalleryRow[] {
   const rows: GalleryRow[] = [];
 
@@ -126,9 +116,7 @@ function cardRows(
     const chunk = items.slice(start, start + columns);
 
     rows.push({
-      kind: 'cards',
-      key: chunk[0]?.id ?? `${group}-${start}`,
-      group,
+      key: chunk[0]?.id ?? `rest-${start}`,
       items: chunk
     });
   }
@@ -339,20 +327,8 @@ export default function PlaylistGallery({
     }
   }, [scope, hasShared, onScopeChange]);
 
-  const { pinned, syncing, rest } = groupPlaylists(visibleItems);
-  const rows: GalleryRow[] = [];
-
-  if (syncing.length > 0) {
-    rows.push({
-      kind: 'heading',
-      key: 'syncing-heading',
-      group: 'syncing',
-      title: t('library.syncing')
-    });
-    rows.push(...cardRows(syncing, columns, 'syncing'));
-  }
-
-  rows.push(...cardRows(rest, columns, 'rest'));
+  const { pinned, rest } = groupPlaylists(visibleItems);
+  const rows = cardRows(rest, columns);
   const failureMessage =
     problemDetail(
       t,
@@ -709,26 +685,18 @@ export default function PlaylistGallery({
       />
     );
 
-  const renderRow = ({ item }: { item: GalleryRow }): ReactElement =>
-    item.kind === 'heading' ? (
-      <Text
-        accessibilityRole="header"
-        testID={`gallery-heading-${item.group}`}
-        style={styles.heading}>
-        {item.title}
-      </Text>
-    ) : (
-      <View style={styles.row}>
-        {item.items.map(playlist => (
-          <View
-            key={playlist.id}
-            testID="gallery-cell"
-            style={{ width: columnWidth }}>
-            {cardFor(playlist, item.group)}
-          </View>
-        ))}
-      </View>
-    );
+  const renderRow = ({ item }: { item: GalleryRow }): ReactElement => (
+    <View style={styles.row}>
+      {item.items.map(playlist => (
+        <View
+          key={playlist.id}
+          testID="gallery-cell"
+          style={{ width: columnWidth }}>
+          {cardFor(playlist, 'rest')}
+        </View>
+      ))}
+    </View>
+  );
 
   const pinnedHeader =
     pinned.length === 0 ? null : (

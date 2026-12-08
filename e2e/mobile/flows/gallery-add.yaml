@@ -45,9 +45,9 @@ name: A known source is added again and re-syncs instead of duplicating
     notVisible:
       id: add-sheet
     timeout: 60000
-# The server started the existing playlist's re-sync; the heading only shows
-# while a sync is running.
+# The server started the existing playlist's re-sync; the card's state line
+# only shows while a sync is running.
 - extendedWaitUntil:
     visible:
-      id: gallery-heading-syncing
+      text: Syncing
     timeout: 30000

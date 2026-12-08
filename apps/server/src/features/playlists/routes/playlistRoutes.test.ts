@@ -561,7 +561,7 @@ describe('GET /playlists', () => {
     expect(page.total).toBe(4);
   });
 
-  it('leads the rest with a playlist whose first sync is still running', async () => {
+  it('keeps a playlist whose first sync is still running in name order', async () => {
     context = await createTestContext();
     const owner = seedAccount(context.database);
     const pinned = seedPlaylist(context.database, owner.accountId, {
@@ -572,8 +572,7 @@ describe('GET /playlists', () => {
       name: 'Alpha',
       createdAt: '2026-09-01T10:00:00.000Z'
     });
-    /* The first sync names the row after its source id; 'PL...' would sort in
-     * the middle without the processing rank. */
+    /* A running sync does not rank the row. Its source id sorts by name. */
     seedPlaylist(context.database, owner.accountId, {
       name: 'PLstillrunning',
       syncStatus: PlaylistSyncStatus.Syncing,
@@ -593,8 +592,8 @@ describe('GET /playlists', () => {
 
     expect(page.items.map(item => item.name)).toEqual([
       'Pinned',
-      'PLstillrunning',
       'Alpha',
+      'PLstillrunning',
       'Zebra'
     ]);
   });

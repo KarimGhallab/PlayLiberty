@@ -62,7 +62,6 @@ export const fr: Messages = {
     loading: 'Chargement des playlists.',
     readFailed: 'Impossible de charger les playlists.',
     pinned: 'Épinglées',
-    syncing: 'Synchronisation en cours',
     scopeAll: 'Toutes',
     scopeShared: 'Partagées',
     scopeLabel: 'Filtrer par propriétaire',

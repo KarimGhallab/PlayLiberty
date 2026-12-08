@@ -86,7 +86,6 @@ export default function LibraryPage() {
     null
   );
   const pinnedHeadingId = useId();
-  const syncingHeadingId = useId();
   const addReasonId = useId();
   const actions = usePlaylistActions({
     defer: deferred.defer,
@@ -178,7 +177,7 @@ export default function LibraryPage() {
   /*
    * The page filters and never sorts, so every group keeps the server's order.
    */
-  const { pinned, syncing, rest } = groupPlaylists(visibleItems);
+  const { pinned, rest } = groupPlaylists(visibleItems);
 
   const groups: readonly {
     readonly key: string;
@@ -191,12 +190,6 @@ export default function LibraryPage() {
       heading: t('library.pinned'),
       headingId: pinnedHeadingId,
       items: pinned
-    },
-    {
-      key: 'syncing',
-      heading: t('library.syncing'),
-      headingId: syncingHeadingId,
-      items: syncing
     },
     { key: 'rest', heading: null, headingId: null, items: rest }
   ];

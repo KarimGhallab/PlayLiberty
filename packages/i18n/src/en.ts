@@ -58,7 +58,6 @@ export const en = {
     loading: 'Loading playlists.',
     readFailed: 'Playlists could not be loaded.',
     pinned: 'Pinned',
-    syncing: 'Syncing',
     scopeAll: 'All',
     scopeShared: 'Shared',
     scopeLabel: 'Filter by owner',

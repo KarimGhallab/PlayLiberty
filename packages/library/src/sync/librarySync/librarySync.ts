@@ -26,7 +26,6 @@ export interface StatusTotals {
 
 export interface PlaylistGroups {
   readonly pinned: readonly PlaylistWithCounts[];
-  readonly syncing: readonly PlaylistWithCounts[];
   readonly rest: readonly PlaylistWithCounts[];
 }
 
@@ -55,21 +54,14 @@ export function statusTotals(
   return { counts, remoteRemoved };
 }
 
-/* A pin outranks a running first sync, so the transient group holds the
- * unpinned rows only. */
+/* A pin decides the group. Sync state never moves a row. */
 export function groupPlaylists(
   items: readonly PlaylistWithCounts[]
 ): PlaylistGroups {
   const pinned = items.filter(item => item.pinned);
-  const unpinned = items.filter(item => !item.pinned);
-  const syncing = unpinned.filter(
-    item => item.syncStatus === PlaylistSyncStatus.Syncing
-  );
-  const rest = unpinned.filter(
-    item => item.syncStatus !== PlaylistSyncStatus.Syncing
-  );
+  const rest = items.filter(item => !item.pinned);
 
-  return { pinned, syncing, rest };
+  return { pinned, rest };
 }
 
 export interface BulkSyncNotice {
