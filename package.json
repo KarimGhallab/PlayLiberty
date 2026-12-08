@@ -51,7 +51,7 @@
   },
   "keywords": [],
   "license": "ISC",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.15.0",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@trivago/prettier-plugin-sort-imports": "^6.1.0",
