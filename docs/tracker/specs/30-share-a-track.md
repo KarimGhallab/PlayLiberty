@@ -1,6 +1,6 @@
 # Share a track on mobile
 
-Status: resolved
+Status: done
 Labels: `enhancement`, `ready-for-agent`
 
 ## Problem Statement

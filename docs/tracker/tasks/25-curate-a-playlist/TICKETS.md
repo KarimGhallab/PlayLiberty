@@ -6,13 +6,13 @@ Spec [`22`](../../specs/22-read-a-playlist.md) already landed the add-track shee
 first-page note, discard guard, busy state and three outcomes; remove with undo; the deferred delete that returns to
 the gallery; retry and fetch whole; the sync band's Retry failed; the skip switch; and the gallery's actions sheet
 with pin, sync and delete. This set carries the delta: the consolidated actions sheet on both surfaces, rename, and
-the mixed-batch journey. It does not re-open the resolved surfaces.
+the mixed-batch journey. It does not re-open the done surfaces.
 
-| Ticket                                                                              | Status   | Blocked by                                       | Blocks                          |
-| ----------------------------------------------------------------------------------- | -------- | ------------------------------------------------ | ------------------------------- |
-| [`01-one-actions-sheet-on-both-surfaces`](01-one-actions-sheet-on-both-surfaces.md) | resolved | none                                             | [`02`](02-rename-a-playlist.md) |
-| [`02-rename-a-playlist`](02-rename-a-playlist.md)                                   | resolved | [`01`](01-one-actions-sheet-on-both-surfaces.md) | none                            |
-| [`03-the-mixed-batch-journey`](03-the-mixed-batch-journey.md)                       | resolved | none                                             | none                            |
+| Ticket                                                                              | Status | Blocked by                                       | Blocks                          |
+| ----------------------------------------------------------------------------------- | ------ | ------------------------------------------------ | ------------------------------- |
+| [`01-one-actions-sheet-on-both-surfaces`](01-one-actions-sheet-on-both-surfaces.md) | done   | none                                             | [`02`](02-rename-a-playlist.md) |
+| [`02-rename-a-playlist`](02-rename-a-playlist.md)                                   | done   | [`01`](01-one-actions-sheet-on-both-surfaces.md) | none                            |
+| [`03-the-mixed-batch-journey`](03-the-mixed-batch-journey.md)                       | done   | none                                             | none                            |
 
 ## Conventions
 

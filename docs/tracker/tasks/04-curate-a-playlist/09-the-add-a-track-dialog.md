@@ -1,6 +1,6 @@
 # The add-a-track dialog
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 # 07: Show the skip setting read-only
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

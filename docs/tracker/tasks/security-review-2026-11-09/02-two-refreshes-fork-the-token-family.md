@@ -1,6 +1,6 @@
 # 02: Two refreshes fork the token family
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 
 ## Outcome

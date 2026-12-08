@@ -1,6 +1,6 @@
 # 36: One access rule, one module
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

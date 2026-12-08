@@ -5,15 +5,15 @@ Tickets for [`04-curate-a-playlist`](../../specs/04-curate-a-playlist.md). This 
 [`09-keep-the-screens-current`](../../specs/09-keep-the-screens-current.md), where this file first sent them and
 where nothing picked them up.
 
-| Ticket                                                                              | Status   | Blocked by                                     | Blocks                                           |
-| ----------------------------------------------------------------------------------- | -------- | ---------------------------------------------- | ------------------------------------------------ |
-| [`01-record-the-batch-add-route-shape`](01-record-the-batch-add-route-shape.md)     | resolved | none                                           | [`02`](02-add-a-video-to-several-playlists.md)   |
-| [`02-add-a-video-to-several-playlists`](02-add-a-video-to-several-playlists.md)     | resolved | [`01`](01-record-the-batch-add-route-shape.md) | none                                             |
-| [`03-rename-a-playlist`](03-rename-a-playlist.md)                                   | resolved | none                                           | none                                             |
-| [`04-delete-a-playlist`](04-delete-a-playlist.md)                                   | resolved | none                                           | none                                             |
-| [`05-remove-a-track-from-a-playlist`](05-remove-a-track-from-a-playlist.md)         | resolved | none                                           | [`07`](07-a-returned-video-is-treated-as-new.md) |
-| [`06-retry-a-failed-track`](06-retry-a-failed-track.md)                             | resolved | none                                           | none                                             |
-| [`07-a-returned-video-is-treated-as-new`](07-a-returned-video-is-treated-as-new.md) | resolved | [`05`](05-remove-a-track-from-a-playlist.md)   | none                                             |
+| Ticket                                                                              | Status | Blocked by                                     | Blocks                                           |
+| ----------------------------------------------------------------------------------- | ------ | ---------------------------------------------- | ------------------------------------------------ |
+| [`01-record-the-batch-add-route-shape`](01-record-the-batch-add-route-shape.md)     | done   | none                                           | [`02`](02-add-a-video-to-several-playlists.md)   |
+| [`02-add-a-video-to-several-playlists`](02-add-a-video-to-several-playlists.md)     | done   | [`01`](01-record-the-batch-add-route-shape.md) | none                                             |
+| [`03-rename-a-playlist`](03-rename-a-playlist.md)                                   | done   | none                                           | none                                             |
+| [`04-delete-a-playlist`](04-delete-a-playlist.md)                                   | done   | none                                           | none                                             |
+| [`05-remove-a-track-from-a-playlist`](05-remove-a-track-from-a-playlist.md)         | done   | none                                           | [`07`](07-a-returned-video-is-treated-as-new.md) |
+| [`06-retry-a-failed-track`](06-retry-a-failed-track.md)                             | done   | none                                           | none                                             |
+| [`07-a-returned-video-is-treated-as-new`](07-a-returned-video-is-treated-as-new.md) | done   | [`05`](05-remove-a-track-from-a-playlist.md)   | none                                             |
 
 ## Conventions
 

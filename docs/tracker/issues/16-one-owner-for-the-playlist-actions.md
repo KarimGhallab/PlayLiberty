@@ -1,6 +1,6 @@
 # 16: One owner for the playlist actions
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

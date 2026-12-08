@@ -1,6 +1,6 @@
 # Expose the last sync run
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

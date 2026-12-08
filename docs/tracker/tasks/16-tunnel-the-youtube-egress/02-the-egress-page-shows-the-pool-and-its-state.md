@@ -1,6 +1,6 @@
 # 02: The egress page shows the pool and its state
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

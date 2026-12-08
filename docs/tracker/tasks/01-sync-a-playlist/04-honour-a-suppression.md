@@ -1,6 +1,6 @@
 # 04: Honour a removed track
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

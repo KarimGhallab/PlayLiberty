@@ -1,6 +1,6 @@
 # 05: A track downloads through the tunnel
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 07: Single-choice groups announce as radios
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [The mobile app's UI misses its contract](../../issues/105-the-mobile-apps-ui-misses-its-contract.md)
 

@@ -1,6 +1,6 @@
 # 88: Quiet the gallery's filled play
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

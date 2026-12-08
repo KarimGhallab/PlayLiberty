@@ -1,6 +1,6 @@
 # 114: The undo window spends its first seconds behind the sheet
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

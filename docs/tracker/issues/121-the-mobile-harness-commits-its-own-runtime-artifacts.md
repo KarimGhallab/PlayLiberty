@@ -1,6 +1,6 @@
 # 121: The mobile harness commits its own runtime artifacts
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

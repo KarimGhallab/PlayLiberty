@@ -1,6 +1,6 @@
 # Design the library screen
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

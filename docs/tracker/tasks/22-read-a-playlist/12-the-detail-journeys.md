@@ -1,6 +1,6 @@
 # 12: The detail journeys
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

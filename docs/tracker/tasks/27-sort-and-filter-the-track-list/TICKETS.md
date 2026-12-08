@@ -8,14 +8,14 @@ filter-empty state with Show all, and both controls disabled while shuffled and 
 carries the delta: the queue order, the pinned band and the journey.
 
 Shipped differently: after `02` and `03`, the owner revised the control block to one rail below the header, with a
-vertical rule between the sort and the chips and the rail scrolling sideways. The resolved tickets record the pinned
+vertical rule between the sort and the chips and the rail scrolling sideways. The done tickets record the pinned
 band they were cut against.
 
-| Ticket                                                                                      | Status   | Blocked by                                           | Blocks                              |
-| ------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------- | ----------------------------------- |
-| [`01-the-saved-sort-orders-the-queue`](01-the-saved-sort-orders-the-queue.md)               | resolved | none                                                 | none                                |
-| [`02-the-pinned-sort-and-the-wrapping-chips`](02-the-pinned-sort-and-the-wrapping-chips.md) | resolved | none                                                 | [`03`](03-the-arranging-journey.md) |
-| [`03-the-arranging-journey`](03-the-arranging-journey.md)                                   | resolved | [`02`](02-the-pinned-sort-and-the-wrapping-chips.md) | none                                |
+| Ticket                                                                                      | Status | Blocked by                                           | Blocks                              |
+| ------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------- | ----------------------------------- |
+| [`01-the-saved-sort-orders-the-queue`](01-the-saved-sort-orders-the-queue.md)               | done   | none                                                 | none                                |
+| [`02-the-pinned-sort-and-the-wrapping-chips`](02-the-pinned-sort-and-the-wrapping-chips.md) | done   | none                                                 | [`03`](03-the-arranging-journey.md) |
+| [`03-the-arranging-journey`](03-the-arranging-journey.md)                                   | done   | [`02`](02-the-pinned-sort-and-the-wrapping-chips.md) | none                                |
 
 ## Conventions
 

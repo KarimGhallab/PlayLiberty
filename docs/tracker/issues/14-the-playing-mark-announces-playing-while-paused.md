@@ -1,6 +1,6 @@
 # 14: The playing mark announces "Playing" while paused
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

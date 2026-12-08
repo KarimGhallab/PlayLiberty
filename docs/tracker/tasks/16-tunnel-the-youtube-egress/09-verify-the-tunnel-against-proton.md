@@ -1,6 +1,6 @@
 # 09: Verify the tunnel against Proton on the host
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-human`
 
 ## Outcome

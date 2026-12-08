@@ -1,6 +1,6 @@
 # 12: The player seeker and the volume rail fail touch
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

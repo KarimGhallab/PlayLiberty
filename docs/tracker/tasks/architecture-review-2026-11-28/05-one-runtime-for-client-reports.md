@@ -1,6 +1,6 @@
 # 05: One runtime for client reports
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Blocked by:** None. Can start immediately.
 

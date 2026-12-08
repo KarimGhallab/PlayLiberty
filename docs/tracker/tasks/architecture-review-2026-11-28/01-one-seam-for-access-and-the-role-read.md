@@ -1,6 +1,6 @@
 # 01: One seam for access and the Role read
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** None. Can start immediately.
 

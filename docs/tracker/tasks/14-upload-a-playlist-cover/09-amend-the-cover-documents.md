@@ -1,6 +1,6 @@
 # 09: Amend the cover documents
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

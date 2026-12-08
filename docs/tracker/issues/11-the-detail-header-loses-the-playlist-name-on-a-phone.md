@@ -1,6 +1,6 @@
 # 11: The detail header loses the playlist name on a phone
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

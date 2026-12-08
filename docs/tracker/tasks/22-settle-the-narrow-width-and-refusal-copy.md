@@ -1,6 +1,6 @@
 # 22: Settle the web client's narrow width and the refusal copy
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 # 10: Reduce Motion is the default until the system answers
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [The mobile UI still misses its contract](../../issues/106-the-mobile-ui-still-misses-its-contract.md)
 

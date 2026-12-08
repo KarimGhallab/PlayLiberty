@@ -1,6 +1,6 @@
 # 10: Prove the demo journey on the web
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

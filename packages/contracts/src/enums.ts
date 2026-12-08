@@ -52,6 +52,7 @@ export enum FailureKind {
   Unavailable = 'unavailable',
   Private = 'private',
   Blocked = 'blocked',
+  SignIn = 'signIn',
   Network = 'network',
   Unknown = 'unknown'
 }

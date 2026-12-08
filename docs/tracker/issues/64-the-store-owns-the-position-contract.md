@@ -1,6 +1,6 @@
 # 64: The store owns the position contract
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

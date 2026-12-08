@@ -1,6 +1,6 @@
 # 01: The detail reads a playlist
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

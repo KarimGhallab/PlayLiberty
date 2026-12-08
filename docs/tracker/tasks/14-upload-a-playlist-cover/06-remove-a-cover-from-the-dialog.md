@@ -1,6 +1,6 @@
 # 06: Remove a cover from the dialog
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

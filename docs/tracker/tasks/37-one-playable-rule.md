@@ -1,6 +1,6 @@
 # 37: One playable rule
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

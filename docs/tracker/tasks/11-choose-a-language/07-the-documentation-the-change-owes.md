@@ -1,6 +1,6 @@
 # 07: The documentation the change owes
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

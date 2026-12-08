@@ -1,6 +1,6 @@
 # 07: Prune unreferenced cover files
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

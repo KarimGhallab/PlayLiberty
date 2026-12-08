@@ -1,6 +1,6 @@
 # 07: The production instance holds the Pangolin key as a secret
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

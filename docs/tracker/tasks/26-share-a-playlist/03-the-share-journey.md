@@ -1,6 +1,6 @@
 # 03: The share journey
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 06: The arranging journey
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

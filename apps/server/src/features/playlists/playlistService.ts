@@ -14,7 +14,6 @@ import type {
 } from '@playliberty/contracts';
 import {
   PlaylistSort,
-  PlaylistSyncStatus,
   REMOTE_REMOVED,
   TrackFileStatus,
   TrackSourceStatus
@@ -127,19 +126,6 @@ function readPlaylist(
  * folds case and accents together. */
 const byName = new Intl.Collator('en', { sensitivity: 'base' });
 
-/* Pins lead, then first-sync playlists, then the rest, name order within each.
- * A starting playlist is named by its source id and would sort there. */
-function groupRank(
-  pinnedAt: string | null,
-  syncStatus: PlaylistSyncStatus
-): number {
-  if (pinnedAt !== null) {
-    return 0;
-  }
-
-  return syncStatus === PlaylistSyncStatus.Syncing ? 1 : 2;
-}
-
 export function listPlaylistsForAccount(
   database: DatabaseHandle,
   accountId: string,
@@ -164,12 +150,11 @@ export function listPlaylistsForAccount(
     .orderBy(asc(sql`${playlists}.rowid`))
     .all();
 
-  /* Sorted in JS: SQLite has no ICU, so `order by name` would place "Été" after
-   * "Zebra". The whole list is sorted; that comparison cannot be a LIMIT. */
+  /* Pins lead, then name order. Sync state never ranks a row. JS collator
+   * because SQLite has no ICU, and the whole list sorts before the slice. */
   const ordered = [...visibleRows].sort(
     (left, right) =>
-      groupRank(left.pinnedAt, left.playlist.syncStatus) -
-        groupRank(right.pinnedAt, right.playlist.syncStatus) ||
+      (left.pinnedAt === null ? 1 : 0) - (right.pinnedAt === null ? 1 : 0) ||
       byName.compare(left.playlist.name, right.playlist.name)
   );
 

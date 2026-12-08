@@ -1,6 +1,6 @@
 # 02: The console reads the pool behind the admin gate
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

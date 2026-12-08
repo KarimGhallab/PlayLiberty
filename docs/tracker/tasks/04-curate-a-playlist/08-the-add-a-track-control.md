@@ -1,6 +1,6 @@
 # The add-a-track control
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -287,7 +287,20 @@ async function reconcile(
       throw new Error('The playlist has no source URL to read.');
     }
 
-    const source = await context.youtube.listSource(playlist.sourceUrl);
+    const sourceUrl = playlist.sourceUrl;
+    const source = await context.listingGate.withListingSlot(async () => {
+      /* A wait on the gate is not a promise to read: a run cancelled meanwhile
+       * spends no listing. */
+      if (!runIsRunning(database, runId)) {
+        return null;
+      }
+
+      return context.youtube.listSource(sourceUrl);
+    });
+
+    if (source === null) {
+      return;
+    }
 
     if (!runIsRunning(database, runId)) {
       return;

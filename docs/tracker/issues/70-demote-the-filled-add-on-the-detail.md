@@ -1,6 +1,6 @@
 # 70: Demote the filled add on the playlist detail
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

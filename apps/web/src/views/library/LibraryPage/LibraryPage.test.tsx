@@ -910,7 +910,7 @@ describe('LibraryPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('draws the running first sync between the pins and the unlabelled rest', async () => {
+  it('draws a running first sync in its read position', async () => {
     pinnedRead([
       { ...ownedItem('playlist-1', 'Pinned one'), pinned: true },
       { ...ownedItem('playlist-2', 'PLstarting'), syncStatus: 'syncing' },
@@ -921,40 +921,39 @@ describe('LibraryPage', () => {
     const pinnedSection = await screen.findByRole('region', {
       name: 'Pinned'
     });
-    const syncingSection = screen.getByRole('region', { name: 'Syncing' });
 
     expect(
       within(pinnedSection).getByRole('link', { name: 'Pinned one' })
     ).toBeInTheDocument();
     expect(
-      within(syncingSection).getByRole('link', { name: 'PLstarting' })
-    ).toBeInTheDocument();
+      screen.queryByRole('region', { name: 'Syncing' })
+    ).not.toBeInTheDocument();
 
-    /* DOM order is the reading order: the pins, the running row, the rest. */
+    /* DOM order is the reading order: the pins, then the rest as read. */
     const lists = screen.getAllByRole('list');
-    const nameOf = (list: HTMLElement) =>
-      within(list).getByRole('link').textContent;
+    const namesIn = (list: HTMLElement) =>
+      within(list)
+        .getAllByRole('link')
+        .map(link => link.textContent);
 
-    expect(nameOf(lists[0]!)).toBe('Pinned one');
-    expect(nameOf(lists[1]!)).toBe('PLstarting');
-    expect(nameOf(lists[2]!)).toBe('Rest one');
+    expect(namesIn(lists[0]!)).toEqual(['Pinned one']);
+    expect(namesIn(lists[1]!)).toEqual(['PLstarting', 'Rest one']);
+    expect(within(lists[1]!).getByText('Syncing')).toBeInTheDocument();
     expect(
       screen.queryByRole('region', { name: 'Others' })
     ).not.toBeInTheDocument();
   });
 
-  it('moves a syncing row out of the Syncing group and into Sync after a refetch', async () => {
+  it('keeps a syncing row in place when it settles', async () => {
     let syncStatus = 'syncing';
     server.use(
       http.get(mockUrl(endpoints.playlists), () =>
         HttpResponse.json({
           items: [
-            {
-              ...ownedItem('playlist-1', 'Rain On The Window'),
-              syncStatus
-            }
+            { ...ownedItem('playlist-1', 'First row'), syncStatus },
+            ownedItem('playlist-2', 'Second row')
           ],
-          total: 1,
+          total: 2,
           limit: 50,
           offset: 0
         })
@@ -962,9 +961,18 @@ describe('LibraryPage', () => {
     );
     const { queryClient } = renderLibraryPage();
 
+    const rows = () =>
+      screen.getAllByRole('list').flatMap(list =>
+        within(list)
+          .getAllByRole('link')
+          .map(link => link.textContent)
+      );
+
+    await screen.findByRole('link', { name: 'First row' });
+    expect(rows()).toEqual(['First row', 'Second row']);
     expect(
-      await screen.findByRole('region', { name: 'Syncing' })
-    ).toBeInTheDocument();
+      screen.queryByRole('region', { name: 'Syncing' })
+    ).not.toBeInTheDocument();
 
     syncStatus = 'idle';
     await act(async () => {
@@ -972,15 +980,11 @@ describe('LibraryPage', () => {
     });
 
     await waitFor(() =>
-      expect(
-        screen.queryByRole('region', { name: 'Syncing' })
-      ).not.toBeInTheDocument()
+      expect(screen.getAllByText('Up to date')).toHaveLength(2)
     );
+    expect(rows()).toEqual(['First row', 'Second row']);
     expect(
-      await screen.findByRole('button', { name: 'Sync 1 playlist' })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Rain On The Window' })
+      await screen.findByRole('button', { name: 'Sync all 2 playlists' })
     ).toBeInTheDocument();
   });
 
@@ -1012,9 +1016,6 @@ describe('LibraryPage', () => {
 
     expect(
       screen.queryByRole('region', { name: 'Pinned' })
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('region', { name: 'Syncing' })
     ).not.toBeInTheDocument();
     expect(screen.queryByText('Pinned')).not.toBeInTheDocument();
   });
@@ -1603,11 +1604,13 @@ describe('LibraryPage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
 
-    expect(await screen.findByText('New Mix')).toBeInTheDocument();
+    const newItem = await screen.findByRole('link', { name: 'New Mix' });
+
     expect(
-      within(screen.getByRole('region', { name: 'Syncing' })).getByText(
-        'New Mix'
-      )
+      screen.queryByRole('region', { name: 'Syncing' })
+    ).not.toBeInTheDocument();
+    expect(
+      within(newItem.closest('li') as HTMLElement).getByText('Syncing')
     ).toBeInTheDocument();
   });
 
@@ -1924,7 +1927,9 @@ describe('LibraryPage', () => {
 
     /* The loop ends on the last `202`, long before the runs do: once the list
      * read reports them all running, the control has to still be there. */
-    await screen.findByRole('heading', { name: 'Syncing' });
+    await screen.findAllByText('Syncing');
+
+    expect(screen.getAllByText('Syncing')).toHaveLength(3);
 
     const working = screen.getByRole('button', {
       name: 'Syncing 3 playlists...'

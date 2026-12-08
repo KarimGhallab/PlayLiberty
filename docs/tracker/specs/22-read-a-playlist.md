@@ -1,6 +1,6 @@
 # Read a playlist on mobile
 
-Status: resolved
+Status: done
 Labels: `enhancement`, `ready-for-agent`
 
 ## Problem Statement

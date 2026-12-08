@@ -1,6 +1,6 @@
 # 13: Share the share mark state
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -8,15 +8,20 @@ import {
   AddTrackResultSchema,
   AssociationOrigin,
   ShareLevel,
+  SyncRunStatus,
   TrackFileStatus,
   TrackSchema,
   UserRole
 } from '@playliberty/contracts';
+import type { IYoutubeClient } from '@playliberty/youtube';
 
 import type { TestContext } from '../../../app/testing/createTestContext.js';
 import { createTestContext } from '../../../app/testing/createTestContext.js';
 import {
+  TEST_SOURCE_ID,
   createFakeYoutube,
+  testEntry,
+  testSource,
   testVideo
 } from '../../../app/testing/fakeYoutube.js';
 import {
@@ -485,6 +490,157 @@ describe('POST /tracks', () => {
     );
 
     expect(response.statusCode).toBe(404);
+  });
+});
+
+describe('the listing gate', () => {
+  /* Holds the first source read open and records every URL read, so a test can
+   * see whether the waiter reached the adapter. */
+  function gatedYoutube(): {
+    youtube: IYoutubeClient;
+    listedUrls: string[];
+    firstListed: Promise<void>;
+    releaseFirst: () => void;
+  } {
+    const firstListed = Promise.withResolvers<void>();
+    const releaseFirst = Promise.withResolvers<void>();
+    const listedUrls: string[] = [];
+
+    return {
+      listedUrls,
+      firstListed: firstListed.promise,
+      releaseFirst: () => releaseFirst.resolve(),
+      youtube: {
+        listSource: async (url: string) => {
+          listedUrls.push(url);
+
+          if (listedUrls.length === 1) {
+            firstListed.resolve();
+            await releaseFirst.promise;
+          }
+
+          return url === VIDEO_URL
+            ? testVideo(VIDEO_ID)
+            : testSource([testEntry('a')]);
+        },
+        downloadTrack: async (): Promise<never> => {
+          throw new Error('a listing must not download');
+        },
+        fetchThumbnail: async (): Promise<never> => {
+          throw new Error('a listing must not fetch a thumbnail');
+        }
+      }
+    };
+  }
+
+  async function nextTurn(): Promise<void> {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    setImmediate(resolve);
+    await promise;
+  }
+
+  function postSync(playlistId: string, pangolinUserId: string) {
+    if (context === undefined) {
+      throw new Error('the test context is not created');
+    }
+
+    return context.app.inject({
+      method: 'POST',
+      url: `/api/v1/playlists/${playlistId}/sync`,
+      headers: {
+        'remote-user': pangolinUserId,
+        'remote-user-id': pangolinUserId,
+        'x-playliberty-client': 'test'
+      }
+    });
+  }
+
+  async function syncRunFinished(
+    playlistId: string,
+    pangolinUserId: string
+  ): Promise<void> {
+    for (let attempt = 0; attempt < 200; attempt += 1) {
+      const response = await get(
+        `/api/v1/playlists/${playlistId}/sync-runs/latest`,
+        pangolinUserId
+      );
+
+      if (
+        response.statusCode === 200 &&
+        response.json<{ status: string }>().status !== SyncRunStatus.Running
+      ) {
+        return;
+      }
+
+      await nextTurn();
+    }
+
+    throw new Error('the sync run did not finish');
+  }
+
+  it('makes a batch add wait for the sync listing to finish', async () => {
+    const gated = gatedYoutube();
+    context = await createTestContext(
+      { LIST_CONCURRENCY: '1' },
+      { youtube: gated.youtube }
+    );
+    const owner = seedAccount(database());
+    const syncing = seedPlaylist(database(), owner.accountId, {
+      sourceUrl: PLAYLIST_URL,
+      sourcePlaylistId: TEST_SOURCE_ID
+    });
+    const writable = seedPlaylist(database(), owner.accountId).playlistId;
+
+    await postSync(syncing.playlistId, owner.pangolinUserId);
+    await gated.firstListed;
+
+    const adding = post('/api/v1/tracks', owner.pangolinUserId, {
+      url: VIDEO_URL,
+      playlistIds: [writable]
+    });
+
+    // Park the add at the gate: without the shared slot it would list now.
+    for (let turn = 0; turn < 20; turn += 1) {
+      await nextTurn();
+    }
+    expect(gated.listedUrls).toEqual([PLAYLIST_URL]);
+
+    gated.releaseFirst();
+
+    await adding;
+    expect(gated.listedUrls).toEqual([PLAYLIST_URL, VIDEO_URL]);
+
+    await syncRunFinished(syncing.playlistId, owner.pangolinUserId);
+  });
+
+  it('makes no listing when no playlist in the batch is writable', async () => {
+    const listedUrls: string[] = [];
+    const youtube = {
+      ...createFakeYoutube(),
+      listSource: async (url: string) => {
+        listedUrls.push(url);
+        throw new Error('an add with no writable playlist must not list');
+      }
+    };
+    context = await createTestContext({}, { youtube });
+    const caller = seedAccount(database());
+    const other = seedAccount(database());
+    const readOnly = seedPlaylist(database(), other.accountId).playlistId;
+    seedShare(database(), readOnly, caller.accountId, {
+      level: ShareLevel.Read
+    });
+    const missing = randomUUID();
+
+    const response = await post('/api/v1/tracks', caller.pangolinUserId, {
+      url: VIDEO_URL,
+      playlistIds: [readOnly, missing]
+    });
+
+    expect(AddTrackResultSchema.parse(response.json()).results).toEqual([
+      { playlistId: readOnly, outcome: AddTrackOutcome.Refused },
+      { playlistId: missing, outcome: AddTrackOutcome.Refused }
+    ]);
+    expect(listedUrls).toEqual([]);
   });
 });
 

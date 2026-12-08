@@ -1,6 +1,6 @@
 # 08: The provisioning journey runs on the device
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

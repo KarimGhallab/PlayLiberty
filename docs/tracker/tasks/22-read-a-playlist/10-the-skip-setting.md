@@ -1,6 +1,6 @@
 # 10: The skip setting
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 07: Four motion paths ignore reduced motion
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [A design critique scores the mobile app 26/40](../../issues/108-a-design-critique-scores-the-mobile-app-26-40.md)
 

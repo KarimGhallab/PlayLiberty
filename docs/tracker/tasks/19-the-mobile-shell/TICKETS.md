@@ -5,15 +5,15 @@ language resolution, the token store and the request client already exist from t
 tickets carry only what the shell still owes: the account read, the handover, the live connection and the
 accessibility baseline, plus one hardening ticket on the key module that the live connection consumes.
 
-| Ticket                                                                                | Status   | Blocked by                                                             | Blocks                                                                    |
-| ------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [`01-the-sheet-names-you`](01-the-sheet-names-you.md)                                 | resolved | none                                                                   | [`02`](02-sign-out-and-language.md), [`05`](05-operable-without-sight.md) |
-| [`02-sign-out-and-language`](02-sign-out-and-language.md)                             | resolved | [`01`](01-the-sheet-names-you.md)                                      | [`05`](05-operable-without-sight.md), [`06`](06-the-critical-journeys.md) |
-| [`03-one-owner-for-the-invalidation-map`](03-one-owner-for-the-invalidation-map.md)   | resolved | none                                                                   | [`04`](04-the-screens-stay-current.md)                                    |
-| [`04-the-screens-stay-current`](04-the-screens-stay-current.md)                       | resolved | [`03`](03-one-owner-for-the-invalidation-map.md)                       | [`06`](06-the-critical-journeys.md)                                       |
-| [`05-operable-without-sight`](05-operable-without-sight.md)                           | resolved | [`01`](01-the-sheet-names-you.md), [`02`](02-sign-out-and-language.md) | [`06`](06-the-critical-journeys.md)                                       |
-| [`06-the-critical-journeys`](06-the-critical-journeys.md)                             | resolved | `01`, `02`, `04`, `05`                                                 | none                                                                      |
-| [`07-a-constant-key-cannot-be-mis-called`](07-a-constant-key-cannot-be-mis-called.md) | resolved | [`03`](03-one-owner-for-the-invalidation-map.md)                       | none                                                                      |
+| Ticket                                                                                | Status | Blocked by                                                             | Blocks                                                                    |
+| ------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [`01-the-sheet-names-you`](01-the-sheet-names-you.md)                                 | done   | none                                                                   | [`02`](02-sign-out-and-language.md), [`05`](05-operable-without-sight.md) |
+| [`02-sign-out-and-language`](02-sign-out-and-language.md)                             | done   | [`01`](01-the-sheet-names-you.md)                                      | [`05`](05-operable-without-sight.md), [`06`](06-the-critical-journeys.md) |
+| [`03-one-owner-for-the-invalidation-map`](03-one-owner-for-the-invalidation-map.md)   | done   | none                                                                   | [`04`](04-the-screens-stay-current.md)                                    |
+| [`04-the-screens-stay-current`](04-the-screens-stay-current.md)                       | done   | [`03`](03-one-owner-for-the-invalidation-map.md)                       | [`06`](06-the-critical-journeys.md)                                       |
+| [`05-operable-without-sight`](05-operable-without-sight.md)                           | done   | [`01`](01-the-sheet-names-you.md), [`02`](02-sign-out-and-language.md) | [`06`](06-the-critical-journeys.md)                                       |
+| [`06-the-critical-journeys`](06-the-critical-journeys.md)                             | done   | `01`, `02`, `04`, `05`                                                 | none                                                                      |
+| [`07-a-constant-key-cannot-be-mis-called`](07-a-constant-key-cannot-be-mis-called.md) | done   | [`03`](03-one-owner-for-the-invalidation-map.md)                       | none                                                                      |
 
 ## Conventions
 

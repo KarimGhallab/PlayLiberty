@@ -1,6 +1,6 @@
 # 27: Refused requests and access-control changes are recorded
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

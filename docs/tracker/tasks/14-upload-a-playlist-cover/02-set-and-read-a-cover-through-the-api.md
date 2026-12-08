@@ -1,6 +1,6 @@
 # 02: Set and read a cover through the API
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

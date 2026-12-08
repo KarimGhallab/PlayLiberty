@@ -1,6 +1,6 @@
 # 03: Treat a video that is gone as terminal
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

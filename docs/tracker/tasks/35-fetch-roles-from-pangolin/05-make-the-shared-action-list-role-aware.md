@@ -1,6 +1,6 @@
 # 05: Make the shared action list role-aware
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

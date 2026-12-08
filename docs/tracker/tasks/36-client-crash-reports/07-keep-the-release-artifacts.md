@@ -1,6 +1,6 @@
 # 07: Keep the release artifacts
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** None.
 

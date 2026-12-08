@@ -1,6 +1,6 @@
 # 02: Add a video to several playlists
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

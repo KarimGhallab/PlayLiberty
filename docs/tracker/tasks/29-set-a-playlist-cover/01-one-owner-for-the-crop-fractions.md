@@ -1,6 +1,6 @@
 # 01: One owner for the cover crop fractions
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

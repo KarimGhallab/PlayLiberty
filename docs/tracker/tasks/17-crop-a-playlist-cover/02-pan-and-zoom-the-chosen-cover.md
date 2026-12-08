@@ -1,6 +1,6 @@
 # 02: Pan and zoom the chosen cover in the dialog
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

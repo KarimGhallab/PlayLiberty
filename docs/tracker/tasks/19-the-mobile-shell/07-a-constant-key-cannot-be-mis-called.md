@@ -1,6 +1,6 @@
 # 07: A constant key cannot be mis-called
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

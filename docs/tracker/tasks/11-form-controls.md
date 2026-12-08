@@ -1,6 +1,6 @@
 # Design the form controls
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 05: The shell is operable without sight and with large text
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

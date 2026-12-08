@@ -1,6 +1,6 @@
 # 44: Multi-layer redundancy
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

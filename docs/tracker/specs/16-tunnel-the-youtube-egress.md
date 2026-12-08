@@ -1,6 +1,6 @@
 # Tunnel the YouTube egress
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 ## Problem Statement

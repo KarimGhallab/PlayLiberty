@@ -57,14 +57,14 @@ export function isSponsorBlockFailureMessage(message: string): boolean {
   return SPONSORBLOCK_PATTERNS.some(pattern => pattern.test(message));
 }
 
-/* A check failure has to become one of five kinds, never the tool's own
- * stderr. The order matters: a gone video is not an exit fault. */
-const BLOCKED_PATTERNS: RegExp[] = [
+/* A check failure has to become one of the kinds, never the tool's own stderr.
+ * The order matters: a gone video is not an exit fault. */
+const SIGN_IN_PATTERNS: RegExp[] = [
   /sign in to confirm/i,
-  /confirm you.re not a bot/i,
-  /http error 403/i,
-  /http error 429/i
+  /confirm you.re not a bot/i
 ];
+
+const BLOCKED_PATTERNS: RegExp[] = [/http error 403/i, /http error 429/i];
 
 const NETWORK_PATTERNS: RegExp[] = [
   /timed out/i,
@@ -94,6 +94,10 @@ export function classifySourceFailure(message: string): SourceFailureKind {
     return SourceFailureKind.Unknown;
   }
 
+  if (SIGN_IN_PATTERNS.some(pattern => pattern.test(message))) {
+    return SourceFailureKind.SignIn;
+  }
+
   if (BLOCKED_PATTERNS.some(pattern => pattern.test(message))) {
     return SourceFailureKind.Blocked;
   }
@@ -109,6 +113,7 @@ const SOURCE_FAILURE_SENTENCES: Record<SourceFailureKind, string> = {
   [SourceFailureKind.Unavailable]: 'The source is not available.',
   [SourceFailureKind.Private]: 'The source is private.',
   [SourceFailureKind.Blocked]: 'YouTube refused the request from the exit.',
+  [SourceFailureKind.SignIn]: 'YouTube asked this exit to sign in.',
   [SourceFailureKind.Network]: 'The exit could not be reached.',
   [SourceFailureKind.Unknown]: 'The source could not be read.'
 };
@@ -125,6 +130,7 @@ export function failureMeaning(kind: SourceFailureKind): FailureMeaning {
         sentence: SOURCE_FAILURE_SENTENCES[kind]
       };
     case SourceFailureKind.Blocked:
+    case SourceFailureKind.SignIn:
     case SourceFailureKind.Network:
       return {
         kind,

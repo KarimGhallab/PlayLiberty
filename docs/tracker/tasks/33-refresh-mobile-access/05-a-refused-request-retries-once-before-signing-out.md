@@ -1,6 +1,6 @@
 # 05: A refused request retries once before the app signs out
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

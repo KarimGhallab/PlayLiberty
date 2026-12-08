@@ -1,6 +1,6 @@
 # 02: The boundary and the states hold
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

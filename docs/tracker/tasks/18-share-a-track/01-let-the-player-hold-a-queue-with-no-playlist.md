@@ -1,6 +1,6 @@
 # 01: Let the player hold a queue with no playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

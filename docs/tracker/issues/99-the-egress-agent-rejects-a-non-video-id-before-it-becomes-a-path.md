@@ -1,6 +1,6 @@
 # 99: The egress agent rejects a non-video id before it becomes a path
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

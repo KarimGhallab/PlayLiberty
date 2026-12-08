@@ -1,6 +1,6 @@
 # 03: An admin can probe an exit
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 05: Run only a few downloads at a time
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 # 01: The package, the provider and the language switch
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

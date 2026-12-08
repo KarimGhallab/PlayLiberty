@@ -30,6 +30,9 @@ describe('the egress status word', () => {
 describe('the egress reason sentence', () => {
   it('names every known reason', () => {
     expect(egressReasonLabel(t, 'blocked')).toBe('YouTube refused the exit.');
+    expect(egressReasonLabel(t, 'signIn')).toBe(
+      'YouTube asked this exit to sign in.'
+    );
     expect(egressReasonLabel(t, 'unavailable')).toBe(
       'The check video is unavailable.'
     );
@@ -38,6 +41,14 @@ describe('the egress reason sentence', () => {
     );
     expect(egressReasonLabel(t, 'network')).toBe(
       'The exit could not be reached.'
+    );
+  });
+
+  it('names the sign-in challenge in French too', () => {
+    const fr = createTranslator(catalogs[Language.French], Language.French);
+
+    expect(egressReasonLabel(fr, 'signIn')).toBe(
+      'YouTube a demandé une connexion depuis cette sortie.'
     );
   });
 

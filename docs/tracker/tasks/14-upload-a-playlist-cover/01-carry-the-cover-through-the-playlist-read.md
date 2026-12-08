@@ -1,6 +1,6 @@
 # 01: Carry the cover through the playlist read
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

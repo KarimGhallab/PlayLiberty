@@ -1,6 +1,6 @@
 # 41: Constants and config defaults
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

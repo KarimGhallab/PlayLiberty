@@ -1,6 +1,6 @@
 # 05: The pinned gallery journey
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

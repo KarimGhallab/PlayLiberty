@@ -1,6 +1,6 @@
 # 34: One playlist read projection
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

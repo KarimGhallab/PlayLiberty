@@ -20,11 +20,11 @@
   "license": "ISC",
   "packageManager": "pnpm@12.15.0",
   "dependencies": {
-    "@fastify/static": "^10.1.7",
+    "@fastify/static": "^11.0.0",
     "@playliberty/contracts": "workspace:*",
     "@playliberty/youtube": "workspace:*",
-    "better-sqlite3": "^13.0.3",
-    "croner": "^10.0.1",
+    "better-sqlite3": "^13.2.0",
+    "croner": "^11.1.0",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.8",
     "sharp": "^0.35.5",
@@ -32,11 +32,11 @@
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
-    "@types/node": "26.6.5",
+    "@types/node": "26.6.11",
     "drizzle-kit": "^0.31.11",
     "pino-pretty": "^13.2.0",
     "tsc-watch": "^7.2.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }

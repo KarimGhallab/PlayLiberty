@@ -1,6 +1,6 @@
 # 08: The record follows the refresh model
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

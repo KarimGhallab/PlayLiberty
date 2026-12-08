@@ -1,6 +1,6 @@
 # 71: The undo window commits one action and drops the rest
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

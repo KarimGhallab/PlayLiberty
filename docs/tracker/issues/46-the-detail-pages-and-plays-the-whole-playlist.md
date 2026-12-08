@@ -1,6 +1,6 @@
 # 46: The detail pages and plays the whole playlist
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

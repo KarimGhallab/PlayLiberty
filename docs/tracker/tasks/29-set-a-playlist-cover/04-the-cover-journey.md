@@ -1,6 +1,6 @@
 # 04: The cover journey
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

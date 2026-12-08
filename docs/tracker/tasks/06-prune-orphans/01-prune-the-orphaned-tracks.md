@@ -1,6 +1,6 @@
 # 01: Prune the orphaned tracks
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

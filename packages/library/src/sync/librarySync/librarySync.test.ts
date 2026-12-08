@@ -166,7 +166,7 @@ describe('the gallery totals', () => {
 });
 
 describe('the gallery groups', () => {
-  it('draws pinned, syncing and rest in that order', () => {
+  it('draws the pins first and the rest in read order', () => {
     const items = [
       playlist('sync', { syncStatus: PlaylistSyncStatus.Syncing }),
       playlist('rest'),
@@ -174,19 +174,18 @@ describe('the gallery groups', () => {
     ];
     const groups = groupPlaylists(items);
 
-    expect(Object.keys(groups)).toEqual(['pinned', 'syncing', 'rest']);
+    expect(Object.keys(groups)).toEqual(['pinned', 'rest']);
     expect(groups.pinned.map(item => item.id)).toEqual(['pinned']);
-    expect(groups.syncing.map(item => item.id)).toEqual(['sync']);
-    expect(groups.rest.map(item => item.id)).toEqual(['rest']);
+    expect(groups.rest.map(item => item.id)).toEqual(['sync', 'rest']);
   });
 
-  it('keeps a pinned playlist out of the syncing group while it syncs', () => {
+  it('keeps a pinned syncing playlist in the pinned group', () => {
     const groups = groupPlaylists([
       playlist('both', { pinned: true, syncStatus: PlaylistSyncStatus.Syncing })
     ]);
 
     expect(groups.pinned.map(item => item.id)).toEqual(['both']);
-    expect(groups.syncing).toEqual([]);
+    expect(groups.rest).toEqual([]);
   });
 });
 

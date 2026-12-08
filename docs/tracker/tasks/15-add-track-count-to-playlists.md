@@ -1,6 +1,6 @@
 # Add a track count to the playlist schema
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 06: Share the write permission and the action lists
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

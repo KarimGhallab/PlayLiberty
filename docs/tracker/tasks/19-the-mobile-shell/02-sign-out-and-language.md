@@ -1,6 +1,6 @@
 # 02: Sign out hands the phone over, in your language
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

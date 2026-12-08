@@ -41,6 +41,18 @@ describe('loadConfig', () => {
     expect(overridden.egressSwitchCooldownMs).toBe(0);
   });
 
+  it('rejects a listing concurrency outside one to four', () => {
+    for (const value of ['0', '5']) {
+      expect(() =>
+        loadConfig({
+          NODE_ENV: 'test',
+          ...required,
+          LIST_CONCURRENCY: value
+        })
+      ).toThrow(/LIST_CONCURRENCY/);
+    }
+  });
+
   it('treats empty optional values as unset', () => {
     const config = loadConfig({
       NODE_ENV: 'test',

@@ -1,6 +1,6 @@
 # 02: The clean instance fixture and its loader
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

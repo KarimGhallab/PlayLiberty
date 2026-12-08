@@ -1,6 +1,6 @@
 # 45: One owner for the agent exchange and its Check verdict
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

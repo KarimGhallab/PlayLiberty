@@ -1,6 +1,6 @@
 # 17: The egress card says OK beside "no attempt", and switches on one tap
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [A second design critique scores the mobile app 26/40](../../issues/123-a-second-design-critique-scores-the-mobile-app-26-40.md)
 

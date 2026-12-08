@@ -1,6 +1,6 @@
 # 05: Removal and deletion are deferred
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 35: One endpoint table both sides read
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

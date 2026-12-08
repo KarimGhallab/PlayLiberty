@@ -76,7 +76,9 @@ export class EgressPolicyClient implements IYoutubeClient {
         throw error;
       }
 
-      return this._serial(() => this._recover(operation, error));
+      return this._serial(() =>
+        this._recover(operation, error, recoverWhenOpen)
+      );
     }
   }
 
@@ -92,7 +94,8 @@ export class EgressPolicyClient implements IYoutubeClient {
 
   private async _recover<T>(
     operation: () => Promise<T>,
-    error: EgressSourceUnavailableError
+    error: EgressSourceUnavailableError,
+    recoverWhenOpen: boolean
   ): Promise<T> {
     const database = this._options.database;
 
@@ -110,11 +113,15 @@ export class EgressPolicyClient implements IYoutubeClient {
       throw error;
     }
 
-    if (circuitOpen(database)) {
+    const open = circuitOpen(database);
+
+    if (open && !recoverWhenOpen) {
       throw new EgressCircuitOpenError();
     }
 
-    if (failures < this._options.failureLimit) {
+    /* An open circuit already means every row failed, so the active row does
+     * not need to reach the limit again before a listing can rotate. */
+    if (!open && failures < this._options.failureLimit) {
       throw error;
     }
 
@@ -240,11 +247,8 @@ function nextConfig(
   for (let offset = 1; offset <= rows.length; offset += 1) {
     const row = rows[(start + offset) % rows.length];
 
-    if (
-      row.name !== activeName &&
-      row.status !== EgressStatus.Failed &&
-      row.endpoint !== null
-    ) {
+    /* A failed row is still a candidate: rotation is the retry that clears it. */
+    if (row.name !== activeName && row.endpoint !== null) {
       return row;
     }
   }

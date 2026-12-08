@@ -1,6 +1,6 @@
 # 60: One endpoint table, one harness
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

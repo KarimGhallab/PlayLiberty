@@ -1,6 +1,6 @@
 # 02: Rename a playlist
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

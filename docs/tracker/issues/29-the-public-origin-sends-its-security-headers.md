@@ -1,6 +1,6 @@
 # 29: The public origin sends its security headers
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

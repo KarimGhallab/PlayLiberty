@@ -1,6 +1,6 @@
 # 30: The image trusts a committed digest, not the download channel
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

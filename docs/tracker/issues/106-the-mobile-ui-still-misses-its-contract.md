@@ -1,6 +1,6 @@
 # 106: The mobile UI still misses its contract
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

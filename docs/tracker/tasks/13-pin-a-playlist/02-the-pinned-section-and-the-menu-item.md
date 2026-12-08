@@ -1,6 +1,6 @@
 # 02: The pinned section and the pin in the item's menu
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

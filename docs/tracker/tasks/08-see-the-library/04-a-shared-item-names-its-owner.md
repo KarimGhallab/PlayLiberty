@@ -1,6 +1,6 @@
 # 04: A shared item names its owner
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

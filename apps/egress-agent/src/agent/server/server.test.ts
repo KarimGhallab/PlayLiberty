@@ -214,7 +214,7 @@ describe('the egress agent', () => {
 
     await expect(
       new EgressAgentClient(socketPath).list(URL)
-    ).rejects.toMatchObject({ reason: 'blocked' });
+    ).rejects.toMatchObject({ reason: 'signIn' });
 
     await expect(
       new EgressAgentClient(socketPath).list(URL)
@@ -339,7 +339,7 @@ describe('the egress agent', () => {
         download: DOWNLOAD,
         timeoutMs: 5000
       })
-    ).rejects.toMatchObject({ reason: 'blocked' });
+    ).rejects.toMatchObject({ reason: 'signIn' });
   });
 
   it('applies the config and answers the pool', async () => {

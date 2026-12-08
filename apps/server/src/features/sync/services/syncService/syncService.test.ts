@@ -1621,6 +1621,126 @@ describe('cancelling a sync', () => {
   });
 });
 
+describe('waiting for a listing slot', () => {
+  const SECOND_URL = 'https://www.youtube.com/playlist?list=PL0987654321abcdef';
+  const SECOND_SOURCE_ID = 'PL0987654321abcdef';
+
+  /* Holds the first listing open and records every source URL read, so a test
+   * can see whether the waiter reached the adapter. */
+  function gatedYoutube(): {
+    youtube: IYoutubeClient;
+    listedUrls: string[];
+    firstListed: Promise<void>;
+    releaseFirst: () => void;
+  } {
+    const firstListed = Promise.withResolvers<void>();
+    const releaseFirst = Promise.withResolvers<void>();
+    const listedUrls: string[] = [];
+
+    return {
+      listedUrls,
+      firstListed: firstListed.promise,
+      releaseFirst: () => releaseFirst.resolve(),
+      youtube: {
+        listSource: async (url: string): Promise<YoutubeSource> => {
+          listedUrls.push(url);
+
+          if (listedUrls.length === 1) {
+            firstListed.resolve();
+            await releaseFirst.promise;
+          }
+
+          return source([entry('a')]);
+        },
+        downloadTrack: async (): Promise<never> => {
+          throw new Error('a sync must not download');
+        },
+        fetchThumbnail: async (): Promise<never> => {
+          throw new Error('a sync must not fetch a thumbnail');
+        }
+      }
+    };
+  }
+
+  it('makes a second listing wait until the first finishes', async () => {
+    const gated = gatedYoutube();
+    context = await createTestContext(
+      { LIST_CONCURRENCY: '1' },
+      { youtube: gated.youtube }
+    );
+    const account = seedAccount(context.database, {
+      pangolinUserId: 'owner-1'
+    });
+    const first = seedPlaylist(context.database, account.accountId, {
+      sourceUrl: PLAYLIST_URL,
+      sourcePlaylistId: TEST_SOURCE_ID
+    });
+    const second = seedPlaylist(context.database, account.accountId, {
+      sourceUrl: SECOND_URL,
+      sourcePlaylistId: SECOND_SOURCE_ID
+    });
+
+    await postSync(first.playlistId, 'owner-1');
+    await gated.firstListed;
+
+    await postSync(second.playlistId, 'owner-1');
+
+    await nextTurn();
+    expect(gated.listedUrls).toEqual([PLAYLIST_URL]);
+    expect((await readPlaylist(second.playlistId, 'owner-1')).syncStatus).toBe(
+      PlaylistSyncStatus.Syncing
+    );
+
+    gated.releaseFirst();
+    await runFinished(first.playlistId, 'owner-1');
+    await runFinished(second.playlistId, 'owner-1');
+
+    expect(gated.listedUrls).toEqual([PLAYLIST_URL, SECOND_URL]);
+    expect((await readPlaylist(second.playlistId, 'owner-1')).syncStatus).toBe(
+      PlaylistSyncStatus.Idle
+    );
+  });
+
+  it('makes no listing for a run cancelled while it waits', async () => {
+    const gated = gatedYoutube();
+    context = await createTestContext(
+      { LIST_CONCURRENCY: '1' },
+      { youtube: gated.youtube }
+    );
+    const account = seedAccount(context.database, {
+      pangolinUserId: 'owner-1'
+    });
+    const first = seedPlaylist(context.database, account.accountId, {
+      sourceUrl: PLAYLIST_URL,
+      sourcePlaylistId: TEST_SOURCE_ID
+    });
+    const second = seedPlaylist(context.database, account.accountId, {
+      sourceUrl: SECOND_URL,
+      sourcePlaylistId: SECOND_SOURCE_ID
+    });
+
+    await postSync(first.playlistId, 'owner-1');
+    await gated.firstListed;
+    await postSync(second.playlistId, 'owner-1');
+    await nextTurn();
+    expect(gated.listedUrls).toEqual([PLAYLIST_URL]);
+
+    await cancelSync(second.playlistId, 'owner-1');
+
+    gated.releaseFirst();
+    await runFinished(first.playlistId, 'owner-1');
+
+    const cancelled = await runFinished(second.playlistId, 'owner-1');
+    expect(cancelled.status).toBe(SyncRunStatus.Cancelled);
+
+    await nextTurn();
+    expect(gated.listedUrls).toEqual([PLAYLIST_URL]);
+    expect((await readPlaylist(second.playlistId, 'owner-1')).syncStatus).toBe(
+      PlaylistSyncStatus.Idle
+    );
+  });
+});
+
 /* A fake that reads a source and stores a file; `failFirstWith` fails the
  * first download with a chosen error. */
 function storingYoutube(

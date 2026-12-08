@@ -1,6 +1,6 @@
 # 100: The prune deletes a track only while it is still an orphan
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

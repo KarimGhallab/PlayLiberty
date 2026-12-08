@@ -1,6 +1,6 @@
 # 05: The stream reconnects, resyncs, and survives an expired session
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

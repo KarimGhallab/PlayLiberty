@@ -87,8 +87,9 @@ A remaining `apparmor="DENIED"` line names the profile and path to add.
 The namespace's WireGuard packets are forwarded from `pl-egress0` to the WAN
 interface. UFW's default routed policy is `deny`, and its `FORWARD` chain runs
 at the same hook as the `inet playliberty_egress` table, so the table's accept
-does not override it. `pnpm deploy:build-for-production` adds these rules when
-UFW is active. Use the loop below when repairing a host by hand.
+does not override it. `deploy/egress/egress-up.sh` adds these rules on every
+start when UFW is active, and `pnpm deploy:build-for-production` adds them
+before the unit first runs. Use the loop below when repairing a host by hand.
 
 ```sh
 sudo sh -c '
@@ -217,7 +218,7 @@ checkout's copies.
 | `/etc/playliberty/egress.env`                    | root:root, `0600` | Agent overrides: peer uid, optional first-boot config, check URLs and timeouts.                                   | Persists.                                     |
 | `/etc/systemd/system/playliberty-egress.service` | root:root, `0644` | The system unit that creates the namespace and runs the agent.                                                    | Persists.                                     |
 | `/usr/local/lib/playliberty`                     | root:root, `0755` | Host-side egress executables.                                                                                     | Persists.                                     |
-| `/usr/local/lib/playliberty/egress-up`           | root, `0755`      | Called by `egress-run` before the agent: namespace, veth, `wg0`, routes, resolver, nftables and socket directory. | Persists; run by systemd.                     |
+| `/usr/local/lib/playliberty/egress-up`           | root, `0755`      | Called by `egress-run` before the agent: namespace, veth, `wg0`, routes, resolver, nftables, UFW route rules and socket directory. | Persists; run by systemd.                     |
 | `/usr/local/lib/playliberty/egress-down`         | root, `0755`      | `ExecStop`: removes the namespace, veth, nftables table, resolver and socket.                                     | Persists; run by systemd on an explicit stop. |
 | `/usr/local/lib/playliberty/egress-run`          | root, `0755`      | `ExecStart`: calls `egress-up`, then `exec`s the agent inside the namespace.                                      | Persists; run by systemd.                     |
 | `/usr/local/lib/playliberty/yt-dlp`              | root, `0755`      | The host yt-dlp extracted from the server image and verified against its label.                                   | Re-extracted by the build command.            |

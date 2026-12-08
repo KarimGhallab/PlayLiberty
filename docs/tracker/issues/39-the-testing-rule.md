@@ -1,6 +1,6 @@
 # 39: The testing rule
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

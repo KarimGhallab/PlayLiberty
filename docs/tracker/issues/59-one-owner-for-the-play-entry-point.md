@@ -1,6 +1,6 @@
 # 59: One owner for the play entry point
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

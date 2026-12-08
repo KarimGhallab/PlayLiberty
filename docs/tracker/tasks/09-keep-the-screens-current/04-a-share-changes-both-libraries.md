@@ -1,6 +1,6 @@
 # 04: Granting or revoking a share changes both libraries
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

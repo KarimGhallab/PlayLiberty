@@ -1,6 +1,6 @@
 # 06: Paste a single video URL
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -1,6 +1,6 @@
 # 01: Build the queue and play it
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

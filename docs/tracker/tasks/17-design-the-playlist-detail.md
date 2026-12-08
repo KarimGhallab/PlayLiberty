@@ -1,6 +1,6 @@
 # Design the playlist detail screen
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

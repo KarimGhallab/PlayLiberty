@@ -1,6 +1,6 @@
 # 03: Add a playlist from the gallery
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

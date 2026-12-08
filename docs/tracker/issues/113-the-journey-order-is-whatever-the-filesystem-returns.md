@@ -1,6 +1,6 @@
 # 113: The journey order is whatever the filesystem returns
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

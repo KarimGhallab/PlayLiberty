@@ -1,6 +1,6 @@
 # 01: The country lookup is one module
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

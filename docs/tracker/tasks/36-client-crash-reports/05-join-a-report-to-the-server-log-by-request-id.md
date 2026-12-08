@@ -1,6 +1,6 @@
 # 05: Join a report to the server log by request id
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [`03`](03-send-pending-reports-after-sign-in.md).
 

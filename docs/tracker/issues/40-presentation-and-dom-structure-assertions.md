@@ -1,6 +1,6 @@
 # 40: Presentation and DOM-structure assertions
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

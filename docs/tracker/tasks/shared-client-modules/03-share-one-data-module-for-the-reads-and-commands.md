@@ -1,6 +1,6 @@
 # 03: Share one data module for the reads and the commands
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 35: One derivation seam in the player store
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

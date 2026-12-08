@@ -1,6 +1,6 @@
 # 01: Store every new cover as a centered square
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

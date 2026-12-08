@@ -1,6 +1,6 @@
 # 02: A track's download state reaches the playlist detail
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

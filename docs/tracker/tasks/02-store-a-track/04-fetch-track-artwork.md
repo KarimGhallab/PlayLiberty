@@ -1,6 +1,6 @@
 # 04: Fetch a track's artwork with its audio
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

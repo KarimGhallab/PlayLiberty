@@ -1,6 +1,6 @@
 # Sort and filter the track list
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 ## Problem Statement

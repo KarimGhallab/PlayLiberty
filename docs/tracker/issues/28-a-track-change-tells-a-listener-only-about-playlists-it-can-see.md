@@ -1,6 +1,6 @@
 # 28: A track change tells a listener only about playlists it can see
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

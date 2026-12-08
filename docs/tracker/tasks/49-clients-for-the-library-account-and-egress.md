@@ -1,6 +1,6 @@
 # 49: Clients for the library, the account and the Egress, and the old queries module goes
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

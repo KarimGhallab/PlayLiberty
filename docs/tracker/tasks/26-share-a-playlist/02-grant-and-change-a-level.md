@@ -1,6 +1,6 @@
 # 02: Grant and change a level
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

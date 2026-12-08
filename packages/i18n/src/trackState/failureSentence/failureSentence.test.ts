@@ -14,6 +14,9 @@ describe('failureSentence', () => {
     expect(failureSentence(t, FailureKind.Blocked)).toBe(
       'YouTube blocked this download.'
     );
+    expect(failureSentence(t, FailureKind.SignIn)).toBe(
+      'YouTube asked for a sign-in before this download.'
+    );
     expect(failureSentence(t, FailureKind.Private)).toBe(
       'This video is private.'
     );
@@ -22,6 +25,14 @@ describe('failureSentence', () => {
     );
     expect(failureSentence(t, FailureKind.Network)).toBe(
       'YouTube could not be reached.'
+    );
+  });
+
+  it('names the sign-in challenge in French too', () => {
+    const fr = createTranslator(catalogs[Language.French], Language.French);
+
+    expect(failureSentence(fr, FailureKind.SignIn)).toBe(
+      'YouTube a demandé une connexion avant ce téléchargement.'
     );
   });
 

@@ -1,6 +1,6 @@
 # 06: The lint rule against a hardcoded string
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

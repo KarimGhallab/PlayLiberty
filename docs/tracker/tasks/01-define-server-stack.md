@@ -1,6 +1,6 @@
 # Define the server stack
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

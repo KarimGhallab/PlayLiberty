@@ -1,6 +1,6 @@
 # 05: A refused provisioning offers Sign in again
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [`20-provision-mobile-access`](../../specs/20-provision-mobile-access.md), "A failure closes the browser
 and returns to the app with one sentence".

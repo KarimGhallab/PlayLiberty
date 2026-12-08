@@ -1,6 +1,6 @@
 # 06: A refused token ends the session on every request
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [`20-provision-mobile-access`](../../specs/20-provision-mobile-access.md), "a `401` mid-session as the
 signed-out state".

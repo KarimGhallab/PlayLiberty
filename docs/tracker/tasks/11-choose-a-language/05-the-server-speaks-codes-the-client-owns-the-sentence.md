@@ -1,6 +1,6 @@
 # 05: The server speaks codes, the client owns the sentence
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

@@ -62,7 +62,6 @@ export const fr: Messages = {
     loading: 'Chargement des playlists.',
     readFailed: 'Impossible de charger les playlists.',
     pinned: 'Épinglées',
-    syncing: 'Synchronisation en cours',
     scopeAll: 'Toutes',
     scopeShared: 'Partagées',
     scopeLabel: 'Filtrer par propriétaire',
@@ -142,6 +141,7 @@ export const fr: Messages = {
     noEndpoint: 'Non défini',
     reason: {
       blocked: 'YouTube a refusé la sortie.',
+      signIn: 'YouTube a demandé une connexion depuis cette sortie.',
       unavailable: 'La vidéo de vérification est indisponible.',
       network: 'La sortie est injoignable.',
       unknown: 'La vérification a échoué.'
@@ -219,6 +219,7 @@ export const fr: Messages = {
       unavailable: "Cette vidéo n'est plus disponible.",
       private: 'Cette vidéo est privée.',
       blocked: 'YouTube a bloqué le téléchargement.',
+      signIn: 'YouTube a demandé une connexion avant ce téléchargement.',
       network: 'Impossible de joindre YouTube.',
       unknown: 'Le téléchargement a échoué.'
     },

@@ -1,6 +1,6 @@
 # 123: A second design critique scores the mobile app 26/40
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 09: The playlist detail header takes its cover's colour
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

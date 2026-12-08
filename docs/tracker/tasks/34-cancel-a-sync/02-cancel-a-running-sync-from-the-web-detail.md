@@ -1,6 +1,6 @@
 # 02: Cancel a running sync from the web detail
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

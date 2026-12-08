@@ -1,6 +1,6 @@
 # 02: List and grant shares on a playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

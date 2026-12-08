@@ -1,6 +1,6 @@
 # 02: Read the role from Pangolin on `/me`
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

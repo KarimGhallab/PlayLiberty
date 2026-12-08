@@ -1,6 +1,6 @@
 # 20: Reconnect the player's refetch seam
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

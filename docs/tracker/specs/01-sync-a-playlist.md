@@ -1,6 +1,6 @@
 # Sync a playlist
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 ## Problem Statement

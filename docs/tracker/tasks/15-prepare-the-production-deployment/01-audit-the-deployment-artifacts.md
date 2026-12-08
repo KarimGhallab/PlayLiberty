@@ -1,6 +1,6 @@
 # 01: Audit and fix the deployment artifacts
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

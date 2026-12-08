@@ -1,6 +1,6 @@
 # 04: Amend the cover documents
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

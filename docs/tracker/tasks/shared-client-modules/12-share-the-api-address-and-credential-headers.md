@@ -1,6 +1,6 @@
 # 12: Share the API address and credential headers
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

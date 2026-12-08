@@ -1,6 +1,6 @@
 # 33: One audience resolver
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

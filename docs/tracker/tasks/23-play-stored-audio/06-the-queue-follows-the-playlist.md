@@ -1,6 +1,6 @@
 # 06: The queue follows the playlist
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

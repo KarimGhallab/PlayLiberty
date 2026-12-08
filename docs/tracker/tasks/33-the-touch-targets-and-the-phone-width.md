@@ -1,6 +1,6 @@
 # 33: The touch targets and the phone width
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 
 ## Outcome

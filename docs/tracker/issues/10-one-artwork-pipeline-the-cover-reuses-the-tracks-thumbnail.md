@@ -1,6 +1,6 @@
 # 10: One artwork pipeline, the cover reuses the track's thumbnail
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

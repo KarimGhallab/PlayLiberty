@@ -1,6 +1,6 @@
 # 01: The pin journey pins and unpins
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

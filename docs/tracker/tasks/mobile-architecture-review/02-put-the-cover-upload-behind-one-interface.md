@@ -1,6 +1,6 @@
 # 02: Put the cover upload behind one interface
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

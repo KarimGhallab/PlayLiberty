@@ -1,6 +1,6 @@
 # Share a track
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 ## Problem Statement

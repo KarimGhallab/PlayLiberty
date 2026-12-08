@@ -1,6 +1,6 @@
 # 06: A gate proves the fixture before the emulator
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

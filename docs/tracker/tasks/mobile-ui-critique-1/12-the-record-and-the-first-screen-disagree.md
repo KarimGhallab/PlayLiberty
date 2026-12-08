@@ -1,6 +1,6 @@
 # 12: The phone's design record and its first screen disagree
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-human`
 **Source:** [A design critique scores the mobile app 26/40](../../issues/108-a-design-critique-scores-the-mobile-app-26-40.md)
 

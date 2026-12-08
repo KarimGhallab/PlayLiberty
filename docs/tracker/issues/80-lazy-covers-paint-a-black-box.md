@@ -1,6 +1,6 @@
 # 80: Lazy covers paint a black box
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

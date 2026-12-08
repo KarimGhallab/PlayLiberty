@@ -1,6 +1,6 @@
 # 04: The journeys carry the fixture values
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

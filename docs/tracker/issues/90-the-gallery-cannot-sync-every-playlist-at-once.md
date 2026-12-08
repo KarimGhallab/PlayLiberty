@@ -1,6 +1,6 @@
 # 90: The gallery cannot sync every playlist at once
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

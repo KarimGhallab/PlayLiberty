@@ -16,6 +16,8 @@ export function failureSentence(
       return t('trackRow.failure.private');
     case FailureKind.Blocked:
       return t('trackRow.failure.blocked');
+    case FailureKind.SignIn:
+      return t('trackRow.failure.signIn');
     case FailureKind.Network:
       return t('trackRow.failure.network');
     case FailureKind.Unknown:

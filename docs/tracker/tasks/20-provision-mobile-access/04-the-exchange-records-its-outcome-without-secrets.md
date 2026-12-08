@@ -1,6 +1,6 @@
 # 04: The exchange records its outcome without secrets
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

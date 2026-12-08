@@ -1,6 +1,6 @@
 # 03: The exemption is one method on one path
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [`20-provision-mobile-access`](../../specs/20-provision-mobile-access.md), the exchange exemption.
 

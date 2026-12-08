@@ -1,6 +1,6 @@
 # 115: A press inside the undo window can lose to its timer
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

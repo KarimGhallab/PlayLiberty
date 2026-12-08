@@ -1,6 +1,6 @@
 # Skip non-music parts
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 ## Problem Statement

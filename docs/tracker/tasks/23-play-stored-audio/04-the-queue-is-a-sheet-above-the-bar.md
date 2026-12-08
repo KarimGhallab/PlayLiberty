@@ -1,6 +1,6 @@
 # 04: The queue is a sheet above the bar
 
-**Status:** wontfix
+**Status:** done
 **Labels:** `enhancement`, `wontfix`
 **Blocked by:** [`01`](01-the-bar-plays-the-queue.md)
 

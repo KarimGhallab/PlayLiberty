@@ -386,11 +386,13 @@ async function renderDemoGallery(items: readonly PlaylistWithCounts[]) {
 }
 
 describe('the gallery', () => {
-  it('draws the pinned, syncing and rest groups in that order', async () => {
+  it('draws the pins first and the rest in read order', async () => {
     await renderGallery([pinned, syncing, base]);
 
     expect(screen.getByRole('header', { name: 'Pinned' })).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Syncing' })).toBeOnTheScreen();
+    expect(
+      screen.queryByRole('header', { name: 'Syncing' })
+    ).not.toBeOnTheScreen();
 
     expect(
       screen
@@ -405,14 +407,28 @@ describe('the gallery', () => {
     expect(screen.queryByTestId('pinned-row')).not.toBeOnTheScreen();
   });
 
-  it('draws no heading for a group with no items', async () => {
+  it('keeps a pinned syncing card in the pinned row without a duplicate', async () => {
+    const pinnedSyncing = {
+      ...pinned,
+      syncStatus: PlaylistSyncStatus.Syncing
+    };
+
+    await renderGallery([pinnedSyncing]);
+
+    expect(
+      screen.queryByRole('header', { name: 'Syncing' })
+    ).not.toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId('pinned-row')).getByTestId('playlist-card')
+    ).toBeOnTheScreen();
+    expect(screen.getAllByTestId('playlist-card')).toHaveLength(1);
+  });
+
+  it('draws no pinned heading when nothing is pinned', async () => {
     await renderGallery([base]);
 
     expect(
       screen.queryByRole('header', { name: 'Pinned' })
-    ).not.toBeOnTheScreen();
-    expect(
-      screen.queryByRole('header', { name: 'Syncing' })
     ).not.toBeOnTheScreen();
     expect(screen.getAllByTestId('playlist-card')).toHaveLength(1);
   });

@@ -1,6 +1,6 @@
 # 05: Resolve a shared link that cannot open its playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

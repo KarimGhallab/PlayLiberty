@@ -1,6 +1,6 @@
 # 07: A returned video is treated as new
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

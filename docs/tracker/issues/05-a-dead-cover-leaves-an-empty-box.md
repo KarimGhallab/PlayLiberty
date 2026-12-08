@@ -1,6 +1,6 @@
 # 05: A dead cover leaves an empty box and calls Google
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug` (the empty box) with an `enhancement` half (the durable stored cover)
 
 ## Outcome

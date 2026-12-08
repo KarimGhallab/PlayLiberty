@@ -1,6 +1,6 @@
 # 118: The journeys run with system animations on
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

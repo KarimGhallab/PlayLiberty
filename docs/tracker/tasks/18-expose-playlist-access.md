@@ -1,6 +1,6 @@
 # Expose a playlist's access on the schema
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # Scaffold the server skeleton
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

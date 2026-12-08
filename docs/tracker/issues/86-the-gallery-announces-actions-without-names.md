@@ -1,6 +1,6 @@
 # 86: The gallery announces actions without names
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

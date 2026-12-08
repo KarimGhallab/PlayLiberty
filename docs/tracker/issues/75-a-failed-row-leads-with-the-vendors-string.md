@@ -1,6 +1,6 @@
 # 75: A failed row leads with the vendor's string
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

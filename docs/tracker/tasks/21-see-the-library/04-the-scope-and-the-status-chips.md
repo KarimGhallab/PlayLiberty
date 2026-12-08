@@ -1,6 +1,6 @@
 # 04: The scope and the status chips
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

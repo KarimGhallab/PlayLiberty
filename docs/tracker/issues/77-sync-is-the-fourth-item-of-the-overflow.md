@@ -1,6 +1,6 @@
 # 77: Sync is the fourth item of the overflow
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

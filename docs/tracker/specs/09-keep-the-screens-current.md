@@ -1,6 +1,6 @@
 # Keep the screens current
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 ## Problem Statement

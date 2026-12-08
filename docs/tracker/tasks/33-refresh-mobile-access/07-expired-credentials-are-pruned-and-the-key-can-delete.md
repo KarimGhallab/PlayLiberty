@@ -1,6 +1,6 @@
 # 07: Expired credentials are pruned and the key can delete
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 73: The phone filter rail hides four states
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

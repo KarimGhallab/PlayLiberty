@@ -1,6 +1,6 @@
 # 02: The refresh route rotates the pair
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

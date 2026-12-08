@@ -1,6 +1,6 @@
 # Build the token and UI foundation packages
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

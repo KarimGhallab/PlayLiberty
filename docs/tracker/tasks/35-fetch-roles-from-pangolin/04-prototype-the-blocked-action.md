@@ -1,6 +1,6 @@
 # 04: Prototype the blocked-action presentation
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

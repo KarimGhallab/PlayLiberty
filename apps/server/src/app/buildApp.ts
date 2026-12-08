@@ -37,6 +37,7 @@ import { startDownloadWorker } from '../features/downloads/worker/downloadWorker
 import { registerEgressRoutes } from '../features/egress/routes/egressRoutes.js';
 import { EgressPolicyClient } from '../features/egress/service/egressPolicy/egressPolicy.js';
 import { reconcileEgress } from '../features/egress/service/egressService.js';
+import { createListingGate } from '../features/egress/service/listingGate/listingGate.js';
 import {
   DEFAULT_EVENT_HEARTBEAT_MS,
   registerEventRoutes
@@ -164,25 +165,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
         })
       : baseYoutube;
 
-  const context: AppContext = {
-    config: options.config,
-    database: options.database,
-    mediaPaths: options.mediaPaths,
-    youtube,
-    egressAgent,
-    kickDownloads: options.kickDownloads ?? (() => undefined),
-    events: options.events ?? new EventBus<LiveEvent>(),
-    pangolin:
-      options.pangolin === undefined
-        ? createPangolinClient(options.config)
-        : options.pangolin,
-    provisioning: new ProvisioningService(options.now),
-    now: options.now ?? Date.now
-  };
-
   const loggerOptions =
     options.loggerInstance === undefined
-      ? { logger: createLoggerOptions(context.config) }
+      ? { logger: createLoggerOptions(options.config) }
       : { loggerInstance: options.loggerInstance };
 
   const app = Fastify({
@@ -198,6 +183,26 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
       return randomUUID();
     }
   });
+
+  const context: AppContext = {
+    config: options.config,
+    database: options.database,
+    mediaPaths: options.mediaPaths,
+    youtube,
+    listingGate: createListingGate({
+      concurrency: options.config.listingConcurrency,
+      logger: app.log
+    }),
+    egressAgent,
+    kickDownloads: options.kickDownloads ?? (() => undefined),
+    events: options.events ?? new EventBus<LiveEvent>(),
+    pangolin:
+      options.pangolin === undefined
+        ? createPangolinClient(options.config)
+        : options.pangolin,
+    provisioning: new ProvisioningService(options.now),
+    now: options.now ?? Date.now
+  };
 
   await app.register(fastifyStatic, {
     root: context.mediaPaths.root,

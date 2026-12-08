@@ -1,6 +1,6 @@
 # 02: Retry a failed download on the next sync
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

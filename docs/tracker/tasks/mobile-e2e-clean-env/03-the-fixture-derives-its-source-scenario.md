@@ -1,6 +1,6 @@
 # 03: The fixture derives its source scenario
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

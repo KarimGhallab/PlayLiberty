@@ -1,6 +1,6 @@
 # 06: The critical journeys run on the device
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

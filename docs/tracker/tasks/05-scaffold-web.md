@@ -1,6 +1,6 @@
 # Scaffold the web client skeleton
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`
 
 ## Outcome

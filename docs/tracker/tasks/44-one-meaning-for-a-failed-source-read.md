@@ -1,6 +1,6 @@
 # 44: One meaning for a failed source read
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

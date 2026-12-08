@@ -1,6 +1,6 @@
 # 13: Artwork loads eagerly at full resolution
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 07: Enforce the demo ceiling on tracks
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

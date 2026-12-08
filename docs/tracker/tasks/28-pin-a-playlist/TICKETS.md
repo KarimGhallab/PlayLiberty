@@ -7,9 +7,9 @@ Unpin item, the reader's sheet, the optimistic patch, the Pinned heading and the
 [`13`](../../specs/13-pin-a-playlist.md) owns the per-account table, the route, the name order and the no-event rule.
 The one clause left is the journey's unpin half.
 
-| Ticket                                        | Status   | Blocked by | Blocks |
-| --------------------------------------------- | -------- | ---------- | ------ |
-| [`01-the-pin-journey`](01-the-pin-journey.md) | resolved | none       | none   |
+| Ticket                                        | Status | Blocked by | Blocks |
+| --------------------------------------------- | ------ | ---------- | ------ |
+| [`01-the-pin-journey`](01-the-pin-journey.md) | done   | none       | none   |
 
 ## Conventions
 

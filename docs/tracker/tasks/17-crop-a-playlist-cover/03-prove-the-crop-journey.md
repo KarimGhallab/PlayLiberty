@@ -1,6 +1,6 @@
 # 03: Prove the crop journey end to end
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

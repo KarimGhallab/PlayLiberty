@@ -1,6 +1,6 @@
 # 05: The detail's chip row
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

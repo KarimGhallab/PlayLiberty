@@ -1,6 +1,6 @@
 # 02: The exchange counts the caller, not the proxy
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [`20-provision-mobile-access`](../../specs/20-provision-mobile-access.md), "applies a rate limit", and
 the exchange decision.

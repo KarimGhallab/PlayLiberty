@@ -1,6 +1,6 @@
 # 17: Split the playlist header into a row module and a card module
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

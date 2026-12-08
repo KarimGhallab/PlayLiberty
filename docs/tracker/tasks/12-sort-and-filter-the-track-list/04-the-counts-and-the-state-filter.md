@@ -1,6 +1,6 @@
 # 04: The counts and the state filter
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

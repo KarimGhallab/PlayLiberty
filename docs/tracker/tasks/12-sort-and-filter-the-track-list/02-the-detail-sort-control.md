@@ -1,6 +1,6 @@
 # 02: The detail's sort control
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

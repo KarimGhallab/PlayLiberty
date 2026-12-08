@@ -1,6 +1,6 @@
 # 05: The egress journeys run on the fake
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 10: Share the gallery view model
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

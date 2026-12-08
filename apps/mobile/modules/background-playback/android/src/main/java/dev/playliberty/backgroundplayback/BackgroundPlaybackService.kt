@@ -60,6 +60,13 @@ class BackgroundPlaybackService : Service() {
   private var artworkHeaders: Map<String, String> = emptyMap()
   private var artworkThread: Thread? = null
   private var notificationKey: String? = null
+  private var playAwaitingConfirmation = false
+  private val abandonPlayConfirmation = Runnable {
+    if (playAwaitingConfirmation) {
+      playAwaitingConfirmation = false
+      state?.let { updateSession(it) }
+    }
+  }
 
   override fun onCreate() {
     super.onCreate()
@@ -71,10 +78,12 @@ class BackgroundPlaybackService : Service() {
       )
       setCallback(object : MediaSessionCompat.Callback() {
         override fun onPlay() {
+          markRemotePlay()
           BackgroundPlaybackEvents.command("play")
         }
 
         override fun onPause() {
+          clearRemotePlay()
           BackgroundPlaybackEvents.command("pause")
         }
 
@@ -109,7 +118,11 @@ class BackgroundPlaybackService : Service() {
         applyState()
       }
 
-      ACTION_TOGGLE -> BackgroundPlaybackEvents.command("toggle")
+      ACTION_TOGGLE -> {
+        if (state?.isPlaying == true) clearRemotePlay() else markRemotePlay()
+        BackgroundPlaybackEvents.command("toggle")
+      }
+
       ACTION_PREVIOUS -> BackgroundPlaybackEvents.command("previous")
       ACTION_NEXT -> BackgroundPlaybackEvents.command("next")
       ACTION_DISMISS -> {
@@ -130,6 +143,7 @@ class BackgroundPlaybackService : Service() {
   }
 
   override fun onDestroy() {
+    handler.removeCallbacks(abandonPlayConfirmation)
     artworkThread?.interrupt()
     artworkThread = null
     session?.isActive = false
@@ -188,19 +202,46 @@ class BackgroundPlaybackService : Service() {
     }
 
     val positionMs = (current.positionSeconds * 1000).toLong().coerceAtLeast(0)
+    val playing = current.isPlaying || playAwaitingConfirmation
     val playback = PlaybackStateCompat.Builder()
       .setActions(actions)
       .setState(
-        if (current.isPlaying) PlaybackStateCompat.STATE_PLAYING
+        if (playing) PlaybackStateCompat.STATE_PLAYING
         else PlaybackStateCompat.STATE_PAUSED,
         positionMs,
-        if (current.isPlaying) 1f else 0f
+        if (playing) 1f else 0f
       )
       .build()
 
     session.setMetadata(metadata)
+    /* expo-audio's second session can take the media buttons after a remote
+     * play; a paused step makes this confirmation the latest activation. */
+    if (playAwaitingConfirmation && current.isPlaying) {
+      session.setPlaybackState(
+        PlaybackStateCompat.Builder()
+          .setActions(actions)
+          .setState(PlaybackStateCompat.STATE_PAUSED, positionMs, 0f)
+          .build()
+      )
+      playAwaitingConfirmation = false
+      handler.removeCallbacks(abandonPlayConfirmation)
+    }
     session.setPlaybackState(playback)
     contentIntent(current)?.let { session.setSessionActivity(it) }
+  }
+
+  /* Until the player reports playing, the session claims playing so the
+   * confirmation has a state to step through. */
+  private fun markRemotePlay() {
+    playAwaitingConfirmation = true
+    handler.removeCallbacks(abandonPlayConfirmation)
+    handler.postDelayed(abandonPlayConfirmation, 4000)
+    state?.let { updateSession(it) }
+  }
+
+  private fun clearRemotePlay() {
+    playAwaitingConfirmation = false
+    handler.removeCallbacks(abandonPlayConfirmation)
   }
 
   private fun contentIntent(current: BackgroundPlaybackState): PendingIntent? {

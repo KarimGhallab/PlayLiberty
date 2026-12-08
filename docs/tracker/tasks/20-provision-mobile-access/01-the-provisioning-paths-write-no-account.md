@@ -1,6 +1,6 @@
 # 01: The provisioning paths write no account
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 **Source:** [`20-provision-mobile-access`](../../specs/20-provision-mobile-access.md), the provisioning route.
 

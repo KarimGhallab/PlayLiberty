@@ -5,10 +5,10 @@ Tickets for [`15-prepare-the-production-deployment`](../../specs/15-prepare-the-
 The script prepares only. Installing the Quadlet units, removing the pod and starting the service stay with the
 operator.
 
-| Ticket                                                                                      | Status   | Blocked by                                   | Blocks                                               |
-| ------------------------------------------------------------------------------------------- | -------- | -------------------------------------------- | ---------------------------------------------------- |
-| [`01-audit-the-deployment-artifacts`](01-audit-the-deployment-artifacts.md)                 | resolved | none                                         | [`02`](02-build-the-production-deployment-script.md) |
-| [`02-build-the-production-deployment-script`](02-build-the-production-deployment-script.md) | resolved | [`01`](01-audit-the-deployment-artifacts.md) | none                                                 |
+| Ticket                                                                                      | Status | Blocked by                                   | Blocks                                               |
+| ------------------------------------------------------------------------------------------- | ------ | -------------------------------------------- | ---------------------------------------------------- |
+| [`01-audit-the-deployment-artifacts`](01-audit-the-deployment-artifacts.md)                 | done   | none                                         | [`02`](02-build-the-production-deployment-script.md) |
+| [`02-build-the-production-deployment-script`](02-build-the-production-deployment-script.md) | done   | [`01`](01-audit-the-deployment-artifacts.md) | none                                                 |
 
 ## Conventions
 

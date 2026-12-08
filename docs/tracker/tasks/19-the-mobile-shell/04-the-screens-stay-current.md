@@ -1,6 +1,6 @@
 # 04: The screens stay current while the app is open
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 04: The track list and the player bar
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

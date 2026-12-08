@@ -1,6 +1,6 @@
 # 15: The track list re-renders wholesale on every queue change
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

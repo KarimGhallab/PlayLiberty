@@ -77,13 +77,15 @@ A row states two facts, one word each. The file fact is **retained** (French **c
 
 ## Egress
 
-| Term   | Meaning                                                                                 |
-| ------ | --------------------------------------------------------------------------------------- |
-| Egress | The address a source read or download leaves through.                                   |
-| Exit   | The remote endpoint a WireGuard config routes through.                                  |
-| Switch | The user-facing action: apply the config if needed, then check it. The exit changes.    |
-| Check  | Read the active config's handshake, exit address and one listing. Never switches.       |
-| Apply  | The internal rotation primitive: apply a config without checking it. Not a user action. |
+| Term         | Meaning                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| Egress       | The address a source read or download leaves through.                                    |
+| Exit         | The remote endpoint a WireGuard config routes through.                                   |
+| Switch       | The user-facing action: apply the config if needed, then check it. The exit changes.     |
+| Check        | Read the active config's handshake, exit address and one listing. Never switches.        |
+| Apply        | The internal rotation primitive: apply a config without checking it. Not a user action.  |
+| Listing gate | The in-process FIFO gate that admits at most `LIST_CONCURRENCY` source listings at once. |
+| Listing slot | One admission from the listing gate, held for the duration of one source read.           |
 
 ## Language
 

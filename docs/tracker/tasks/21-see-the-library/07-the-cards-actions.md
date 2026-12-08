@@ -1,6 +1,6 @@
 # 07: The card's actions
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

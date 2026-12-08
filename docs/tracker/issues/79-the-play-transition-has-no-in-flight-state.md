@@ -1,6 +1,6 @@
 # 79: The play transition has no in-flight state
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

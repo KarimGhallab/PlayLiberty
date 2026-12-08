@@ -1,6 +1,6 @@
 # 06: The row hides its door and the lock hides its meaning
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

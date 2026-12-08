@@ -1,6 +1,6 @@
 # 63: One menu renderer and one door rule
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

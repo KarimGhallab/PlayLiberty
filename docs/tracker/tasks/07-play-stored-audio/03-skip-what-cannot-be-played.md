@@ -1,6 +1,6 @@
 # 03: Skip what cannot be played
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

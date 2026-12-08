@@ -1,6 +1,6 @@
 # 02: An empty gallery, not an empty playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

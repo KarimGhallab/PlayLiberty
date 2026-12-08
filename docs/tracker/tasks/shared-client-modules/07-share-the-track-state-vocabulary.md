@@ -1,6 +1,6 @@
 # 07: Share the track-state vocabulary
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

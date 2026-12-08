@@ -1,6 +1,6 @@
 # 01: One sheet frame for the app
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

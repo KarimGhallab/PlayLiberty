@@ -1,6 +1,6 @@
 # 21: One problem-code contract
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

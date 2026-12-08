@@ -1,6 +1,6 @@
 # 24: A share never carries the collaborator's email or role
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 02: The detail's read states
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

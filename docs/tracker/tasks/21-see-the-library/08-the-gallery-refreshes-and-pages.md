@@ -1,6 +1,6 @@
 # 08: The gallery refreshes and pages
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

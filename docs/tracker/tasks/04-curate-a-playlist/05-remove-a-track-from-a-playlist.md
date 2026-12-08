@@ -1,6 +1,6 @@
 # 05: Remove a track from a playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

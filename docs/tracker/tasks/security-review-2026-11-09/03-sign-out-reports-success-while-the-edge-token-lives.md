@@ -1,6 +1,6 @@
 # 03: Sign-out reports success while the edge token lives
 
-**Status:** resolved
+**Status:** done
 **Labels:** `bug`, `ready-for-agent`
 
 ## Outcome

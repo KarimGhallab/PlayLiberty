@@ -1,6 +1,6 @@
 # 95: The current track is hard to find while scrolling
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

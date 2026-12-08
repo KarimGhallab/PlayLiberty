@@ -1,6 +1,6 @@
 # 02: Resync a playlist without duplicating
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

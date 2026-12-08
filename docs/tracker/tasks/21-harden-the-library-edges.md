@@ -1,6 +1,6 @@
 # 21: Harden the library's edges
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

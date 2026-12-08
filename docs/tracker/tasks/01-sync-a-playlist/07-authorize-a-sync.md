@@ -1,6 +1,6 @@
 # 07: Authorize a sync
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

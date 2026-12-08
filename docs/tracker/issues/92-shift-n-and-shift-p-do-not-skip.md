@@ -1,6 +1,6 @@
 # 92: Shift+N and Shift+P do not skip
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 03: Remove a cover through the API
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

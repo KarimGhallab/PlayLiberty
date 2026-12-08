@@ -1,6 +1,6 @@
 # 09: Share the bulk sync batch state machine
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

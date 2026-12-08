@@ -1,6 +1,6 @@
 # 31: The web origin has no production deployment
 
-**State:** `resolved`
+**Status:** done
 **Category:** `bug`
 
 ## Outcome

@@ -1,6 +1,6 @@
 # 109: The filter cannot show the tracks a removal left behind
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

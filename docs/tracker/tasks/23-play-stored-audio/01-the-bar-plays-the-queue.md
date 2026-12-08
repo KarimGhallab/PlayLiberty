@@ -1,6 +1,6 @@
 # 01: The bar plays the queue
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

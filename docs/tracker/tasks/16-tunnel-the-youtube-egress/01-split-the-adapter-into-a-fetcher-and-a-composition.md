@@ -1,6 +1,6 @@
 # 01: Split the adapter into a fetcher and a composition
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

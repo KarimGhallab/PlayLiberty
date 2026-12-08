@@ -1,6 +1,6 @@
 # 11: Share the egress vocabulary
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

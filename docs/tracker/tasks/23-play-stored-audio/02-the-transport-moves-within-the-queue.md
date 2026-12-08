@@ -1,6 +1,6 @@
 # 02: The transport moves within the queue
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

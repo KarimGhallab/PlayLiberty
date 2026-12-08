@@ -1,6 +1,6 @@
 # 01: The service starts with the player
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome

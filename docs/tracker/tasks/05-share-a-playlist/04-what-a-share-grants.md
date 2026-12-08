@@ -1,6 +1,6 @@
 # 04: What a share grants
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

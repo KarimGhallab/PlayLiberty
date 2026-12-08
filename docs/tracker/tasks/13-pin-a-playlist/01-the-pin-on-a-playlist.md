@@ -1,6 +1,6 @@
 # 01: The pin on a playlist
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

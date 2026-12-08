@@ -1,6 +1,6 @@
 # Crop a playlist cover on upload
 
-Status: resolved
+Status: done
 Labels: `enhancement`
 
 ## Problem Statement

@@ -1,6 +1,6 @@
 # 04: Capture a JavaScript failure
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 **Blocked by:** [`03`](03-send-pending-reports-after-sign-in.md).
 

@@ -1,6 +1,6 @@
 # 24: Start playback from shuffle, and mirror the queue in the detail list
 
-**Status:** resolved
+**Status:** done
 
 ## Outcome
 

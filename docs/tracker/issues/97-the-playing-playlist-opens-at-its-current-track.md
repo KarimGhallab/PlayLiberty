@@ -1,6 +1,6 @@
 # 97: The playing playlist opens at its current track
 
-**State:** `resolved`
+**Status:** done
 **Category:** `enhancement`
 
 ## Outcome

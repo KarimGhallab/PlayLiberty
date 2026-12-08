@@ -1,6 +1,6 @@
 # 03: The arranging journey
 
-**Status:** resolved
+**Status:** done
 **Labels:** `enhancement`, `ready-for-agent`
 
 ## Outcome
